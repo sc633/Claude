@@ -26,3 +26,7 @@ git clone https://github.com/sc633/claude.git
 cd claude
 claude
 ```
+
+## Apps
+
+- [`treino-app/`](treino-app/README.md) — Treino em Casa: calistenia, registro de esforço e calendário de treinos.

@@ -1,0 +1,14 @@
+{
+  "name": "Treino em Casa",
+  "short_name": "Treino",
+  "description": "Calistenia em casa, registro de esforço e calendário de treinos.",
+  "lang": "pt-BR",
+  "start_url": "./index.html#hoje",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f5",
+  "theme_color": "#e2501a",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
