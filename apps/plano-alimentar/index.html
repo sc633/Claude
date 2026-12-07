@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano Alimentar e Receitas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: prático, caseiro, encorajador; comida brasileira de verdade, barata.
+   IDEA: o caderno de marmitas da semana: cardápio por dia, roteiro do domingo de preparo, fichas de receita.
+   PICTURE: o dia de hoje como lista com horários grandes, marcando o que vai na marmita.
+   COLOUR and TYPE: verde-folha dominante, abóbora de apoio, tomate de acento, fundo branco; Outfit + Inter.
+   LAYOUT: cabeçalho verde com abas; cada aba uma coluna calma de até 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1712);--soft:light-dark(#f2f7f3,#15221a);--ink:light-dark(#14231a,#e5efe8);--mute:light-dark(#55695c,#9db3a4);--line:light-dark(#dbe6de,#253a2d);--plate:light-dark(#ffffff,#1d2b22);--leaf:#1f6b45;--leafl:#2f8f5c;--pump:#d9791a;--tom:#d2412f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,38px)}h2{font-size:24px;margin-top:6px}h3{font-size:19px}
+header{background:var(--leaf);color:#fff;padding:22px max(5vw,16px) 0}
+header p{margin:6px 0 14px;color:#d4ecdc;font-size:15px;max-width:640px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#d4ecdc;font:600 15px Inter,sans-serif;padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:900px;margin:0 auto;padding:22px max(4vw,14px) 64px}
+.mute{color:var(--mute);font-size:14px}
+.box{background:var(--soft);border-radius:14px;padding:16px;margin-top:16px}
+.days{display:flex;gap:6px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+.days button,.chip,.btn{flex:none;font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.days button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.pri{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--pump);outline-offset:2px}
+.sch{list-style:none;padding:0;margin:14px 0 0}
+.sch li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.sch .t{font:700 24px Outfit,sans-serif;color:var(--leaf);white-space:nowrap;line-height:1.1}
+.sch .t small{display:block;font:600 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.sch b{font-family:Outfit,sans-serif;font-size:18px;font-weight:700}
+.take{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--pump);color:#fff;margin-left:6px;white-space:nowrap;vertical-align:2px}
+.rl{color:var(--leafl);font-weight:600;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.plate{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:560px){.plate{grid-template-columns:minmax(0,1fr)}.plate svg{max-width:170px;margin:0 auto}}
+.plate ul{margin:0;padding-left:18px}.plate li{margin:3px 0}
+.step{display:grid;grid-template-columns:70px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.step .t{font:700 20px Outfit,sans-serif;color:var(--pump);white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+input[type=search]{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:12px}
+details.r{border:1px solid var(--line);border-radius:14px;margin-top:10px;background:var(--bg);scroll-margin-top:12px}
+details.r summary{cursor:pointer;padding:14px 16px;list-style:none;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+details.r summary::-webkit-details-marker{display:none}
+details.r summary h3{flex:1 1 220px}
+details.r[open] summary{border-bottom:1px solid var(--line)}
+.rb{padding:12px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+@media(max-width:640px){.rb{grid-template-columns:minmax(0,1fr)}}
+.rb ul,.rb ol{margin:6px 0 0;padding-left:20px}.rb li{margin:3px 0}
+.rb h4{margin:0;font:700 14px Inter,sans-serif;color:var(--mute)}
+.tip{grid-column:1/-1;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:15px}
+.cat{font-size:12px;font-weight:600;color:var(--leafl);white-space:nowrap}
+.shop{columns:2 260px;column-gap:28px;margin-top:6px}
+.grp{break-inside:avoid;margin-top:16px}
+.grp label{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.grp input{width:22px;height:22px;accent-color:var(--leaf);flex:none}
+.grp label span:last-child{margin-left:auto;color:var(--mute);font-size:14px;text-align:right}
+.grp input:checked+span{text-decoration:line-through;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1>Plano alimentar com marmitas</h1>
+  <p>Cerca de 2.500 kcal por dia, foco em baixar o LDL e manter os rins bem hidratados. Comida simples, barata e feita em casa.</p>
+  <nav role="tablist">
+    <button role="tab" data-v="semana" aria-selected="true">Cardápio</button>
+    <button role="tab" data-v="preparo" aria-selected="false">Dia de preparo</button>
+    <button role="tab" data-v="receitas" aria-selected="false">Receitas</button>
+    <button role="tab" data-v="compras" aria-selected="false">Compras</button>
+  </nav>
+</header>
+<main>
+<section id="v-semana">
+  <h2 id="dayTitle">Hoje</h2>
+  <p class="mute" style="margin:4px 0 0"><span class="take" style="margin:0">marmita</span> = vai na bolsa térmica para o serviço. Toque no nome de uma receita para abrir.</p>
+  <div class="days" id="days"></div>
+  <ul class="sch" id="sched"></ul>
+  <div class="box">
+    <div class="plate">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Divisão do prato: metade salada, um quarto arroz e feijão, um quarto proteína">
+        <circle cx="60" cy="60" r="56" style="fill:var(--plate);stroke:var(--line)" stroke-width="3"/>
+        <path d="M60 60V8A52 52 0 0 1 60 112Z" fill="#2f8f5c"/>
+        <path d="M60 60V112A52 52 0 0 1 8 60Z" fill="#e6b35a"/>
+        <path d="M60 60H8A52 52 0 0 1 60 8Z" fill="#c4553f"/>
+      </svg>
+      <div>
+        <h3>Como montar o prato do almoço e do jantar</h3>
+        <ul>
+          <li><b style="color:var(--leafl)">Metade:</b> salada e legumes, à vontade</li>
+          <li><b style="color:#b8862b">Um quarto:</b> arroz (4 a 5 colheres de sopa) e 1 concha de feijão</li>
+          <li><b style="color:var(--tom)">Um quarto:</b> proteína do tamanho da palma da mão (120 a 150 g)</li>
+          <li>Um fio de azeite por cima. Nada de fritura.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="box">
+    <h3>Regras da semana</h3>
+    <ul style="margin:8px 0 0;padding-left:20px">
+      <li>Peixe (sardinha, atum ou tilápia) pelo menos 2 vezes por semana.</li>
+      <li>Feijão ou lentilha todo dia: a fibra ajuda a baixar o LDL.</li>
+      <li>Doce combinado: bolo de fubá caseiro no sábado e no domingo, 1 fatia.</li>
+      <li>3 litros de água: leve uma garrafa de 1 litro e encha 3 vezes.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="v-preparo" hidden>
+  <h2>Domingo de preparo (cerca de 2h30)</h2>
+  <p class="mute" style="margin:4px 0 0">Na noite de sábado, deixe o feijão de molho. No domingo, siga a ordem abaixo: enquanto uma coisa cozinha, você adianta outra.</p>
+  <div id="sunday" style="margin-top:10px"></div>
+  <h2 style="margin-top:28px">Quarta: reforço rápido (40 min)</h2>
+  <div id="wed" style="margin-top:10px"></div>
+  <h2 style="margin-top:28px">Toda noite (10 min)</h2>
+  <div id="night" style="margin-top:10px"></div>
+  <h2 style="margin-top:28px">Quanto tempo dura</h2>
+  <table class="stack">
+    <thead><tr><th>Alimento pronto</th><th>Geladeira</th><th>Freezer</th></tr></thead>
+    <tbody id="keep"></tbody>
+  </table>
+  <div class="box">
+    <h3>Segurança da marmita</h3>
+    <ul style="margin:8px 0 0;padding-left:20px">
+      <li>Depois de cozinhar, guarde na geladeira em até 2 horas, em potes rasos para esfriar rápido.</li>
+      <li>Fora da geladeira, a marmita aguenta no máximo 2 horas. Use bolsa térmica com gelo reutilizável.</li>
+      <li>Ao esquentar, deixe bem quente por inteiro, soltando vapor.</li>
+      <li>Descongele na geladeira, de um dia para o outro, nunca na pia.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="v-receitas" hidden>
+  <h2>Receitas</h2>
+  <p class="mute" style="margin:4px 0 0">Medidas caseiras: xíc = xícara de chá (240 ml), col = colher de sopa.</p>
+  <input type="search" id="q" placeholder="Buscar receita ou ingrediente" aria-label="Buscar receita">
+  <div class="chips" id="cats"></div>
+  <div id="recs"></div>
+</section>
+
+<section id="v-compras" hidden>
+  <h2>Lista de compras da semana</h2>
+  <p class="mute" style="margin:4px 0 0">Para 1 pessoa seguindo o cardápio. Marque o que já tem; fica salvo neste aparelho.</p>
+  <div class="row"><button class="btn pri" id="copy">Copiar o que falta</button><button class="btn" id="clear">Desmarcar tudo</button><span class="mute" id="copyMsg"></span></div>
+  <div class="shop" id="shop"></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const R=[
+{id:"feijao",n:"Feijão com legumes",c:"Bases",tm:"50 min",rd:"10 conchas",du:"4 dias / 3 meses",
+ i:["500 g de feijão carioca","1 cebola picada","3 dentes de alho","1 cenoura em cubinhos","1 folha de louro","1 col de azeite","Sal (pouco) e cheiro-verde"],
+ m:["Deixe de molho 8 a 12 horas e jogue a água fora.","Cozinhe na pressão com 1,5 L de água e o louro por 25 a 30 min depois de pegar pressão.","Refogue cebola e alho no azeite, junte a cenoura e depois o feijão com caldo.","Acerte o sal, ferva 10 min e finalize com cheiro-verde."],
+ d:"Sem bacon nem linguiça: são gordura que sobe o LDL. Para engrossar, amasse 1 concha e devolva à panela."},
+{id:"arroz",n:"Arroz integral (ou meio a meio)",c:"Bases",tm:"40 min",rd:"10 porções",du:"4 dias / 1 mês",
+ i:["2 xíc de arroz integral","5 xíc de água quente","1 col de azeite","2 dentes de alho","Sal"],
+ m:["Refogue o alho no azeite e junte o arroz.","Coloque a água quente e o sal; tampe e cozinhe em fogo baixo por 35 a 40 min (ou 12 min na pressão).","Solte com garfo e espere esfriar para guardar."],
+ d:"Se estranhar o integral, misture metade de arroz branco pronto. Já ajuda na fibra."},
+{id:"frango",n:"Frango desfiado temperado",c:"Bases",tm:"40 min",rd:"8 porções",du:"3 dias / 3 meses",
+ i:["1 kg de peito de frango","1 cebola","3 dentes de alho","2 tomates picados","1 col (chá) de cúrcuma","1 col (chá) de páprica","Sal e cheiro-verde"],
+ m:["Cozinhe o frango na pressão, coberto de água, por 15 min.","Desfie com dois garfos (ou na batedeira por 30 segundos). Guarde 1 xíc do caldo.","Refogue cebola e alho, junte tomate e temperos, depois o frango e um pouco do caldo.","Cozinhe até secar levemente."],
+ d:"É o coringa da semana: almoço, sanduíche, panqueca, sopa e escondidinho."},
+{id:"carne",n:"Carne moída com legumes escondidos",c:"Bases",tm:"30 min",rd:"5 porções",du:"3 dias / 3 meses",
+ i:["500 g de patinho moído","1 abobrinha ralada","1 cenoura ralada","1 cebola e 2 dentes de alho","2 tomates ou 1 xíc de molho caseiro","Orégano e sal"],
+ m:["Doure a carne em panela bem quente, sem óleo, mexendo pouco.","Junte cebola e alho, depois cenoura e abobrinha.","Coloque tomate ou molho, orégano e sal; cozinhe 10 min."],
+ d:"Peça patinho ou coxão mole moído na hora: tem bem menos gordura que a carne moída comum."},
+{id:"legumes",n:"Legumes assados no forno",c:"Bases",tm:"40 min",rd:"6 porções",du:"4 dias",
+ i:["500 g de abóbora cabotiá em cubos","2 cenouras em rodelas","1 brócolis em buquês","1 abobrinha e 1 cebola","2 col de azeite","Sal, páprica e orégano"],
+ m:["Espalhe tudo numa assadeira grande, em uma camada só.","Tempere com azeite, sal, páprica e orégano.","Asse a 200 °C por 30 a 35 min, virando na metade."],
+ d:"Coloque o brócolis só nos últimos 15 min para não queimar."},
+{id:"ovos",n:"Ovos cozidos",c:"Bases",tm:"15 min",rd:"10 ovos",du:"7 dias com casca",
+ i:["10 ovos","Água"],
+ m:["Coloque os ovos em água já fervendo.","Cozinhe 10 min.","Passe para água fria e guarde com casca."],
+ d:"Lanche rápido para levar: 2 ovos com sal e pimenta num potinho."},
+{id:"salada",n:"Salada no pote",c:"Bases",tm:"20 min",rd:"4 potes",du:"5 dias",
+ i:["1 alface ou rúcula lavada e bem seca","2 tomates","1 cenoura ralada","1 pepino","1 xíc de grão-de-bico cozido (opcional)","Molho: 3 col de azeite, suco de 1 limão, sal e orégano"],
+ m:["No fundo do pote: tomate, pepino e cenoura.","No meio: grão-de-bico.","Em cima: folhas.","Leve o molho num potinho separado e misture só na hora."],
+ d:"Folhas bem secas duram mais. Use uma centrífuga ou um pano limpo."},
+{id:"omelete",n:"Omelete de forno com legumes",c:"Almoço e jantar",tm:"40 min",rd:"12 pedaços",du:"3 dias / 1 mês",
+ i:["8 ovos","1/2 xíc de leite","2 col de aveia","1 tomate picado","1 cenoura ralada","1/2 abobrinha ralada","100 g de queijo branco em cubos","Cebola, cheiro-verde e sal"],
+ m:["Bata ovos, leite e aveia.","Misture legumes, queijo e temperos.","Despeje numa forma untada de 20 x 30 cm.","Asse a 180 °C por 25 a 30 min e corte em 12 pedaços."],
+ d:"3 pedaços com salada e feijão é um jantar completo. Também vai frio na marmita."},
+{id:"sopa",n:"Sopa de legumes com frango",c:"Almoço e jantar",tm:"35 min",rd:"5 pratos",du:"3 dias / 3 meses",
+ i:["300 g de frango desfiado","300 g de abóbora ou 2 batatas","1 cenoura, 1 chuchu, 1 abobrinha","1 cebola e 2 dentes de alho","1,5 L de água","Cheiro-verde e sal"],
+ m:["Refogue cebola e alho.","Junte os legumes em cubos e a água; cozinhe 20 min.","Coloque o frango, acerte o sal e finalize com cheiro-verde."],
+ d:"Congele em porções individuais: vira jantar em 5 minutos."},
+{id:"escondidinho",n:"Escondidinho de abóbora com frango",c:"Almoço e jantar",tm:"45 min",rd:"5 porções",du:"3 dias / 2 meses",
+ i:["1 kg de abóbora cabotiá","1/2 xíc de leite","Sal e noz-moscada","3 xíc de frango desfiado","80 g de queijo ralado"],
+ m:["Cozinhe a abóbora e amasse com leite, sal e noz-moscada.","Numa travessa, coloque o frango e cubra com o purê.","Polvilhe o queijo e asse a 200 °C por 15 min."],
+ d:"Pode montar direto em potes individuais que vão ao forno."},
+{id:"tilapia",n:"Tilápia assada com limão",c:"Almoço e jantar",tm:"35 min",rd:"3 porções",du:"2 dias / 2 meses",
+ i:["500 g de filé de tilápia","Suco de 1 limão","2 dentes de alho","Páprica, sal e azeite","1 tomate e 1 cebola em rodelas"],
+ m:["Tempere o peixe com limão, alho, sal e páprica; deixe 15 min.","Coloque numa assadeira sobre as rodelas de cebola e tomate.","Regue com azeite e asse a 200 °C por 20 min."],
+ d:"Peixe 2 vezes por semana faz bem para o coração."},
+{id:"sardinha",n:"Salada de sardinha com grão-de-bico",c:"Almoço e jantar",tm:"10 min",rd:"2 porções",du:"2 dias",
+ i:["1 lata de sardinha (escorrida)","1 xíc de grão-de-bico cozido","1 tomate picado","1/2 cebola roxa","Cheiro-verde, limão, azeite e sal"],
+ m:["Desfaça a sardinha em lascas.","Misture com o resto e tempere."],
+ d:"Sardinha é barata e rica em ômega-3. Também serve de recheio de sanduíche."},
+{id:"panqueca",n:"Panqueca de aveia recheada",c:"Almoço e jantar",tm:"20 min",rd:"1 porção (2 panquecas)",du:"Na hora",
+ i:["2 ovos","4 col de aveia","4 col de leite","Sal","Recheio: 1/2 xíc de frango desfiado e 3 col de molho de tomate"],
+ m:["Bata ovos, aveia, leite e sal.","Faça 2 discos em frigideira antiaderente untada.","Recheie com frango e molho e enrole."],
+ d:"Fica pronta em 15 minutos com o frango já desfiado."},
+{id:"pasta",n:"Pasta de frango para sanduíche",c:"Lanches",tm:"10 min",rd:"4 sanduíches",du:"3 dias",
+ i:["1 xíc de frango desfiado","3 col de iogurte natural","1 cenoura ralada","Cheiro-verde, limão e sal"],
+ m:["Misture tudo e guarde num pote fechado."],
+ d:"No pão integral com folha de alface e tomate. Substitui maionese e presunto."},
+{id:"homus",n:"Homus simples (pasta de grão-de-bico)",c:"Lanches",tm:"10 min",rd:"6 porções",du:"5 dias",
+ i:["1 e 1/2 xíc de grão-de-bico cozido","Suco de 1 limão","1 dente de alho","2 col de azeite (ou tahine)","Sal e água gelada"],
+ m:["Bata tudo no liquidificador, juntando água aos poucos até ficar cremoso."],
+ d:"No pão com cenoura ralada, ou com palitos de cenoura e pepino."},
+{id:"muffin",n:"Muffin de banana e aveia",c:"Lanches",tm:"35 min",rd:"12 unidades",du:"5 dias / 3 meses",
+ i:["3 bananas bem maduras","2 ovos","1 e 1/2 xíc de aveia em flocos","1/4 xíc de leite","2 col de óleo","1 col de canela","1 col de fermento","Uva-passa (opcional)"],
+ m:["Amasse as bananas e misture ovos, leite e óleo.","Junte aveia e canela, e por último o fermento.","Distribua em 12 forminhas e asse a 180 °C por 20 a 25 min."],
+ d:"Sem açúcar: a banana adoça. Substitui o biscoito recheado. 2 muffins e 1 fruta fazem um lanche."},
+{id:"bolo",n:"Bolo de fubá mais leve",c:"Lanches",tm:"50 min",rd:"12 fatias",du:"5 dias / 2 meses",
+ i:["1 xíc de fubá","1 xíc de aveia em flocos finos","3 ovos","1 xíc de leite","1/3 xíc de óleo","1/2 xíc de açúcar","1 col de fermento","Erva-doce (opcional)"],
+ m:["Bata ovos, leite, óleo e açúcar.","Misture fubá e aveia, e por último o fermento.","Asse em forma untada a 180 °C por 35 a 40 min."],
+ d:"Tem metade do açúcar e do óleo da receita comum, mas ainda é doce: 1 fatia no fim de semana."},
+{id:"pipoca",n:"Pipoca de panela",c:"Lanches",tm:"5 min",rd:"1 tigela",du:"2 dias fechada",
+ i:["1/2 xíc de milho","1 col de óleo","Sal (pouco) e páprica"],
+ m:["Aqueça o óleo com 3 grãos; quando estourarem, junte o resto e tampe.","Chacoalhe a panela até parar de estourar e tempere."],
+ d:"Pipoca de micro-ondas de pacote tem muita gordura e sal. A de panela sai bem mais barata."},
+{id:"mix",n:"Saquinhos de mix (amendoim e passas)",c:"Lanches",tm:"5 min",rd:"7 saquinhos",du:"30 dias",
+ i:["210 g de amendoim torrado sem sal","7 col de uva-passa"],
+ m:["Divida em 7 saquinhos de 30 g de amendoim e 1 colher de passas."],
+ d:"Porção certa evita comer o pacote inteiro. Gordura boa para o colesterol."},
+{id:"leiteaveia",n:"Leite com aveia e banana",c:"Ceia",tm:"3 min",rd:"1 copo",du:"Na hora",
+ i:["1 copo de leite","2 col de aveia","1/2 banana","Canela"],
+ m:["Bata no liquidificador ou misture com a banana amassada."],
+ d:"Troca direta do leite com biscoito ou bolo da noite."},
+{id:"iogurte",n:"Iogurte com aveia e fruta",c:"Ceia",tm:"2 min",rd:"1 pote",du:"Na hora",
+ i:["1 pote de iogurte natural","2 col de aveia","1/2 fruta picada","1 col (chá) de mel (opcional)"],
+ m:["Misture tudo."],
+ d:"Iogurte natural tem bem menos açúcar que o de sabor."}
+];
+const RM=Object.fromEntries(R.map(r=>[r.id,r]));
+
+const T=[["9h30","Acordar"],["10h15","Almoço"],["13h30","Lanche"],["17h30","Lanche"],["21h00","Jantar"],["22h","Ceia"]];
+const TAKE=[false,false,true,true,false,false];
+const W=[
+ ["Segunda",[["Café preto e 1 copo de água",[]],["Arroz, feijão, frango desfiado, legumes assados e salada",["arroz","feijao","frango","legumes"]],["Banana e saquinho de mix",["mix"]],["Sanduíche integral com pasta de frango e 1 maçã",["pasta"]],["Omelete de forno (3 pedaços), feijão e salada",["omelete","salada"]],["Leite com aveia e banana",["leiteaveia"]]]],
+ ["Terça",[["Café preto e 1 copo de água",[]],["Arroz, feijão, carne moída com legumes e salada",["carne","salada"]],["2 muffins de banana e 1 laranja",["muffin"]],["Pão integral com 2 ovos cozidos, queijo branco e tomate",["ovos"]],["Sopa de legumes com frango",["sopa"]],["Iogurte com aveia e fruta",["iogurte"]]]],
+ ["Quarta",[["Café preto e 1 copo de água",[]],["Arroz, feijão, frango desfiado, abobrinha e salada",["frango"]],["Maçã e saquinho de mix",["mix"]],["Pão integral com homus, cenoura ralada e 1 fruta",["homus"]],["Escondidinho de abóbora com frango e salada",["escondidinho"]],["Leite com aveia e banana",["leiteaveia"]]]],
+ ["Quinta",[["Café preto e 1 copo de água",[]],["Arroz, feijão, tilápia assada e legumes",["tilapia"]],["2 muffins de banana e 1 fruta",["muffin"]],["Sanduíche de sardinha com tomate e alface",["sardinha"]],["Arroz, feijão, carne moída com legumes e salada",["carne"]],["Iogurte com aveia e fruta",["iogurte"]]]],
+ ["Sexta",[["Café preto e 1 copo de água",[]],["Arroz, feijão, frango desfiado e salada no pote",["frango","salada"]],["Pipoca de panela e 1 fruta",["pipoca"]],["Pão integral com ovo cozido e 1 banana",["ovos"]],["Panqueca de aveia recheada com frango e salada",["panqueca"]],["Leite com aveia e banana",["leiteaveia"]]]],
+ ["Sábado",[["Café preto e 1 copo de água",[]],["Arroz, feijão, bife grelhado (patinho) e salada",["salada"]],["Frutas à vontade (2 tipos)",[]],["1 fatia de bolo de fubá e café com leite",["bolo"]],["Salada de sardinha com grão-de-bico e arroz",["sardinha"]],["Iogurte com aveia e fruta",["iogurte"]]]],
+ ["Domingo",[["Café preto e 1 copo de água (dia de preparo)",[]],["Arroz, feijão, frango e legumes assados (já do preparo)",["feijao","legumes"]],["1 fruta e saquinho de mix",["mix"]],["1 fatia de bolo de fubá ou pão com queijo branco",["bolo"]],["Omelete de forno (3 pedaços) e salada",["omelete"]],["Leite com aveia e banana",["leiteaveia"]]]]
+];
+
+const SUN=[["0:00","Feijão na pressão (estava de molho). Ligue o forno a 200 °C.",["feijao"]],["0:10","Corte os legumes e coloque para assar. Peito de frango na outra boca, na pressão.",["legumes","frango"]],["0:30","Arroz no fogo. Cozinhe os ovos.",["arroz","ovos"]],["0:45","Tempere o feijão. Desfie e refogue o frango.",["feijao","frango"]],["1:05","Tire os legumes. Baixe o forno para 180 °C e asse os muffins.",["muffin"]],["1:15","Carne moída com legumes na frigideira.",["carne"]],["1:35","Muffins para fora; omelete de forno para dentro.",["omelete"]],["1:45","Lave e seque as folhas; monte 4 saladas no pote. Faça os saquinhos de mix.",["salada","mix"]],["2:05","Bolo de fubá no forno (se quiser para o fim de semana).",["bolo"]],["2:15","Porcione tudo: até quarta na geladeira, o resto no freezer com etiqueta e data.",[]]];
+const WED=[["0:00","Na terça à noite, passe do freezer para a geladeira o feijão e o frango do resto da semana.",[]],["0:05","Faça arroz novo.",["arroz"]],["0:10","Prepare o homus e o escondidinho (usa o frango).",["homus","escondidinho"]],["0:35","Monte mais 2 saladas no pote.",["salada"]]];
+const NIGHT=[["21h30","Depois do jantar, monte as marmitas de amanhã: lanche das 13h30 e das 17h30.",[]],["21h40","Separe a bolsa térmica, o gelo no freezer e a garrafa de água na geladeira.",[]]];
+const KEEP=[["Arroz","4 dias","1 mês"],["Feijão","4 dias","3 meses"],["Frango desfiado","3 dias","3 meses"],["Carne moída","3 dias","3 meses"],["Legumes assados","4 dias","Não recomendado"],["Ovos cozidos com casca","7 dias","Não congela"],["Omelete de forno","3 dias","1 mês"],["Sopa e escondidinho","3 dias","2 a 3 meses"],["Muffins e bolo","5 dias","2 a 3 meses"],["Folhas lavadas e secas","5 dias","Não congela"]];
+
+const SHOP=[
+ ["Grãos e pães",[["arroz-i","Arroz integral","1 kg"],["feijao-c","Feijão carioca","1 kg (dura 2 semanas)"],["aveia","Aveia em flocos","500 g"],["grao","Grão-de-bico","500 g seco ou 2 latas"],["pao","Pão integral","2 pacotes"],["fuba","Fubá","500 g (dura o mês)"],["milho","Milho de pipoca","500 g"]]],
+ ["Proteínas",[["peito","Peito de frango","1,5 kg"],["patinho","Patinho moído","500 g"],["bife","Bife de patinho","300 g"],["ovos-d","Ovos","30 unidades"],["tilapia-f","Filé de tilápia","500 g"],["sardinha-l","Sardinha em lata","2 latas"],["queijo","Queijo branco (minas)","300 g"],["queijo-r","Queijo ralado","100 g"]]],
+ ["Leite e derivados",[["leite","Leite","4 litros"],["iogurte-n","Iogurte natural","6 potes ou 1 litro"]]],
+ ["Hortifruti",[["banana","Banana","2 pencas"],["maca","Maçã","4"],["laranja","Laranja","6"],["fruta","Outra fruta da época","1 kg"],["alface","Alface ou rúcula","2 maços"],["tomate","Tomate","1,5 kg"],["cenoura","Cenoura","1 kg"],["abobrinha","Abobrinha","3"],["abobora","Abóbora cabotiá","1,5 kg"],["brocolis","Brócolis","1"],["chuchu","Chuchu","1"],["pepino","Pepino","2"],["cebola","Cebola","1 kg"],["cebola-r","Cebola roxa","1"],["alho","Alho","1 cabeça"],["limao","Limão","6"],["cheiro","Cheiro-verde","1 maço"]]],
+ ["Despensa",[["azeite","Azeite","1 garrafa (dura o mês)"],["amendoim","Amendoim torrado sem sal","250 g"],["passas","Uva-passa","100 g"],["temperos","Cúrcuma, páprica, orégano, canela","1 de cada"],["fermento","Fermento em pó","1 lata"]]],
+ ["Para as marmitas (uma vez só)",[["potes","Potes com tampa (vidro ou plástico)","10"],["bolsa","Bolsa térmica e gelo reutilizável","1"],["garrafa","Garrafa de água de 1 litro","1"]]]
+];
+
+const rlinks=ids=>ids.map(id=>`<button class="rl" data-r="${id}">${esc(RM[id].n)}</button>`).join(" · ");
+
+let cur=(new Date().getDay()+6)%7;
+function drawDay(){
+  $("days").innerHTML=W.map((w,i)=>`<button aria-pressed="${i===cur}" data-d="${i}">${w[0].slice(0,3)}</button>`).join("");
+  const today=(new Date().getDay()+6)%7;
+  $("dayTitle").textContent=(cur===today?"Hoje, ":"")+W[cur][0].toLowerCase();
+  $("sched").innerHTML=W[cur][1].map((m,i)=>`<li><span class="t">${T[i][0]}<small>${T[i][1]}</small></span><div><b>${esc(m[0])}</b>${TAKE[i]?'<span class="take">marmita</span>':''}${m[1].length?`<div class="mute" style="margin-top:4px">Receita: ${rlinks(m[1])}</div>`:''}</div></li>`).join("");
+}
+const steps=a=>a.map(s=>`<div class="step"><span class="t">${s[0]}</span><div>${esc(s[1])}${s[2].length?`<div class="mute" style="margin-top:4px">${rlinks(s[2])}</div>`:''}</div></div>`).join("");
+
+let cat="Todas";
+const CATS=["Todas","Bases","Almoço e jantar","Lanches","Ceia"];
+function drawRecs(){
+  $("cats").innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");
+  const q=$("q").value.trim().toLowerCase();
+  const list=R.filter(r=>(cat==="Todas"||r.c===cat)&&(!q||(r.n+" "+r.i.join(" ")).toLowerCase().includes(q)));
+  $("recs").innerHTML=list.length?list.map(r=>`<details class="r" id="r-${r.id}"><summary><h3>${esc(r.n)}</h3><span class="cat">${esc(r.c)}</span><span class="mute">${esc(r.tm)} · rende ${esc(r.rd)}</span></summary><div class="rb"><div><h4>Ingredientes</h4><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="mute" style="margin:10px 0 0">Dura: ${esc(r.du)} (geladeira / freezer)</p></div><div><h4>Modo de fazer</h4><ol>${r.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div><div class="tip">${esc(r.d)}</div></div></details>`).join(""):'<p class="mute">Nenhuma receita encontrada.</p>';
+}
+function openRec(id){
+  cat="Todas";$("q").value="";show("receitas");drawRecs();
+  const d=$("r-"+id);if(d){d.open=true;d.scrollIntoView({block:"start"})}
+}
+
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem("plano:compras"))||[])}catch(e){}
+const persist=()=>{try{localStorage.setItem("plano:compras",JSON.stringify([...done]))}catch(e){}};
+function drawShop(){
+  $("shop").innerHTML=SHOP.map(g=>`<div class="grp"><h3>${g[0]}</h3>${g[1].map(it=>`<label><input type="checkbox" data-s="${it[0]}" ${done.has(it[0])?"checked":""}><span>${it[1]}</span><span>${it[2]}</span></label>`).join("")}</div>`).join("");
+}
+
+function show(v){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v)));
+  ["semana","preparo","receitas","compras"].forEach(x=>$("v-"+x).hidden=x!==v);
+}
+
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b){show(b.dataset.v);scrollTo(0,0)}});
+$("days").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b){cur=Number(b.dataset.d);drawDay()}});
+document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b)openRec(b.dataset.r)});
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;drawRecs()}});
+$("q").addEventListener("input",drawRecs);
+$("shop").addEventListener("change",e=>{const id=e.target.dataset.s;if(!id)return;e.target.checked?done.add(id):done.delete(id);persist()});
+$("clear").addEventListener("click",()=>{done.clear();persist();drawShop()});
+$("copy").addEventListener("click",async()=>{
+  const txt=SHOP.map(g=>{const left=g[1].filter(it=>!done.has(it[0]));return left.length?g[0]+":\n"+left.map(it=>"- "+it[1]+" ("+it[2]+")").join("\n"):""}).filter(Boolean).join("\n\n");
+  try{await navigator.clipboard.writeText(txt||"Nada faltando!");$("copyMsg").textContent="Lista copiada."}catch(err){$("copyMsg").textContent="Não foi possível copiar aqui."}
+});
+
+drawDay();
+$("sunday").innerHTML=steps(SUN);$("wed").innerHTML=steps(WED);$("night").innerHTML=steps(NIGHT);
+$("keep").innerHTML=KEEP.map(k=>`<tr><td>${k[0]}</td><td>${k[1]}</td><td>${k[2]}</td></tr>`).join("");
+drawRecs();drawShop();
+}
+</script>
+</body>
+</html>
