@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diário de Água e Comida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, prático, encorajador, sem culpa.
+   IDEA: a garrafa de 1 litro marcada à caneta com horários, cheia 3 vezes ao dia.
+   PICTURE: garrafa grande que enche conforme você registra, com marcas de horário.
+   COLOUR and TYPE: azul-água profundo dominante, verde-folha de apoio, laranja de acento; Outfit + Inter.
+   LAYOUT: abas no topo; hoje = garrafa + botões; comida = lista por refeição; semana = barras. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fb,#0b1620);--card:light-dark(#ffffff,#122230);--ink:light-dark(#0d2233,#e6f0f7);--mute:light-dark(#557086,#93aabb);--line:light-dark(#d9e4ec,#22384a);--empty:light-dark(#eaf3fa,#14283a);--water:#1677c8;--waterd:#0c4f8a;--leaf:#2f8f4e;--accent:#e8772e;--sweet:#c2477a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,36px)}h2{font-size:22px}
+header{background:var(--waterd);color:#fff;padding:20px max(5vw,16px) 0}
+header p{margin:4px 0 14px;color:#cfe6f7;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#cfe6f7;font:600 15px Inter,sans-serif;padding:12px 16px;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+.bottle{display:block;width:100%;max-width:240px;margin:0 auto;height:auto;color:var(--ink)}
+.big{font:700 clamp(36px,6vw,52px) Outfit,sans-serif;color:var(--water);line-height:1}
+.mute{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b,select,input{font:600 16px Inter,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button.b{cursor:pointer}
+button.b.pri{background:var(--water);border-color:var(--water);color:#fff}
+button.b.leaf{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input{font-weight:400;width:100%}
+.sched{list-style:none;padding:0;margin:12px 0 0}
+.sched li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.sched .t{font:700 17px Outfit,sans-serif;white-space:nowrap}
+.ok{color:var(--leaf);font-weight:600;font-size:14px;white-space:nowrap}
+.late{color:var(--accent);font-weight:600;font-size:14px;white-space:nowrap}
+.log{list-style:none;padding:0;margin:8px 0 0}
+.log li{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.log li>span:first-child{flex:1}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:20px;min-width:44px;min-height:44px}
+.meal{margin-top:14px}
+.meal h3{font-size:18px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.tag.boa{background:var(--leaf)}.tag.ok2{background:var(--water)}.tag.doce{background:var(--sweet)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.form .full{grid-column:1/-1}
+@media(max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
+label{font-size:14px;font-weight:600;display:block;margin-bottom:4px}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.track{height:22px;background:var(--empty);border-radius:8px;position:relative}
+.fill{height:100%;border-radius:8px}
+.goal{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--accent)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tips{margin:0;padding-left:20px}.tips li{margin:4px 0}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font:700 24px Outfit,sans-serif}
+#status{font-size:13px;color:var(--mute);margin-top:8px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){#wfill{transition:y .6s ease,height .6s ease}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meu diário de água e comida</h1>
+  <p>Meta: 3 litros de água e mais comida de verdade, sem culpa.</p>
+  <nav role="tablist">
+    <button role="tab" data-v="agua" aria-selected="true">Água</button>
+    <button role="tab" data-v="comida" aria-selected="false">Alimentação</button>
+    <button role="tab" data-v="semana" aria-selected="false">Semana</button>
+  </nav>
+</header>
+<main>
+  <section id="v-agua">
+    <div class="grid">
+      <div class="card">
+        <svg class="bottle" viewBox="0 0 210 360" role="img" aria-label="Garrafa de água">
+          <defs><clipPath id="bc"><path d="M70 20h60v30c0 10 30 20 30 50v230a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20V100c0-30 30-40 30-50z"/></clipPath>
+          <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#1677c8"/><stop offset=".6" stop-color="#3a9be6"/><stop offset="1" stop-color="#1677c8"/></linearGradient></defs>
+          <g clip-path="url(#bc)"><rect x="0" y="0" width="210" height="360" style="fill:var(--empty)"/><rect id="wfill" x="0" y="350" width="210" height="0" fill="url(#wg)"/></g>
+          <path d="M70 20h60v30c0 10 30 20 30 50v230a20 20 0 0 1-20 20H60a20 20 0 0 1-20-20V100c0-30 30-40 30-50z" fill="none" stroke="currentColor" stroke-width="3" opacity=".55"/>
+          <rect x="66" y="6" width="68" height="18" rx="5" fill="#0c4f8a"/>
+          <path d="M56 110v200" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+          <g id="marks" font-family="Inter,sans-serif" font-size="13" font-weight="600"></g>
+        </svg>
+        <p style="text-align:center;margin:10px 0 0"><span class="big" id="tot">0</span> <span class="mute">ml de <span id="goalTxt">3000</span></span></p>
+        <p class="mute" style="text-align:center;margin:4px 0 0" id="bottleNo">Garrafa 1 de 3</p>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Bebi água agora</h2>
+          <div class="row" style="margin-top:12px">
+            <button class="b pri" data-ml="200">+200 ml</button>
+            <button class="b pri" data-ml="300">+300 ml (copo)</button>
+            <button class="b pri" data-ml="500">+500 ml</button>
+            <button class="b" id="undo">Desfazer</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <input id="custom" type="number" inputmode="numeric" min="10" max="2000" placeholder="Outro valor em ml" aria-label="Outro valor em ml" style="flex:1 1 160px;width:auto">
+            <button class="b" id="addCustom">Adicionar</button>
+          </div>
+          <div id="status"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Plano do dia</h2>
+          <p class="mute" style="margin:4px 0 0">Para quem acorda às 9h30. Total ideal até cada horário:</p>
+          <ul class="sched" id="sched"></ul>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Registros de hoje</h3>
+          <ul class="log" id="wlog"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-comida" hidden>
+    <div class="card">
+      <h2>O que você comeu?</h2>
+      <form id="mform" class="form" style="margin-top:12px">
+        <div><label for="slot">Refeição</label><select id="slot" style="width:100%"></select></div>
+        <div><label for="kind">Como foi</label>
+          <select id="kind" style="width:100%"><option value="boa">Comida de verdade</option><option value="ok2">Mais ou menos</option><option value="doce">Doce / industrializado</option></select></div>
+        <div class="full"><label for="food">Alimentos</label>
+          <input id="food" maxlength="200" placeholder="Ex.: arroz, feijão, frango grelhado e salada" required></div>
+        <div class="full row"><button class="b leaf" type="submit">Salvar refeição</button><span class="mute">Ideias:</span>
+          <button class="b" type="button" data-q="Fruta + punhado de amendoim">Fruta + amendoim</button>
+          <button class="b" type="button" data-q="Leite com aveia e banana">Leite + aveia</button>
+          <button class="b" type="button" data-q="Pão com ovo + fruta">Pão com ovo</button></div>
+      </form>
+      <div class="stat" id="mstat"></div>
+    </div>
+    <div class="card" style="margin-top:16px" id="meals"></div>
+  </section>
+
+  <section id="v-semana" hidden>
+    <div class="card">
+      <h2>Últimos 7 dias</h2>
+      <p class="mute" style="margin:4px 0 0">Água por dia. A linha laranja é a meta; verde = meta batida.</p>
+      <div class="bars" id="wbars"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Refeições na semana</h2>
+      <div class="stat" id="wstat"></div>
+      <p class="mute" id="wmsg" style="margin:10px 0 0"></p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Meta diária de água</h3>
+      <div class="row" style="margin-top:10px">
+        <select id="goalSel" aria-label="Meta diária em ml"><option>2000</option><option>2500</option><option selected>3000</option><option>3500</option></select>
+        <span class="mute">ml. Se ainda bebe pouco, comece com 2000 e vá subindo.</span>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Lembretes</h3>
+      <ul class="tips">
+        <li>Urina amarelo-clara: hidratado. Amarelo-escura: falta água.</li>
+        <li>Bolo e biscoito: até 2 ou 3 vezes por semana.</li>
+        <li>Feijão, aveia, frutas e verduras ajudam a baixar o LDL.</li>
+        <li>Depois das 22h, pouca água para não acordar à noite.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const SLOTS=[["cafe","Café da manhã (9h30)"],["almoco","Almoço (10h15)"],["lanche1","Lanche (13h30)"],["lanche2","Lanche da tarde (17h30)"],["jantar","Jantar (21h)"],["ceia","Ceia"]];
+const PLAN=[["9h30",9.5,.1,"Ao acordar"],["10h15",10.25,.2,"No almoço"],["13h00",13,.37,"Fim da 1ª garrafa"],["14h00",14,.47,"Lanche novo"],["17h30",17.5,.73,"Fim da 2ª garrafa"],["21h00",21,.9,"Antes do jantar"],["22h00",22,1,"Fim da 3ª garrafa"]];
+const TAGS={boa:"Comida de verdade",ok2:"Mais ou menos",doce:"Doce / industrializado"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes())};
+const blank=k=>({date:k,water:[],meals:[]});
+const clean=(k,v)=>({date:k,water:Array.isArray(v&&v.water)?v.water.filter(w=>Number(w.ml)>0).map(w=>({ml:Number(w.ml),t:Number(w.t)})):[],meals:Array.isArray(v&&v.meals)?v.meals.filter(m=>TAGS[m.tag]).map(m=>({id:String(m.id),slot:String(m.slot),tag:m.tag,text:String(m.text),t:Number(m.t)})):[]});
+let day=blank(dkey(new Date()));
+let goal=3000;
+let db=null,uid=null,saving=Promise.resolve();
+
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem("diario:"+k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem("diario:"+k,JSON.stringify(v))}catch(e){}};
+const ref=k=>db.collection("data/users/"+uid).doc(k);
+
+async function load(k){
+  if(db&&uid){try{const s=await ref("d-"+k).get();if(s.exists)return clean(k,s.data())}catch(e){}}
+  const l=lsGet(k);return l?clean(k,l):blank(k);
+}
+function status(t){$("status").textContent=t}
+function save(){
+  const snap=JSON.parse(JSON.stringify(day));
+  lsSet(snap.date,snap);
+  if(!(db&&uid))return;
+  saving=saving.then(()=>ref("d-"+snap.date).set(snap)).then(()=>status("Salvo na sua conta.")).catch(()=>status("Salvo só neste aparelho por enquanto."));
+}
+const total=d=>(d.water||[]).reduce((a,w)=>a+w.ml,0);
+const fmt=n=>n.toLocaleString("pt-BR");
+
+function drawWater(){
+  const t=total(day),f=Math.min(t/goal,1),top=60,bot=350,h=(bot-top)*f;
+  $("tot").textContent=fmt(t);$("goalTxt").textContent=fmt(goal);
+  const r=$("wfill");r.setAttribute("y",bot-h);r.setAttribute("height",h);
+  $("bottleNo").textContent=t>=goal?"Meta batida! Parabéns.":"Garrafa "+Math.min(3,Math.floor(t/(goal/3))+1)+" de 3 (cada uma = "+fmt(Math.round(goal/3))+" ml)";
+  $("marks").innerHTML=PLAN.map(p=>{const y=bot-(bot-top)*p[2],c=t>=goal*p[2]?"#2f8f4e":"#e8772e";return `<line x1="124" x2="162" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/><text x="165" y="${y+4}" fill="${c}">${p[0]}</text>`}).join("");
+  const now=new Date(),hr=now.getHours()+now.getMinutes()/60,isToday=day.date===dkey(now);
+  $("sched").innerHTML=PLAN.map(p=>{const need=Math.round(goal*p[2]),done=t>=need,late=!done&&isToday&&hr>p[1];
+    return `<li><span class="t">${p[0]}</span><span>${p[3]} <span class="mute">· ${fmt(need)} ml</span></span>${done?'<span class="ok">Feito</span>':late?'<span class="late">Atrasado</span>':'<span class="mute">a fazer</span>'}</li>`}).join("");
+  const w=[...day.water].reverse();
+  $("wlog").innerHTML=w.length?w.map(x=>`<li><span>${hm(x.t)} · ${fmt(x.ml)} ml</span><button class="x" aria-label="Apagar registro" data-wt="${x.t}">×</button></li>`).join(""):'<li class="mute">Nenhum copo ainda hoje. Comece com um agora.</li>';
+}
+function addWater(ml){
+  ml=Math.round(Number(ml));
+  if(!(ml>=10&&ml<=2000)){status("Digite um valor entre 10 e 2000 ml.");return}
+  day={...day,water:[...day.water,{ml,t:Date.now()}]};drawWater();save();
+}
+
+function guessSlot(){const h=new Date().getHours();return h<10?"cafe":h<12?"almoco":h<16?"lanche1":h<20?"lanche2":h<23?"jantar":"ceia"}
+function renderMeals(){
+  const c={boa:0,ok2:0,doce:0};day.meals.forEach(m=>c[m.tag]++);
+  $("mstat").innerHTML=`<div><b style="color:var(--leaf)">${c.boa}</b><span class="mute">comida de verdade</span></div><div><b style="color:var(--water)">${c.ok2}</b><span class="mute">mais ou menos</span></div><div><b style="color:var(--sweet)">${c.doce}</b><span class="mute">doces</span></div>`;
+  $("meals").innerHTML="<h2>Hoje</h2>"+SLOTS.map(s=>{const ms=day.meals.filter(m=>m.slot===s[0]);
+    return `<div class="meal"><h3>${s[1]}</h3>${ms.length?`<ul class="log">${ms.map(m=>`<li><span>${esc(m.text)} <span class="mute">· ${hm(m.t)}</span></span><span class="tag ${m.tag}">${TAGS[m.tag]}</span><button class="x" aria-label="Apagar refeição" data-mid="${esc(m.id)}">×</button></li>`).join("")}</ul>`:'<p class="mute" style="margin:4px 0 0">Nada registrado.</p>'}</div>`}).join("");
+}
+
+async function drawWeek(){
+  const keys=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);keys.push(dkey(d))}
+  const data=await Promise.all(keys.map(k=>k===day.date?day:load(k)));
+  const max=Math.max(goal,...data.map(total));
+  $("wbars").innerHTML=data.map((d,i)=>{const t=total(d),[,m,dd]=keys[i].split("-");
+    return `<div class="bar"><span>${dd}/${m}</span><div class="track"><div class="fill" style="width:${t/max*100}%;background:${t>=goal?"var(--leaf)":"var(--water)"}"></div><div class="goal" style="left:${goal/max*100}%"></div></div><span class="num">${(t/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})} L</span></div>`}).join("");
+  const c={boa:0,ok2:0,doce:0};data.forEach(d=>d.meals.forEach(m=>c[m.tag]++));
+  const hit=data.filter(d=>total(d)>=goal).length;
+  $("wstat").innerHTML=`<div><b style="color:var(--leaf)">${c.boa}</b><span class="mute">comida de verdade</span></div><div><b style="color:var(--sweet)">${c.doce}</b><span class="mute">doces</span></div><div><b style="color:var(--water)">${hit}/7</b><span class="mute">dias na meta de água</span></div>`;
+  $("wmsg").textContent=c.boa+c.ok2+c.doce===0?"Registre suas refeições para ver o resumo aqui.":c.doce>3?"Mais de 3 doces na semana: troque alguns por fruta ou pão com ovo.":"Bom ritmo! Doces dentro do combinado.";
+}
+
+function show(v){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===v)));
+  ["agua","comida","semana"].forEach(x=>$("v-"+x).hidden=x!==v);
+  if(v==="comida")$("slot").value=guessSlot();
+  if(v==="semana")drawWeek();
+}
+
+$("slot").innerHTML=SLOTS.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join("");$("slot").value=guessSlot();
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
+document.querySelectorAll("[data-ml]").forEach(b=>b.addEventListener("click",()=>addWater(b.dataset.ml)));
+$("addCustom").addEventListener("click",()=>{addWater($("custom").value);$("custom").value=""});
+$("custom").addEventListener("keydown",e=>{if(e.key==="Enter"){addWater($("custom").value);$("custom").value=""}});
+$("undo").addEventListener("click",()=>{if(!day.water.length)return;day={...day,water:day.water.slice(0,-1)};drawWater();save()});
+$("wlog").addEventListener("click",e=>{const b=e.target.closest("[data-wt]");if(!b)return;const t=Number(b.dataset.wt);day={...day,water:day.water.filter(w=>w.t!==t)};drawWater();save()});
+$("meals").addEventListener("click",e=>{const b=e.target.closest("[data-mid]");if(!b)return;day={...day,meals:day.meals.filter(m=>m.id!==b.dataset.mid)};renderMeals();save()});
+document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{$("food").value=b.dataset.q;$("kind").value="boa";$("food").focus()}));
+$("mform").addEventListener("submit",e=>{e.preventDefault();const text=$("food").value.trim().slice(0,200);if(!text)return;
+  day={...day,meals:[...day.meals,{id:"m"+Date.now(),slot:$("slot").value,tag:$("kind").value,text,t:Date.now()}]};
+  $("food").value="";renderMeals();save()});
+$("goalSel").addEventListener("change",async e=>{goal=Number(e.target.value);lsSet("config",{goal});drawWater();drawWeek();
+  if(db&&uid){try{await ref("config").set({goal})}catch(err){}}});
+
+async function rollDay(){const k=dkey(new Date());if(k!==day.date){day=await load(k);renderMeals()}drawWater()}
+setInterval(rollDay,60000);
+
+const cfg=lsGet("config");if(cfg&&Number(cfg.goal)>0){goal=Number(cfg.goal);$("goalSel").value=String(goal)}
+const l0=lsGet(day.date);if(l0)day=clean(day.date,l0);
+drawWater();renderMeals();
+status("Carregando seus dados…");
+
+(async()=>{
+  const timer=setTimeout(()=>status("Usando dados deste aparelho por enquanto."),10000);
+  try{
+    db=await claude.use("db");const u=await claude.use("user");uid=u?await u.id():null;
+    if(!db||!uid){clearTimeout(timer);db=null;status("Salvando só neste aparelho.");return}
+    try{const c=await ref("config").get();if(c.exists&&Number(c.data().goal)>0){goal=Number(c.data().goal);$("goalSel").value=String(goal)}}catch(e){}
+    const k=day.date,remote=await load(k),local=lsGet(k);
+    const n=d=>d.water.length+d.meals.length;
+    if(local&&n(clean(k,local))>n(remote)){day=clean(k,local);save()}else day=remote;
+    clearTimeout(timer);status("Seus dados ficam salvos na sua conta.");
+    drawWater();renderMeals();
+  }catch(e){clearTimeout(timer);db=null;status("Salvando só neste aparelho.")}
+})();
+}
+</script>
+</body>
+</html>
