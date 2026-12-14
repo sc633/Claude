@@ -4,7 +4,7 @@ Robô que procura carros usados à venda em Sete Lagoas (MG), até R$ 60 mil, e
 publica um site com fotos, preços, favoritos em destaque e simulação de
 financiamento.
 
-- **Site:** https://sc633.github.io/claude/ (depois de ativado, veja abaixo)
+- **Site:** https://sc633.github.io/Claude/ (depois de ativado, veja abaixo)
 - **Atualização:** automática, 3x por dia (07:41, 12:41 e 18:41), pelo GitHub Actions
   (`.github/workflows/carros.yml`). Também dá para rodar na mão em *Actions → Buscar carros → Run workflow*.
 
