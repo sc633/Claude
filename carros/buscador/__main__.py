@@ -5,6 +5,7 @@ Uso: python -m buscador --config config.yaml --saida _site [--anterior URL] [--d
 from __future__ import annotations
 
 import argparse
+from dataclasses import fields
 import json
 import logging
 import shutil
@@ -51,6 +52,17 @@ def coletar_tudo(cfg: Config, cliente, debug) -> tuple[list[Anuncio], list[dict]
     return anuncios, status
 
 
+def herdar_de_fontes_com_falha(status: list[dict], anterior: dict) -> list[Anuncio]:
+    """Anúncios da execução anterior das fontes que falharam agora."""
+    falharam = {s["fonte"] for s in status if not s["ok"]}
+    campos = {f.name for f in fields(Anuncio)}
+    return [
+        Anuncio(**{k: v for k, v in a.items() if k in campos})
+        for a in anterior.get("anuncios") or []
+        if a.get("fonte") in falharam
+    ]
+
+
 def montar_dados(cfg: Config, anuncios: list[Anuncio], status: list[dict], agora: datetime) -> dict:
     por_fonte = {}
     for a in anuncios:
@@ -72,7 +84,7 @@ def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, deb
         log.error("Nenhuma fonte trouxe anúncios; mantendo a lista anterior")
         dados = {**anterior, "fontes": [{**s, "no_filtro": 0} for s in status]}
     else:
-        filtrados = filtros.aplicar(brutos, cfg)
+        filtrados = filtros.aplicar(brutos + herdar_de_fontes_com_falha(status, anterior), cfg)
         mesclados = historico.mesclar(filtrados, anterior, agora.date().isoformat())
         dados = montar_dados(cfg, filtros.ordenar(mesclados, cfg), status, agora)
     saida.mkdir(parents=True, exist_ok=True)

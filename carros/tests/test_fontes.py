@@ -105,3 +105,27 @@ def test_webmotors_corrige_barra_invertida_na_foto():
     item = {"UniqueId": 1, "Specification": {}, "Prices": {"Price": 30000},
             "Media": {"Photos": [{"PhotoPath": "2026\\202612\\x.jpg"}]}}
     assert webmotors.converter(item).foto.endswith("/2026/202612/x.jpg")
+
+
+def test_olx_mantem_paginas_ja_coletadas_quando_uma_falha():
+    from buscador.http import ErroHttp
+
+    class Falha(ClienteFalso):
+        def get(self, url, **_):
+            if "o=2" in url:
+                raise ErroHttp("HTTP 403")
+            return super().get(url)
+
+    anuncios = olx.coletar(Falha([ler("olx.html")]), {"urls": ["https://olx/b"], "paginas": 5}, lambda *_: None)
+    assert len(anuncios) == 2
+
+
+def test_olx_primeira_pagina_falhando_propaga_erro():
+    from buscador.http import ErroHttp
+
+    class Falha:
+        def get(self, url, **_):
+            raise ErroHttp("HTTP 403")
+
+    with pytest.raises(ErroHttp):
+        olx.coletar(Falha(), {"urls": ["https://olx/b"]}, lambda *_: None)

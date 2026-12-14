@@ -5,10 +5,14 @@ import json
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+import logging
+
+from ..http import ErroHttp
 from ..modelos import Anuncio
 from ..texto import ano_de, para_int
 
 NOME = "olx"
+log = logging.getLogger(__name__)
 _NEXT_DATA = re.compile(
     r'<script[^>]*id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.DOTALL
 )
@@ -126,7 +130,13 @@ def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
     vistos: set[str] = set()
     for url_busca in opcoes.get("urls") or []:
         for pagina in range(1, int(opcoes.get("paginas", 5)) + 1):
-            html = cliente.get(url_pagina(url_busca, pagina))
+            try:
+                html = cliente.get(url_pagina(url_busca, pagina))
+            except ErroHttp:
+                if not resultado:
+                    raise
+                log.warning("OLX parou na página %d; mantendo %d anúncios", pagina, len(resultado))
+                break
             if pagina <= 2:
                 debug(f"{NOME}-p{pagina}.html", html)
             novos = [a for a in extrair(html) if a.id not in vistos]

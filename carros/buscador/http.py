@@ -11,7 +11,7 @@ CABECALHOS = {
     "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
     "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
 }
-TENTATIVAS = 3
+TENTATIVAS = 4
 PAUSA_BASE_S = 2.0
 TIMEOUT_S = 30
 
@@ -55,7 +55,7 @@ class Cliente:
             except Exception as erro:  # rede, TLS, timeout
                 ultimo_erro = f"{type(erro).__name__}: {erro}"
             log.warning("GET %s falhou (%s), tentativa %d", url, ultimo_erro, tentativa)
-            self._pausar(fator=tentativa * 2)
+            self._pausar(fator=tentativa * 3)
         raise ErroHttp(f"{url}: {ultimo_erro}")
 
     def _pausar(self, fator: float = 1.0) -> None:
