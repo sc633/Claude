@@ -69,7 +69,7 @@ fontes:
     ativo: true
     paginas: 10
     urls:
-      - https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/sete-lagoas?pe=60000
+      - https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/7-lagoas?pe=60000
   # Sites de lojas/portais que publicam dados estruturados (schema.org).
   # Cada URL é a página de estoque da loja.
   lojas:
