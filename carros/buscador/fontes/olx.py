@@ -128,8 +128,10 @@ def extrair(html: str) -> list[Anuncio]:
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
     resultado: list[Anuncio] = []
     vistos: set[str] = set()
-    for url_busca in opcoes.get("urls") or []:
-        for pagina in range(1, int(opcoes.get("paginas", 5)) + 1):
+    for entrada in opcoes.get("urls") or []:
+        url_busca = entrada["url"] if isinstance(entrada, dict) else entrada
+        paginas = int((entrada.get("paginas") if isinstance(entrada, dict) else None) or opcoes.get("paginas", 5))
+        for pagina in range(1, paginas + 1):
             try:
                 html = cliente.get(url_pagina(url_busca, pagina))
             except ErroHttp:

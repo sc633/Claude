@@ -99,6 +99,7 @@ jobs:
               print(f"== lojas: {len(site.get('lojas', []))}")
               for l in site.get("lojas", [])[:12]: print("  ", l["carros"], l["nome"], "|", l["tipo"])
               todos = site["anuncios"]
+              print("== cidades no site:", Counter(a["cidade"] for a in todos).most_common())
               for fonte in sorted({a["fonte"] for a in todos}):
                   da_fonte = [a for a in todos if a["fonte"] == fonte]
                   sem = [a for a in da_fonte if not a["foto"]]

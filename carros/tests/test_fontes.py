@@ -129,3 +129,9 @@ def test_olx_primeira_pagina_falhando_propaga_erro():
 
     with pytest.raises(ErroHttp):
         olx.coletar(Falha(), {"urls": ["https://olx/b"]}, lambda *_: None)
+
+
+def test_olx_url_com_paginas_proprias():
+    cliente = ClienteFalso([ler("olx.html")] * 5)
+    olx.coletar(cliente, {"urls": [{"url": "https://olx/vizinha", "paginas": 1}], "paginas": 5}, lambda *_: None)
+    assert len(cliente.urls) == 1

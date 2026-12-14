@@ -6,9 +6,23 @@ busca:
   ano_min: 2008          # 2008 para pegar Vectra (saiu de linha em 2011)
   km_max: 180000
   # Só entram anúncios destas cidades (acentos e maiúsculas não importam).
-  # "*" aceita qualquer cidade que as URLs das fontes trouxerem (região de Sete Lagoas).
+  # Sete Lagoas e cidades vizinhas. O site permite filtrar por cidade.
   cidades:
-    - "*"
+    - Sete Lagoas
+    - Prudente de Morais
+    - Paraopeba
+    - Fortuna de Minas
+    - Capim Branco
+    - Matozinhos
+    - Inhaúma
+    - Funilândia
+    - Jequitibá
+    - Caetanópolis
+    - Cachoeira da Prata
+    - Baldim
+    - Araçaí
+    - Cordisburgo
+    - Santana de Pirapama
   # Anúncios com estas palavras no título são descartados.
   palavras_excluir:
     - leilao
@@ -68,9 +82,20 @@ fontes:
       - https://www.webmotors.com.br/carros/mg-sete-lagoas?estadocidade=Minas%20Gerais%20-%20Sete%20Lagoas&tipoveiculo=carros&precoate=60000
   olx:
     ativo: true
-    paginas: 20
+    paginas: 10
     urls:
-      - https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas?pe=60000
+      - https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/7-lagoas?pe=60000
+      # cidades vizinhas: menos anúncios, então menos páginas
+      - url: https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/prudente-de-morais?pe=60000
+        paginas: 3
+      - url: https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/paraopeba?pe=60000
+        paginas: 3
+      - url: https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/fortuna-de-minas?pe=60000
+        paginas: 3
+      - url: https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/grande-belo-horizonte/capim-branco?pe=60000
+        paginas: 3
+      - url: https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/grande-belo-horizonte/matozinhos?pe=60000
+        paginas: 3
   # Sites de lojas/portais que publicam dados estruturados (schema.org).
   # Cada URL é a página de estoque da loja.
   lojas:

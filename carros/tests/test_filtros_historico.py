@@ -79,7 +79,7 @@ def test_carregar_anterior_de_arquivo(tmp_path):
 
 def test_config_do_projeto_e_valida():
     cfg = carregar(RAIZ / "config.yaml")
-    assert cfg.preco_max == 60000 and cfg.cidades == ("*",)
+    assert cfg.preco_max == 60000 and cfg.cidades[0] == "sete lagoas" and "paraopeba" in cfg.cidades
     assert cfg.favoritos[0].nome == "Fusion"
 
 
