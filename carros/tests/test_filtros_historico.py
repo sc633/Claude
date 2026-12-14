@@ -79,7 +79,7 @@ def test_carregar_anterior_de_arquivo(tmp_path):
 
 def test_config_do_projeto_e_valida():
     cfg = carregar(RAIZ / "config.yaml")
-    assert cfg.preco_max == 60000 and "sete lagoas" in cfg.cidades
+    assert cfg.preco_max == 60000 and cfg.cidades == ("*",)
     assert cfg.favoritos[0].nome == "Fusion"
 
 
@@ -101,3 +101,8 @@ def test_recentes_nao_vistos_respeita_tolerancia():
     ]}
     mantidos = historico.recentes_nao_vistos([carro(id="3")], anterior, "2026-12-14")
     assert [a.chave for a in mantidos] == ["olx:1"]
+
+
+def test_cidade_curinga_aceita_qualquer_cidade():
+    cfg = de_dict({"busca": {"preco_max": 60000, "cidades": ["*"]}})
+    assert filtros.passa_filtros(carro(cidade="Prudente de Morais"), cfg)

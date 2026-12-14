@@ -20,7 +20,7 @@ def _contem_palavra(texto: str, termo: str) -> bool:
 def passa_filtros(anuncio: Anuncio, cfg: Config) -> bool:
     if not cfg.preco_min <= anuncio.preco <= cfg.preco_max:
         return False
-    if normalizar(anuncio.cidade) not in cfg.cidades:
+    if "*" not in cfg.cidades and normalizar(anuncio.cidade) not in cfg.cidades:
         return False
     if cfg.ano_min and anuncio.ano and anuncio.ano < cfg.ano_min:
         return False

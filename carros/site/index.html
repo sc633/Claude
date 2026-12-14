@@ -96,7 +96,8 @@
   .barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 12px; flex-wrap: wrap; }
   .contagem { font: 700 22px/1.1 var(--display); }
   .contagem span { color: var(--cinza); font-weight: 600; font-size: 15px; letter-spacing: 0; text-transform: none; font-family: var(--texto); }
-  .ordem { min-height: 40px; border-radius: 10px; border: 1px solid var(--risco); background: var(--cartao); padding: 0 10px; }
+  .seletores { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ordem { min-height: 44px; max-width: 100%; border-radius: 10px; border: 1px solid var(--risco); background: var(--cartao); padding: 0 10px; }
   .aviso { display: flex; gap: 10px; align-items: flex-start; background: var(--vermelho-bg); color: var(--tinta); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
   .aviso[hidden] { display: none; }
 
@@ -124,7 +125,6 @@
   .acoes { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
   .ver { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; background: var(--asfalto); color: var(--asfalto-txt); text-decoration: none; font-weight: 700; }
   @media (prefers-color-scheme: dark) { .ver { background: var(--adesivo); color: var(--adesivo-tinta); } }
-  .ocultar { width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--risco); background: transparent; cursor: pointer; display: inline-grid; place-items: center; color: var(--cinza); }
 
   /* Estados */
   .esqueleto .foto, .esqueleto .linha-f { background: linear-gradient(90deg, var(--risco), var(--papel), var(--risco)); background-size: 200% 100%; animation: brilho 1.2s infinite linear; }
@@ -187,7 +187,6 @@
     </div>
     <div class="painel-acoes">
       <button class="btn-sec" type="button" id="limpar">Limpar filtros</button>
-      <button class="btn-sec" type="button" id="verOcultos">Mostrar ocultos</button>
     </div>
   </div>
 </section>
@@ -202,6 +201,10 @@
   </div>
   <div class="barra so-carros" id="barra">
     <div class="contagem" id="contagem" aria-live="polite"></div>
+    <div class="seletores">
+    <label><span class="sr">Cidade</span>
+      <select class="ordem" id="cidade"><option value="">Todas as cidades</option></select>
+    </label>
     <label><span class="sr">Ordenar por</span>
       <select class="ordem" id="ordem">
         <option value="prioridade">Favoritos primeiro</option>
@@ -212,6 +215,7 @@
         <option value="recentes">Recém-anunciados</option>
       </select>
     </label>
+    </div>
   </div>
   <div class="aviso so-carros" id="aviso" role="status" hidden></div>
   <div class="grade so-carros" id="grade" aria-busy="true"></div>
@@ -230,15 +234,12 @@ const ICONES = {
   loja: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6"/></svg>',
   pessoa: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   externo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
-  olhoFechado: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.4M6.3 7.6C4.2 9.1 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.8-1"/></svg>',
-  olho: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg>',
 };
 const guardado = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado */ } };
 
 let dados = { anuncios: [], favoritos: [] };
-const ocultos = new Set(guardado("ocultos", []));
-let mostrarOcultos = false;
+try { localStorage.removeItem("ocultos"); } catch { /* sem armazenamento */ }
 let favAtivo = guardado("favAtivo", "");
 let aba = "carros";
 const ICONE_MAPA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
@@ -278,8 +279,9 @@ function filtrar() {
   const anoMin = Number($("anoMin").value) || 0;
   const kmMax = Number($("kmMax").value) || Infinity;
   const vend = $("vendedor").value;
+  const cidade = $("cidade").value;
   return dados.anuncios.filter((a) => {
-    if (!mostrarOcultos && ocultos.has(a.chave)) return false;
+    if (cidade && normal(a.cidade) !== cidade) return false;
     if (favAtivo === "*" && !a.favorito) return false;
     if (favAtivo && favAtivo !== "*" && a.favorito !== favAtivo) return false;
     if (a.preco > precoMax) return false;
@@ -323,7 +325,6 @@ function card(a) {
   const textoParcela = sim.pv === 0
     ? `<strong>Só a entrada</strong>`
     : `<strong>${sim.n}x ${brl.format(sim.valor)}</strong><span>financiando ${brl.format(sim.pv)}</span>`;
-  const oculto = ocultos.has(a.chave);
   const url = urlSegura(a.url);
   return `<article class="card">
     <div class="foto">
@@ -337,7 +338,6 @@ function card(a) {
       <div class="parcela">${textoParcela}</div>
       <div class="acoes">
         ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anúncio no ${esc(a.fonte === "olx" ? "OLX" : a.fonte === "webmotors" ? "Webmotors" : "site")} ${ICONES.externo}</a>` : ""}
-        <button class="ocultar" type="button" data-ocultar="${esc(a.chave)}" aria-label="${oculto ? "Reexibir" : "Ocultar"} ${esc(a.titulo)}" title="${oculto ? "Reexibir" : "Ocultar"}">${oculto ? ICONES.olho : ICONES.olhoFechado}</button>
       </div>
     </div>
   </article>`;
@@ -404,13 +404,12 @@ function estado(titulo, texto, botao) {
 }
 
 function desenhar() {
-  guardar("prefs", { entrada: $("entrada").value, taxa: $("taxa").value, prazo: $("prazo").value, ordem: $("ordem").value });
+  guardar("prefs", { entrada: $("entrada").value, taxa: $("taxa").value, prazo: $("prazo").value, ordem: $("ordem").value, cidade: $("cidade").value });
   const lista = ordenar(filtrar());
   $("grade").innerHTML = lista.map(card).join("")
     || estado("Nenhum carro aqui", "Nada combina com a busca e os filtros atuais.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca e filtros</button>`);
   $("grade").setAttribute("aria-busy", "false");
-  const ocultosTxt = ocultos.size ? `, ${ocultos.size} ocultos` : "";
-  $("contagem").innerHTML = `${lista.length} carros <span>de ${dados.anuncios.length}${ocultosTxt}</span>`;
+  $("contagem").innerHTML = `${lista.length} carros <span>de ${dados.anuncios.length}</span>`;
   $("pontoFiltro").hidden = !filtrosAtivos();
   desenharChips();
 }
@@ -435,6 +434,7 @@ function iniciar(json) {
   $("taxa").value = prefs.taxa ?? fin.taxa_mensal ?? 1.99;
   $("prazo").value = prefs.prazo ?? String(prazos.at(-2) ?? prazos[0]);
   $("ordem").value = prefs.ordem ?? "prioridade";
+  preencherCidades(json.anuncios, prefs.cidade);
   $("precoMax").value = json.busca?.preco_max ?? "";
   const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "?";
   const novos = json.anuncios.filter((a) => diasDesde(a.primeiro_visto) <= DIAS_NOVO).length;
@@ -443,6 +443,21 @@ function iniciar(json) {
   $("nLojas").textContent = (json.lojas || []).length || "";
   desenharAvisos();
   if (aba === "lojas") desenharLojas(); else desenhar();
+}
+
+function preencherCidades(anuncios, escolhida) {
+  const contagem = new Map();
+  for (const a of anuncios) {
+    if (!a.cidade) continue;
+    const chave = normal(a.cidade);
+    const atual = contagem.get(chave) || { nome: a.cidade, n: 0 };
+    contagem.set(chave, { ...atual, n: atual.n + 1 });
+  }
+  const cidades = [...contagem.entries()].sort((x, y) => y[1].n - x[1].n);
+  $("cidade").innerHTML = `<option value="">Todas as cidades (${anuncios.length})</option>`
+    + cidades.map(([v, c]) => `<option value="${esc(v)}">${esc(legivel(c.nome))} (${c.n})</option>`).join("");
+  const padrao = escolhida ?? (contagem.has("sete lagoas") ? "sete lagoas" : "");
+  $("cidade").value = escolhida === "" || contagem.has(padrao) ? padrao : "";
 }
 
 function limparFiltros() {
@@ -476,12 +491,6 @@ document.addEventListener("input", (e) => {
 document.addEventListener("click", (e) => {
   const chip = e.target.closest("[data-fav]");
   if (chip) { favAtivo = chip.dataset.fav; guardar("favAtivo", favAtivo); desenhar(); return; }
-  const btn = e.target.closest("[data-ocultar]");
-  if (btn) {
-    const k = btn.dataset.ocultar;
-    if (ocultos.has(k)) ocultos.delete(k); else ocultos.add(k);
-    guardar("ocultos", [...ocultos]); desenhar(); return;
-  }
   const ir = e.target.closest("[data-ir]");
   if (ir) { trocarAba(ir.dataset.ir); return; }
   const verLoja = e.target.closest("[data-loja]");
@@ -500,12 +509,7 @@ document.addEventListener("click", (e) => {
     $("painel").hidden = aberto;
     return;
   }
-  if (e.target.id === "limpar") { limparFiltros(); return; }
-  if (e.target.id === "verOcultos") {
-    mostrarOcultos = !mostrarOcultos;
-    e.target.textContent = mostrarOcultos ? "Esconder ocultos" : "Mostrar ocultos";
-    desenhar();
-  }
+  if (e.target.id === "limpar") { limparFiltros(); }
 });
 
 document.body.dataset.aba = aba;
