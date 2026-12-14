@@ -12,7 +12,7 @@ CABECALHOS = {
     "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
 }
 TENTATIVAS = 4
-PAUSA_BASE_S = 2.0
+PAUSA_BASE_S = 5.0
 TIMEOUT_S = 30
 
 

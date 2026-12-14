@@ -70,15 +70,16 @@ def test_main_retorna_erro_quando_nenhuma_fonte_funciona(tmp_path, monkeypatch):
     assert (debug / "x.html").read_text() == "oi"
 
 
-def test_fonte_que_falhou_herda_anuncios_anteriores(tmp_path):
+def test_mantem_anuncios_recentes_que_nao_vieram_agora(tmp_path):
     anterior = tmp_path / "anterior.json"
     anterior.write_text(json.dumps({"anuncios": [
         {"chave": "olx:9", "fonte": "olx", "id": "9", "titulo": "Bravo Essence", "preco": 40000,
-         "url": "https://x/9", "cidade": "Sete Lagoas", "primeiro_visto": "2026-12-10"},
+         "url": "https://x/9", "cidade": "Sete Lagoas", "primeiro_visto": "2026-12-10", "ultimo_visto": "2026-12-12"},
         {"chave": "webmotors:1", "fonte": "webmotors", "id": "1", "titulo": "Velho", "preco": 30000,
-         "url": "https://x/1", "cidade": "Sete Lagoas"},
+         "url": "https://x/1", "cidade": "Sete Lagoas", "primeiro_visto": "2026-11-01", "ultimo_visto": "2026-11-20"},
     ]}))
     dados = app.executar(_cfg(), tmp_path / "s", str(anterior), ClienteRoteado(), lambda *_: None, AGORA)
     chaves = {a["chave"]: a for a in dados["anuncios"]}
     assert chaves["olx:9"]["primeiro_visto"] == "2026-12-10"
-    assert "webmotors:1" not in chaves  # fonte que funcionou não herda
+    assert chaves["olx:9"]["ultimo_visto"] == "2026-12-12"
+    assert "webmotors:1" not in chaves  # não visto há mais de 3 dias: saiu do site

@@ -23,6 +23,7 @@ class Anuncio:
     foto: str = ""
     favorito: str = ""  # nome do favorito que casou, se houver
     primeiro_visto: str = ""
+    ultimo_visto: str = ""
     preco_anterior: int | None = None
 
     @property

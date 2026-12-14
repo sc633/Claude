@@ -91,3 +91,13 @@ def test_config_do_projeto_e_valida():
 def test_config_invalida(dados):
     with pytest.raises(ConfigInvalida):
         de_dict(dados)
+
+
+def test_recentes_nao_vistos_respeita_tolerancia():
+    anterior = {"anuncios": [
+        {"chave": "olx:1", "fonte": "olx", "id": "1", "titulo": "a", "preco": 1, "url": "u", "ultimo_visto": "2026-12-13"},
+        {"chave": "olx:2", "fonte": "olx", "id": "2", "titulo": "b", "preco": 1, "url": "u", "ultimo_visto": "2026-12-01"},
+        {"chave": "olx:3", "fonte": "olx", "id": "3", "titulo": "c", "preco": 1, "url": "u", "ultimo_visto": "2026-12-14"},
+    ]}
+    mantidos = historico.recentes_nao_vistos([carro(id="3")], anterior, "2026-12-14")
+    assert [a.chave for a in mantidos] == ["olx:1"]
