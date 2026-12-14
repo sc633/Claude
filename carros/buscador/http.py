@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import random
+import re
 import time
 
 log = logging.getLogger(__name__)
@@ -18,6 +19,11 @@ TIMEOUT_S = 30
 
 class ErroHttp(RuntimeError):
     pass
+
+
+def sem_segredos(url: str) -> str:
+    """Esconde tokens de acesso antes de a URL ir para log ou mensagem de erro."""
+    return re.sub(r"(access_token|token|key)=[^&]+", r"\1=***", url)
 
 
 def _sessao():
@@ -53,10 +59,10 @@ class Cliente:
                     return resp.text
                 ultimo_erro = f"HTTP {resp.status_code}"
             except Exception as erro:  # rede, TLS, timeout
-                ultimo_erro = f"{type(erro).__name__}: {erro}"
-            log.warning("GET %s falhou (%s), tentativa %d", url, ultimo_erro, tentativa)
+                ultimo_erro = sem_segredos(f"{type(erro).__name__}: {erro}")
+            log.warning("GET %s falhou (%s), tentativa %d", sem_segredos(url), ultimo_erro, tentativa)
             self._pausar(fator=tentativa * 3)
-        raise ErroHttp(f"{url}: {ultimo_erro}")
+        raise ErroHttp(f"{sem_segredos(url)}: {ultimo_erro}")
 
     def _pausar(self, fator: float = 1.0) -> None:
         if self._pausa_s > 0:

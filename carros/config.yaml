@@ -75,3 +75,8 @@ fontes:
   lojas:
     ativo: true
     urls: []
+  # Posts das lojas do lojas.yaml que têm Instagram. Só funciona com os
+  # segredos IG_TOKEN e IG_USER_ID configurados no GitHub.
+  instagram:
+    ativo: true
+    posts_por_conta: 25

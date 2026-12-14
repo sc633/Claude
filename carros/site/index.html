@@ -49,6 +49,26 @@
   .btn-filtro .ponto { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--adesivo); }
   .btn-filtro[aria-expanded="true"] .ponto { background: var(--adesivo-tinta); }
 
+  .abas { display: flex; gap: 4px; background: var(--asfalto-2); border-radius: 10px; padding: 4px; }
+  .aba { flex: 1; min-height: 38px; border: 0; border-radius: 8px; background: transparent; color: #b9bfc8; font-weight: 600; cursor: pointer; }
+  .aba[aria-selected="true"] { background: var(--asfalto-txt); color: var(--asfalto); }
+  .aba small { font-weight: 500; opacity: .75; }
+
+  /* Lojas */
+  .lojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .loja { background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .loja h3 { font: 700 23px/1.1 var(--display); margin: 0; }
+  .loja .tipo { color: var(--cinza); font-size: 13px; }
+  .loja .endereco { color: var(--tinta); text-decoration: none; font-size: 14px; display: inline-flex; gap: 6px; align-items: flex-start; }
+  .loja .endereco:hover { text-decoration: underline; }
+  .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .links a { min-height: 40px; padding: 0 12px; border: 1px solid var(--risco); border-radius: 10px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--tinta); font-weight: 600; font-size: 14px; }
+  .estoque { color: var(--azul); font-weight: 600; font-size: 14px; }
+  .ver-loja { min-height: 44px; border-radius: 10px; border: 0; background: var(--asfalto); color: var(--asfalto-txt); font-weight: 700; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { .ver-loja { background: var(--adesivo); color: var(--adesivo-tinta); } }
+  .nota-lojas { font-size: 13px; color: var(--cinza); margin: 0 0 12px; }
+  [data-aba="lojas"] .so-carros, [data-aba="carros"] .so-lojas { display: none !important; }
+
   /* Painel de filtros */
   .painel { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
   .painel-in { background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); margin-top: 12px; padding: 14px; display: grid; gap: 14px; box-shadow: var(--sombra); }
@@ -131,15 +151,19 @@
         <span class="sr">Buscar</span>
         <input type="search" id="q" placeholder="Modelo, ano, loja…" autocomplete="off">
       </label>
-      <button class="btn-filtro" id="btnFiltros" type="button" aria-expanded="false" aria-controls="painel">
+      <button class="btn-filtro so-carros" id="btnFiltros" type="button" aria-expanded="false" aria-controls="painel">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
         Filtros<span class="ponto" id="pontoFiltro" hidden></span>
       </button>
     </div>
+    <div class="abas" role="tablist" aria-label="Seções">
+      <button class="aba" role="tab" id="abaCarros" data-ir="carros" aria-selected="true">Carros <small id="nCarros"></small></button>
+      <button class="aba" role="tab" id="abaLojas" data-ir="lojas" aria-selected="false">Lojas <small id="nLojas"></small></button>
+    </div>
   </div>
 </header>
 
-<section class="painel" id="painel" hidden>
+<section class="painel so-carros" id="painel" hidden>
   <div class="painel-in">
     <div class="grupo">
       <h2>Filtrar</h2>
@@ -168,10 +192,15 @@
   </div>
 </section>
 
-<nav class="chips-wrap" aria-label="Modelos favoritos"><div class="chips" id="chips"></div></nav>
+<nav class="chips-wrap so-carros" aria-label="Modelos favoritos"><div class="chips" id="chips"></div></nav>
 
 <main>
-  <div class="barra" id="barra">
+  <div class="so-lojas">
+    <div class="barra"><div class="contagem" id="contagemLojas" aria-live="polite"></div></div>
+    <p class="nota-lojas">Endereços e perfis vêm de diretórios e redes sociais. Confirme antes de ir.</p>
+    <div class="lojas" id="lojas"></div>
+  </div>
+  <div class="barra so-carros" id="barra">
     <div class="contagem" id="contagem" aria-live="polite"></div>
     <label><span class="sr">Ordenar por</span>
       <select class="ordem" id="ordem">
@@ -184,8 +213,8 @@
       </select>
     </label>
   </div>
-  <div class="aviso" id="aviso" role="status" hidden></div>
-  <div class="grade" id="grade" aria-busy="true"></div>
+  <div class="aviso so-carros" id="aviso" role="status" hidden></div>
+  <div class="grade so-carros" id="grade" aria-busy="true"></div>
 </main>
 <footer id="rodape"></footer>
 
@@ -211,6 +240,8 @@ let dados = { anuncios: [], favoritos: [] };
 const ocultos = new Set(guardado("ocultos", []));
 let mostrarOcultos = false;
 let favAtivo = guardado("favAtivo", "");
+let aba = "carros";
+const ICONE_MAPA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -322,6 +353,52 @@ function desenharChips() {
     `<button type="button" class="chip" data-fav="${esc(v)}" aria-pressed="${favAtivo === v}">${esc(rotulo)} <small>${contar(v)}</small></button>`).join("");
 }
 
+function cardLoja(l) {
+  const local = l.endereco && l.endereco !== "Loja virtual" ? l.endereco : "";
+  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${l.nome} ${local} Sete Lagoas MG`)}`;
+  const tel = (l.telefone || "").replace(/\D/g, "");
+  const links = [
+    l.instagram ? `<a href="https://www.instagram.com/${encodeURIComponent(l.instagram)}/" target="_blank" rel="noopener noreferrer">Instagram</a>` : "",
+    urlSegura(l.facebook) ? `<a href="${esc(l.facebook)}" target="_blank" rel="noopener noreferrer">Facebook</a>` : "",
+    urlSegura(l.site) ? `<a href="${esc(l.site)}" target="_blank" rel="noopener noreferrer">Site</a>` : "",
+    tel ? `<a href="tel:+55${tel}">Ligar ${esc(l.telefone)}</a>` : "",
+  ].join("");
+  const tipo = [l.tipo, (l.marcas || []).join(", ")].filter(Boolean).join(" de ");
+  const estoque = l.carros
+    ? `<div class="estoque">${l.carros} ${l.carros === 1 ? "carro" : "carros"} no site, a partir de ${brl.format(l.preco_min)}</div>
+       <button class="ver-loja" type="button" data-loja="${esc(l.busca)}">Ver ${l.carros === 1 ? "o carro" : `os ${l.carros} carros`}</button>`
+    : `<div class="tipo">Nenhum carro até ${esc(mil(dados.busca?.preco_max || 0))} nos portais agora</div>`;
+  return `<article class="loja">
+    <h3>${esc(legivel(l.nome))}</h3>
+    <div class="tipo">${esc(tipo)}</div>
+    ${local ? `<a class="endereco" href="${mapa}" target="_blank" rel="noopener noreferrer">${ICONE_MAPA}${esc(local)}</a>` : (l.endereco ? `<div class="tipo">${esc(l.endereco)}</div>` : "")}
+    ${links ? `<div class="links">${links}</div>` : ""}
+    ${estoque}
+  </article>`;
+}
+
+function desenharLojas() {
+  const q = normal($("q").value).split(/\s+/).filter(Boolean);
+  const todas = dados.lojas || [];
+  const lista = todas.filter((l) => {
+    const texto = normal([l.nome, l.tipo, (l.marcas || []).join(" "), l.endereco, l.instagram].join(" "));
+    return q.every((p) => texto.includes(p));
+  });
+  $("lojas").innerHTML = lista.map(cardLoja).join("")
+    || estado("Nenhuma loja encontrada", "Nenhuma loja tem esse nome, marca ou bairro.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca</button>`);
+  $("contagemLojas").innerHTML = `${lista.length} lojas <span>de ${todas.length}</span>`;
+}
+
+function trocarAba(nova) {
+  aba = nova;
+  document.body.dataset.aba = nova;
+  $("abaCarros").setAttribute("aria-selected", String(nova === "carros"));
+  $("abaLojas").setAttribute("aria-selected", String(nova === "lojas"));
+  $("q").placeholder = nova === "lojas" ? "Loja, marca, bairro…" : "Modelo, ano, loja…";
+  if (nova === "lojas") desenharLojas(); else desenhar();
+  window.scrollTo({ top: 0 });
+}
+
 function estado(titulo, texto, botao) {
   return `<div class="estado"><h2>${esc(titulo)}</h2><p>${esc(texto)}</p>${botao || ""}</div>`;
 }
@@ -362,8 +439,10 @@ function iniciar(json) {
   const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "?";
   const novos = json.anuncios.filter((a) => diasDesde(a.primeiro_visto) <= DIAS_NOVO).length;
   $("atualizado").innerHTML = `Até ${esc(mil(json.busca?.preco_max || 0))}, ${novos} novos<br>Atualizado ${esc(quando)}`;
+  $("nCarros").textContent = json.anuncios.length;
+  $("nLojas").textContent = (json.lojas || []).length || "";
   desenharAvisos();
-  desenhar();
+  if (aba === "lojas") desenharLojas(); else desenhar();
 }
 
 function limparFiltros() {
@@ -390,7 +469,10 @@ function carregar() {
     });
 }
 
-document.addEventListener("input", (e) => { if (e.target.matches("input, select")) desenhar(); });
+document.addEventListener("input", (e) => {
+  if (!e.target.matches("input, select")) return;
+  if (aba === "lojas" && e.target.id === "q") desenharLojas(); else desenhar();
+});
 document.addEventListener("click", (e) => {
   const chip = e.target.closest("[data-fav]");
   if (chip) { favAtivo = chip.dataset.fav; guardar("favAtivo", favAtivo); desenhar(); return; }
@@ -400,8 +482,17 @@ document.addEventListener("click", (e) => {
     if (ocultos.has(k)) ocultos.delete(k); else ocultos.add(k);
     guardar("ocultos", [...ocultos]); desenhar(); return;
   }
+  const ir = e.target.closest("[data-ir]");
+  if (ir) { trocarAba(ir.dataset.ir); return; }
+  const verLoja = e.target.closest("[data-loja]");
+  if (verLoja) {
+    limparFiltros();
+    $("q").value = verLoja.dataset.loja;
+    trocarAba("carros");
+    return;
+  }
   const acao = e.target.closest("[data-acao]")?.dataset.acao;
-  if (acao === "limpar") { limparFiltros(); return; }
+  if (acao === "limpar") { limparFiltros(); if (aba === "lojas") desenharLojas(); return; }
   if (acao === "recarregar") { carregar(); return; }
   if (e.target.closest("#btnFiltros")) {
     const aberto = $("btnFiltros").getAttribute("aria-expanded") === "true";
@@ -417,6 +508,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
+document.body.dataset.aba = aba;
 carregar();
 </script>
 </body>

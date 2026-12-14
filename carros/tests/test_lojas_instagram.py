@@ -1,0 +1,87 @@
+import json
+
+import pytest
+
+from buscador import catalogo_lojas, http
+from buscador.fontes import instagram
+from buscador.modelos import Anuncio
+from conftest import RAIZ
+
+
+def anuncio(vendedor, preco, i="1"):
+    return Anuncio(fonte="webmotors", id=i, titulo="x", preco=preco, url="u", vendedor=vendedor, tipo_vendedor="loja")
+
+
+def test_catalogo_do_projeto_carrega_dezenas_de_lojas():
+    lojas = catalogo_lojas.carregar(RAIZ / "lojas.yaml")
+    assert len(lojas) >= 25
+    assert {l["tipo"] for l in lojas} == {"Concessionária", "Multimarcas"}
+    assert any(l["instagram"] == "lagoa.chevrolet" for l in lojas)
+
+
+def test_catalogo_inexistente_e_vazio(tmp_path):
+    assert catalogo_lojas.carregar(tmp_path / "nada.yaml") == []
+
+
+def test_agregar_casa_apelidos_e_soma_carros():
+    catalogo = [{"nome": "Lagoa Chevrolet", "tipo": "Concessionária", "marcas": [], "apelidos": ["lagoa"],
+                 "endereco": "", "telefone": "", "instagram": "", "facebook": "", "site": ""}]
+    lojas = catalogo_lojas.agregar(
+        [anuncio("LAGOA", 54500, "1"), anuncio("Lagoa", 40000, "2"), anuncio("POINT CAR", 34900, "3"), anuncio("", 1, "4")],
+        catalogo,
+    )
+    por_nome = {l["nome"]: l for l in lojas}
+    assert por_nome["Lagoa Chevrolet"]["carros"] == 2 and por_nome["Lagoa Chevrolet"]["preco_min"] == 40000
+    assert por_nome["Point Car"]["carros"] == 1 and por_nome["Point Car"]["tipo"] == "Loja"
+    assert lojas[0]["nome"] == "Lagoa Chevrolet"
+
+
+@pytest.mark.parametrize("legenda,preco,km,ano", [
+    ("Onix LT 2018/2019\n58.000 km\nR$ 54.900", 54900, 58000, 2019),
+    ("HB20 1.0 2016 apenas 70 mil km por 42 mil", 42000, 70000, 2016),
+    ("Sandero 2015, R$ 1.500 de entrada + parcelas. Valor R$ 38.900,00", 38900, None, 2015),
+    ("Chegou novidade! Chama no direct", None, None, None),
+])
+def test_dados_da_legenda(legenda, preco, km, ano):
+    post = {"id": "9", "caption": legenda, "permalink": "https://instagram.com/p/9", "media_type": "IMAGE", "media_url": "https://cdn/x.jpg"}
+    a = instagram.converter(post, "Loja X")
+    if preco is None:
+        assert a is None
+        return
+    assert (a.preco, a.km, a.ano, a.vendedor, a.foto) == (preco, km, ano, "Loja X", "https://cdn/x.jpg")
+
+
+def test_instagram_sem_token_nao_faz_nada(monkeypatch):
+    monkeypatch.delenv("IG_TOKEN", raising=False)
+    assert instagram.coletar(None, {"contas": [{"nome": "x", "instagram": "x"}]}, None) == []
+
+
+def test_instagram_coleta_e_isola_conta_com_erro(monkeypatch):
+    monkeypatch.setenv("IG_TOKEN", "SEGREDO123")
+    monkeypatch.setenv("IG_USER_ID", "17841")
+    resposta = json.dumps({"business_discovery": {"media": {"data": [
+        {"id": "1", "caption": "Civic 2014 R$ 55.000", "permalink": "https://ig/p/1", "media_type": "VIDEO", "thumbnail_url": "https://cdn/t.jpg"},
+    ]}}})
+
+    class Cliente:
+        urls = []
+
+        def get(self, url, **_):
+            self.urls.append(url)
+            if "contaruim" in url:
+                raise http.ErroHttp(http.sem_segredos(url))
+            return resposta
+
+    cliente = Cliente()
+    contas = [{"nome": "Boa", "instagram": "contaboa"}, {"nome": "Ruim", "instagram": "contaruim"}]
+    anuncios = instagram.coletar(cliente, {"contas": contas}, None)
+    assert [(a.titulo, a.foto, a.vendedor) for a in anuncios] == [("Civic 2014 R$ 55.000", "https://cdn/t.jpg", "Boa")]
+    assert "business_discovery.username(contaboa)" in cliente.urls[0]
+
+
+def test_token_nunca_aparece_em_erro():
+    assert "SEGREDO" not in http.sem_segredos("https://graph.facebook.com/v21.0/1?fields=x&access_token=SEGREDO123&b=2")
+    cliente = http.Cliente(type("S", (), {"get": lambda *a, **k: (_ for _ in ()).throw(TimeoutError("x"))})(), pausa_s=0)
+    with pytest.raises(http.ErroHttp) as erro:
+        cliente.get("https://x/?access_token=SEGREDO123")
+    assert "SEGREDO" not in str(erro.value)

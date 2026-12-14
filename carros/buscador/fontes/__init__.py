@@ -1,4 +1,4 @@
 """Registro das fontes de anúncios."""
-from . import lojas, olx, webmotors
+from . import instagram, lojas, olx, webmotors
 
-FONTES = {m.NOME: m.coletar for m in (webmotors, olx, lojas)}
+FONTES = {m.NOME: m.coletar for m in (webmotors, olx, lojas, instagram)}

@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import filtros, historico
+from . import catalogo_lojas, filtros, historico
 from .config import Config, carregar
 from .fontes import FONTES
 from .http import Cliente
@@ -33,11 +33,14 @@ def _gravador_debug(pasta: Path | None):
     return gravar
 
 
-def coletar_tudo(cfg: Config, cliente, debug) -> tuple[list[Anuncio], list[dict]]:
+def coletar_tudo(cfg: Config, cliente, debug, catalogo: list[dict] | None = None) -> tuple[list[Anuncio], list[dict]]:
     anuncios: list[Anuncio] = []
     status: list[dict] = []
+    contas = [l for l in catalogo or [] if l.get("instagram")]
     for nome, coletar in FONTES.items():
         opcoes = cfg.fontes.get(nome) or {}
+        if nome == "instagram":
+            opcoes = {**opcoes, "contas": contas}
         if not opcoes.get("ativo", False):
             continue
         try:
@@ -51,7 +54,7 @@ def coletar_tudo(cfg: Config, cliente, debug) -> tuple[list[Anuncio], list[dict]
     return anuncios, status
 
 
-def montar_dados(cfg: Config, anuncios: list[Anuncio], status: list[dict], agora: datetime) -> dict:
+def montar_dados(cfg: Config, anuncios: list[Anuncio], status: list[dict], agora: datetime, catalogo: list[dict] | None = None) -> dict:
     por_fonte = {}
     for a in anuncios:
         por_fonte[a.fonte] = por_fonte.get(a.fonte, 0) + 1
@@ -62,12 +65,14 @@ def montar_dados(cfg: Config, anuncios: list[Anuncio], status: list[dict], agora
         "favoritos": [f.nome for f in cfg.favoritos],
         "fontes": [{**s, "no_filtro": por_fonte.get(s["fonte"], 0)} for s in status],
         "anuncios": [a.para_dict() for a in anuncios],
+        "lojas": catalogo_lojas.agregar(anuncios, catalogo or []),
     }
 
 
-def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, debug, agora: datetime) -> dict:
+def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, debug, agora: datetime,
+             catalogo: list[dict] | None = None) -> dict:
     anterior = historico.carregar_anterior(anterior_origem)
-    brutos, status = coletar_tudo(cfg, cliente, debug)
+    brutos, status = coletar_tudo(cfg, cliente, debug, catalogo)
     if not brutos and anterior.get("anuncios"):
         log.error("Nenhuma fonte trouxe anúncios; mantendo a lista anterior")
         dados = {**anterior, "fontes": [{**s, "no_filtro": 0} for s in status]}
@@ -76,7 +81,7 @@ def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, deb
         mesclados = historico.mesclar(filtros.aplicar(brutos, cfg), anterior, hoje)
         mantidos = filtros.aplicar(historico.recentes_nao_vistos(mesclados, anterior, hoje), cfg)
         mesclados = mesclados + mantidos
-        dados = montar_dados(cfg, filtros.ordenar(mesclados, cfg), status, agora)
+        dados = montar_dados(cfg, filtros.ordenar(mesclados, cfg), status, agora, catalogo)
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "anuncios.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     for arquivo in PASTA_SITE.iterdir():
@@ -90,12 +95,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--saida", default="_site")
     parser.add_argument("--anterior", help="URL ou caminho do anuncios.json anterior")
     parser.add_argument("--debug", help="pasta para salvar páginas brutas")
+    parser.add_argument("--lojas", default="lojas.yaml", help="cadastro de lojas")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
     cfg = carregar(args.config)
     debug = _gravador_debug(Path(args.debug) if args.debug else None)
-    dados = executar(cfg, Path(args.saida), args.anterior, Cliente(), debug, datetime.now(FUSO))
+    catalogo = catalogo_lojas.carregar(args.lojas)
+    dados = executar(cfg, Path(args.saida), args.anterior, Cliente(), debug, datetime.now(FUSO), catalogo)
     log.info("%d anúncios no site", len(dados.get("anuncios") or []))
     return 0 if any(s["ok"] for s in dados["fontes"]) else 1
 

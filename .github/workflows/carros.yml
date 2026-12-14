@@ -40,6 +40,9 @@ jobs:
         run: python -m pytest -q
 
       - name: Buscar anúncios e gerar site
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: >
           python -m buscador
           --config config.yaml
@@ -92,7 +95,10 @@ jobs:
                   print("   local:", json.dumps({k: brutos[0].get(k) for k in ("location", "locationDetails", "url", "carSpecificData")}, ensure_ascii=False)[:1200])
           p = pathlib.Path("_site/anuncios.json")
           if p.exists():
-              todos = json.loads(p.read_text())["anuncios"]
+              site = json.loads(p.read_text())
+              print(f"== lojas: {len(site.get('lojas', []))}")
+              for l in site.get("lojas", [])[:12]: print("  ", l["carros"], l["nome"], "|", l["tipo"])
+              todos = site["anuncios"]
               for fonte in sorted({a["fonte"] for a in todos}):
                   da_fonte = [a for a in todos if a["fonte"] == fonte]
                   sem = [a for a in da_fonte if not a["foto"]]
