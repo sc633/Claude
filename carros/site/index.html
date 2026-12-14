@@ -2,105 +2,190 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Carros em Sete Lagoas</title>
+<meta name="theme-color" content="#1c1f24">
+<title>7L Carros: usados em Sete Lagoas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f4f5f7; --card: #fff; --txt: #1d2330; --sub: #5d6676; --linha: #e3e6eb;
-    --acento: #1f6feb; --fav: #b25e00; --fav-bg: #fff3e0; --novo: #1a7f37; --novo-bg: #e6f4ea;
-    --baixa: #0b6e8a; --baixa-bg: #e2f3f8; --erro: #b42318;
+    --asfalto: #23272e; --asfalto-2: #333944; --asfalto-txt: #f2f4f7;
+    --papel: #e8eaed; --cartao: #ffffff; --tinta: #23272e; --cinza: #5f6672; --risco: #d5d9df;
+    --adesivo: #ffd400; --adesivo-tinta: #23272e; --azul: #1b3f8f; --azul-bg: #e6ecf8;
+    --novo: #17714a; --vermelho: #c62d1f; --vermelho-bg: #fbe8e5; --fav: #c25e0c; --foco: #1b3f8f;
+    --raio: 12px; --sombra: none;
+    --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --texto: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #12151b; --card: #1b2029; --txt: #e8ebf0; --sub: #9aa3b2; --linha: #2c3340;
-      --acento: #5b9dff; --fav: #ffb35c; --fav-bg: #3a2a14; --novo: #5fd47e; --novo-bg: #173322;
-      --baixa: #6fd0ea; --baixa-bg: #133340;
+      --papel: #15181d; --cartao: #1f232a; --tinta: #e9ecf1; --cinza: #9ba3af; --risco: #313742;
+      --azul: #9db8ff; --azul-bg: #1c2740; --vermelho: #ff8a75; --vermelho-bg: #3a1a14; --fav: #ffab5c; --foco: #9db8ff;
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); }
-  header { padding: 18px 16px 8px; max-width: 1200px; margin: 0 auto; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: var(--sub); font-size: 13px; }
-  .painel { max-width: 1200px; margin: 0 auto; padding: 8px 16px; display: grid; gap: 10px; }
-  .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  input, select, button { font: inherit; color: var(--txt); background: var(--card); border: 1px solid var(--linha); border-radius: 8px; padding: 7px 10px; }
-  input[type=search] { flex: 1 1 220px; }
-  input[type=number] { width: 110px; }
-  label.campo { display: flex; flex-direction: column; font-size: 12px; color: var(--sub); gap: 2px; }
-  .chip { border-radius: 999px; padding: 5px 12px; cursor: pointer; user-select: none; border: 1px solid var(--linha); background: var(--card); }
-  .chip.ativo { background: var(--acento); border-color: var(--acento); color: #fff; }
-  details.sim { background: var(--card); border: 1px solid var(--linha); border-radius: 10px; padding: 8px 12px; }
-  details.sim summary { cursor: pointer; font-weight: 600; }
-  main { max-width: 1200px; margin: 0 auto; padding: 8px 16px 40px; }
-  .contagem { color: var(--sub); font-size: 13px; margin: 4px 0 10px; }
-  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
-  .card { background: var(--card); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-  .card.fav { border-color: var(--fav); }
-  .foto { aspect-ratio: 16/10; background: var(--linha); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-  .foto::before { content: "Sem foto"; color: var(--sub); font-size: 13px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 15px/1.45 var(--texto); background: var(--papel); color: var(--tinta); }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; border-radius: 6px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Topo */
+  .topo { position: sticky; top: 0; z-index: 10; background: var(--asfalto); color: var(--asfalto-txt); padding: 10px 16px 12px; padding-top: max(10px, env(safe-area-inset-top)); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
+  .topo-in { max-width: 1200px; margin: 0 auto; display: grid; gap: 10px; }
+  .marca { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .logo { font: 800 27px/1 var(--display); letter-spacing: .2px; margin: 0; }
+  .logo b { background: var(--adesivo); color: var(--adesivo-tinta); padding: 0 6px; border-radius: 4px; margin-right: 4px; }
+  .atualizado { font-size: 12px; color: #b9bfc8; text-align: right; line-height: 1.35; }
+  .busca-linha { display: flex; gap: 8px; }
+  .busca { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--asfalto-2); border-radius: 10px; padding: 0 12px; min-height: 44px; }
+  .busca svg { flex: none; opacity: .7; }
+  .busca input { flex: 1; background: none; border: 0; outline: none; color: var(--asfalto-txt); min-width: 0; }
+  .busca input::placeholder { color: #9a9ea6; }
+  .btn-filtro { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--asfalto-2); color: var(--asfalto-txt); cursor: pointer; font-weight: 600; position: relative; }
+  .btn-filtro[aria-expanded="true"] { background: var(--adesivo); color: var(--adesivo-tinta); }
+  .btn-filtro .ponto { position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--adesivo); }
+  .btn-filtro[aria-expanded="true"] .ponto { background: var(--adesivo-tinta); }
+
+  /* Painel de filtros */
+  .painel { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+  .painel-in { background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); margin-top: 12px; padding: 14px; display: grid; gap: 14px; box-shadow: var(--sombra); }
+  .painel[hidden] { display: none; }
+  .grupo h2 { font: 700 18px/1 var(--display); color: var(--tinta); margin: 0 0 10px; }
+  .campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .campos label { display: grid; gap: 4px; font-size: 12px; color: var(--cinza); font-weight: 500; }
+  .campos input, .campos select { min-height: 42px; border: 1px solid var(--risco); border-radius: 10px; padding: 0 10px; background: var(--papel); color: var(--tinta); width: 100%; }
+  .nota { font-size: 12px; color: var(--cinza); margin: 6px 0 0; }
+  .painel-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-sec { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--risco); background: var(--cartao); color: var(--tinta); cursor: pointer; font-weight: 600; }
+
+  /* Chips de favoritos */
+  .chips-wrap { max-width: 1200px; margin: 0 auto; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; scroll-snap-align: start; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--risco); background: var(--cartao); cursor: pointer; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .chip small { font-weight: 500; color: var(--cinza); }
+  .chip[aria-pressed="true"] { background: var(--asfalto); color: var(--asfalto-txt); border-color: var(--asfalto); }
+  .chip[aria-pressed="true"] small { color: #b9bcc2; }
+
+  /* Barra de resultado */
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 16px 48px; }
+  .barra[hidden] { display: none; }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 12px; flex-wrap: wrap; }
+  .contagem { font: 700 22px/1.1 var(--display); }
+  .contagem span { color: var(--cinza); font-weight: 600; font-size: 15px; letter-spacing: 0; text-transform: none; font-family: var(--texto); }
+  .ordem { min-height: 40px; border-radius: 10px; border: 1px solid var(--risco); background: var(--cartao); padding: 0 10px; }
+  .aviso { display: flex; gap: 10px; align-items: flex-start; background: var(--vermelho-bg); color: var(--tinta); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+  .aviso[hidden] { display: none; }
+
+  /* Cards */
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: var(--cartao); border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); border: 1px solid var(--risco); display: flex; flex-direction: column; }
+  .foto { position: relative; aspect-ratio: 16 / 10; background: repeating-linear-gradient(135deg, var(--risco) 0 10px, transparent 10px 20px), var(--papel); display: grid; place-items: center; overflow: hidden; }
+  .foto::before { content: "Sem foto"; font: 600 15px var(--display); color: var(--cinza); }
   .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .selos { position: absolute; top: 8px; left: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .selo { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-  .selo.fav { background: var(--fav-bg); color: var(--fav); }
-  .selo.novo { background: var(--novo-bg); color: var(--novo); }
-  .selo.baixa { background: var(--baixa-bg); color: var(--baixa); }
-  .corpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-  .titulo { font-weight: 600; line-height: 1.3; }
-  .info { color: var(--sub); font-size: 13px; }
-  .preco { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .antigo { text-decoration: line-through; color: var(--sub); font-size: 13px; font-weight: 400; margin-left: 6px; }
-  .parcela { font-size: 13px; font-variant-numeric: tabular-nums; }
-  .acoes { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
-  .acoes a { flex: 1; text-align: center; background: var(--acento); color: #fff; text-decoration: none; border-radius: 8px; padding: 8px; font-weight: 600; }
-  .acoes button { cursor: pointer; }
-  .vazio { padding: 40px 0; text-align: center; color: var(--sub); }
-  footer { max-width: 1200px; margin: 0 auto; padding: 0 16px 30px; color: var(--sub); font-size: 12px; }
-  .erro { color: var(--erro); }
+  .selos { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .selo { font: 700 12px/1 var(--texto); padding: 6px 9px; border-radius: 999px; background: rgb(255 255 255 / .94); color: #1c1f24; box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+  .selo.fav { color: #8a3f00; }
+  .selo.novo { background: var(--novo); color: #fff; }
+  .selo.baixa { background: #c4311e; color: #fff; }
+  .adesivo { position: absolute; left: 12px; bottom: 12px; background: var(--adesivo); color: var(--adesivo-tinta); font: 800 30px/1 var(--display); padding: 6px 12px 5px; border-radius: 6px; transform: rotate(-2.5deg); box-shadow: 0 3px 10px rgb(0 0 0 / .3); letter-spacing: .3px; }
+  .adesivo small { display: block; font-size: 12px; font-weight: 700; text-decoration: line-through; opacity: .7; margin-bottom: 2px; }
+  .corpo { padding: 12px 14px 14px; display: grid; gap: 8px; flex: 1; align-content: start; }
+  .titulo { font: 700 21px/1.12 var(--display); margin: 0; overflow-wrap: anywhere; }
+  .specs { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--cinza); font-size: 13px; }
+  .specs span { display: inline-flex; align-items: center; gap: 5px; }
+  .specs svg { flex: none; }
+  .parcela { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; background: var(--azul-bg); color: var(--azul); border-radius: 10px; padding: 8px 10px; font-weight: 600; font-size: 14px; }
+  .parcela strong { font: 800 20px/1 var(--display); }
+  .parcela span { font-weight: 500; font-size: 12px; opacity: .85; }
+  .acoes { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .ver { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; background: var(--asfalto); color: var(--asfalto-txt); text-decoration: none; font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .ver { background: var(--adesivo); color: var(--adesivo-tinta); } }
+  .ocultar { width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--risco); background: transparent; cursor: pointer; display: inline-grid; place-items: center; color: var(--cinza); }
+
+  /* Estados */
+  .esqueleto .foto, .esqueleto .linha-f { background: linear-gradient(90deg, var(--risco), var(--papel), var(--risco)); background-size: 200% 100%; animation: brilho 1.2s infinite linear; }
+  .esqueleto .foto::before { content: none; }
+  .linha-f { height: 14px; border-radius: 6px; }
+  @keyframes brilho { to { background-position: -200% 0; } }
+  .estado { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--cinza); display: grid; gap: 12px; justify-items: center; }
+  .estado h2 { font: 700 24px var(--display); color: var(--tinta); margin: 0; }
+  footer { max-width: 1200px; margin: 0 auto; padding: 0 16px 32px; color: var(--cinza); font-size: 12px; line-height: 1.6; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  @media (min-width: 720px) { .logo { font-size: 30px; } .grade { gap: 20px; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Carros em Sete Lagoas</h1>
-  <div class="sub" id="resumo">Carregando…</div>
+<header class="topo">
+  <div class="topo-in">
+    <div class="marca">
+      <h1 class="logo"><b>7L</b>Carros</h1>
+      <div class="atualizado" id="atualizado" aria-live="polite">carregando…</div>
+    </div>
+    <div class="busca-linha">
+      <label class="busca">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr">Buscar</span>
+        <input type="search" id="q" placeholder="Modelo, ano, loja…" autocomplete="off">
+      </label>
+      <button class="btn-filtro" id="btnFiltros" type="button" aria-expanded="false" aria-controls="painel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        Filtros<span class="ponto" id="pontoFiltro" hidden></span>
+      </button>
+    </div>
+  </div>
 </header>
 
-<section class="painel">
-  <div class="linha">
-    <input type="search" id="q" placeholder="Buscar (ex.: sandero 2016, automático, nome da loja)">
-    <select id="ordem" aria-label="Ordenar">
-      <option value="prioridade">Favoritos primeiro</option>
-      <option value="preco">Menor preço</option>
-      <option value="ano">Mais novo</option>
-      <option value="km">Menos km</option>
-      <option value="recentes">Recém-anunciados</option>
-    </select>
-  </div>
-  <div class="linha" id="chips"></div>
-  <div class="linha">
-    <label class="campo">Preço até (R$)<input type="number" id="precoMax" step="1000"></label>
-    <label class="campo">Ano mín.<input type="number" id="anoMin" step="1"></label>
-    <label class="campo">Km máx.<input type="number" id="kmMax" step="10000"></label>
-    <label class="campo">Vendedor
-      <select id="vendedor"><option value="">Todos</option><option value="loja">Loja</option><option value="particular">Particular</option></select>
-    </label>
-    <label class="campo">&nbsp;<button id="verOcultos" type="button">Mostrar ocultos</button></label>
-  </div>
-  <details class="sim">
-    <summary>Simulação de financiamento</summary>
-    <div class="linha" style="margin-top:8px">
-      <label class="campo">Entrada (R$)<input type="number" id="entrada" step="1000"></label>
-      <label class="campo">Juros ao mês (%)<input type="number" id="taxa" step="0.01"></label>
-      <label class="campo">Prazo<select id="prazo"></select></label>
+<section class="painel" id="painel" hidden>
+  <div class="painel-in">
+    <div class="grupo">
+      <h2>Filtrar</h2>
+      <div class="campos">
+        <label>Preço até (R$)<input type="number" id="precoMax" inputmode="numeric" step="1000"></label>
+        <label>Ano a partir de<input type="number" id="anoMin" inputmode="numeric" step="1" placeholder="qualquer"></label>
+        <label>Km até<input type="number" id="kmMax" inputmode="numeric" step="10000" placeholder="qualquer"></label>
+        <label>Vendedor
+          <select id="vendedor"><option value="">Todos</option><option value="loja">Loja</option><option value="particular">Particular</option></select>
+        </label>
+      </div>
     </div>
-    <p class="sub">Tabela Price, estimativa sem IOF, seguro e tarifas. O juro real depende do banco e do seu score.</p>
-  </details>
+    <div class="grupo">
+      <h2>Simulação de financiamento</h2>
+      <div class="campos">
+        <label>Entrada (R$)<input type="number" id="entrada" inputmode="numeric" step="1000"></label>
+        <label>Juros ao mês (%)<input type="number" id="taxa" inputmode="decimal" step="0.01"></label>
+        <label>Prazo<select id="prazo"></select></label>
+      </div>
+      <p class="nota">Tabela Price, sem IOF, seguro e tarifas. A taxa real depende do banco e do seu score.</p>
+    </div>
+    <div class="painel-acoes">
+      <button class="btn-sec" type="button" id="limpar">Limpar filtros</button>
+      <button class="btn-sec" type="button" id="verOcultos">Mostrar ocultos</button>
+    </div>
+  </div>
 </section>
 
+<nav class="chips-wrap" aria-label="Modelos favoritos"><div class="chips" id="chips"></div></nav>
+
 <main>
-  <div class="contagem" id="contagem"></div>
-  <div class="grade" id="grade"></div>
+  <div class="barra" id="barra">
+    <div class="contagem" id="contagem" aria-live="polite"></div>
+    <label><span class="sr">Ordenar por</span>
+      <select class="ordem" id="ordem">
+        <option value="prioridade">Favoritos primeiro</option>
+        <option value="preco">Menor preço</option>
+        <option value="parcela">Menor parcela</option>
+        <option value="ano">Mais novo</option>
+        <option value="km">Menos rodado</option>
+        <option value="recentes">Recém-anunciados</option>
+      </select>
+    </label>
+  </div>
+  <div class="aviso" id="aviso" role="status" hidden></div>
+  <div class="grade" id="grade" aria-busy="true"></div>
 </main>
 <footer id="rodape"></footer>
 
@@ -110,8 +195,17 @@ const $ = (id) => document.getElementById(id);
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const num = new Intl.NumberFormat("pt-BR");
 const DIAS_NOVO = 2;
+const ICONES = {
+  ano: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  km: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 14l4-4"/><path d="M3.5 18a9 9 0 1 1 17 0"/></svg>',
+  loja: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6"/></svg>',
+  pessoa: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  externo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+  olhoFechado: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a17 17 0 0 1-3 3.4M6.3 7.6C4.2 9.1 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.8-1"/></svg>',
+  olho: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="3"/></svg>',
+};
 const guardado = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
-const guardar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado */ } };
 
 let dados = { anuncios: [], favoritos: [] };
 const ocultos = new Set(guardado("ocultos", []));
@@ -123,6 +217,14 @@ function esc(s) {
 }
 function urlSegura(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
 function normal(s) { return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+function diasDesde(iso) { return iso ? (Date.now() - new Date(iso + "T12:00:00-03:00").getTime()) / 86400000 : Infinity; }
+const SIGLAS = new Set(["GM", "VW", "HB20", "HB20S", "GT", "LT", "LTZ", "LS", "SE", "SEL", "EX", "EXL", "LX", "LXL", "LXR", "EXS", "GLS", "ELX", "HLX", "TSI", "MSI", "SCE", "CVT", "AT", "MT", "4P", "5P", "2P", "16V", "8V", "12V", "20V", "ABS", "AC"]);
+function legivel(s) {
+  const texto = String(s || "");
+  if (texto !== texto.toUpperCase()) return texto;
+  return texto.toLowerCase().split(/\s+/).map((p) => SIGLAS.has(p.toUpperCase()) || /\d/.test(p) ? p.toUpperCase() : p.charAt(0).toUpperCase() + p.slice(1)).join(" ");
+}
+function mil(v) { return v >= 1000 && v % 1000 === 0 ? `R$ ${v / 1000} mil` : brl.format(v); }
 
 function parcela(preco) {
   const entrada = Number($("entrada").value) || 0;
@@ -130,13 +232,13 @@ function parcela(preco) {
   const i = (Number($("taxa").value) || 0) / 100;
   const pv = Math.max(preco - entrada, 0);
   if (pv === 0) return { pv, valor: 0, n };
-  const valor = i === 0 ? pv / n : pv * i / (1 - Math.pow(1 + i, -n));
-  return { pv, valor, n };
+  return { pv, n, valor: i === 0 ? pv / n : pv * i / (1 - Math.pow(1 + i, -n)) };
 }
 
-function diasDesde(iso) {
-  if (!iso) return Infinity;
-  return (Date.now() - new Date(iso + "T12:00:00-03:00").getTime()) / 86400000;
+function filtrosAtivos() {
+  const precoPadrao = dados.busca?.preco_max;
+  return Boolean($("anoMin").value || $("kmMax").value || $("vendedor").value
+    || (Number($("precoMax").value) && Number($("precoMax").value) !== precoPadrao));
 }
 
 function filtrar() {
@@ -164,6 +266,7 @@ function ordenar(lista) {
   const criterios = {
     prioridade: (a, b) => p(a) - p(b) || a.preco - b.preco,
     preco: (a, b) => a.preco - b.preco,
+    parcela: (a, b) => a.preco - b.preco,
     ano: (a, b) => (b.ano || 0) - (a.ano || 0) || a.preco - b.preco,
     km: (a, b) => (a.km ?? 1e9) - (b.km ?? 1e9),
     recentes: (a, b) => String(b.primeiro_visto).localeCompare(String(a.primeiro_visto)) || a.preco - b.preco,
@@ -171,60 +274,78 @@ function ordenar(lista) {
   return [...lista].sort(criterios[$("ordem").value] || criterios.prioridade);
 }
 
-function rotuloVendedor(a) {
-  const tipo = a.tipo_vendedor === "loja" ? "Loja" : a.tipo_vendedor === "particular" ? "Particular" : "";
-  return [a.vendedor || tipo, a.fonte].filter(Boolean).map(esc).join(" · ");
-}
-
 function card(a) {
   const foto = urlSegura(a.foto);
   const selos = [];
   if (a.favorito) selos.push(`<span class="selo fav">★ ${esc(a.favorito)}</span>`);
-  if (diasDesde(a.primeiro_visto) <= DIAS_NOVO) selos.push(`<span class="selo novo">NOVO</span>`);
-  if (a.preco_anterior && a.preco_anterior > a.preco) selos.push(`<span class="selo baixa">↓ ${brl.format(a.preco_anterior - a.preco)}</span>`);
-  const info = [a.ano, a.km != null ? `${num.format(a.km)} km` : "", a.cidade].filter(Boolean).map(esc).join(" · ");
+  if (diasDesde(a.primeiro_visto) <= DIAS_NOVO) selos.push(`<span class="selo novo">Novo</span>`);
+  if (a.preco_anterior && a.preco_anterior > a.preco) selos.push(`<span class="selo baixa">Baixou ${brl.format(a.preco_anterior - a.preco)}</span>`);
+  const antigo = a.preco_anterior && a.preco_anterior !== a.preco ? `<small>${brl.format(a.preco_anterior)}</small>` : "";
+  const loja = a.tipo_vendedor === "loja";
+  const quem = legivel(a.vendedor) || (loja ? "Loja" : a.tipo_vendedor === "particular" ? "Particular" : "");
+  const specs = [
+    a.ano ? `<span>${ICONES.ano}${esc(a.ano)}</span>` : "",
+    a.km != null ? `<span>${ICONES.km}${num.format(a.km)} km</span>` : "",
+    quem ? `<span>${loja ? ICONES.loja : ICONES.pessoa}${esc(quem)}</span>` : "",
+  ].join("");
   const sim = parcela(a.preco);
-  const textoParcela = sim.pv === 0 ? "Cabe só na entrada" : `${sim.n}x de ${brl.format(sim.valor)} <span class="info">(financia ${brl.format(sim.pv)})</span>`;
-  const antigo = a.preco_anterior && a.preco_anterior !== a.preco ? `<span class="antigo">${brl.format(a.preco_anterior)}</span>` : "";
+  const textoParcela = sim.pv === 0
+    ? `<strong>Só a entrada</strong>`
+    : `<strong>${sim.n}x ${brl.format(sim.valor)}</strong><span>financiando ${brl.format(sim.pv)}</span>`;
   const oculto = ocultos.has(a.chave);
-  return `<article class="card${a.favorito ? " fav" : ""}">
-    <div class="foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div class="selos">${selos.join("")}</div></div>
+  const url = urlSegura(a.url);
+  return `<article class="card">
+    <div class="foto">
+      ${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+      <div class="selos">${selos.join("")}</div>
+      <div class="adesivo">${antigo}${brl.format(a.preco)}</div>
+    </div>
     <div class="corpo">
-      <div class="titulo">${esc(a.titulo)}</div>
-      <div class="info">${info}</div>
-      <div class="info">${rotuloVendedor(a)}</div>
-      <div class="preco">${brl.format(a.preco)}${antigo}</div>
+      <h3 class="titulo">${esc(legivel(a.titulo))}</h3>
+      <div class="specs">${specs}</div>
       <div class="parcela">${textoParcela}</div>
       <div class="acoes">
-        ${urlSegura(a.url) ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Ver anúncio</a>` : ""}
-        <button type="button" data-ocultar="${esc(a.chave)}">${oculto ? "Reexibir" : "Ocultar"}</button>
+        ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anúncio no ${esc(a.fonte === "olx" ? "OLX" : a.fonte === "webmotors" ? "Webmotors" : "site")} ${ICONES.externo}</a>` : ""}
+        <button class="ocultar" type="button" data-ocultar="${esc(a.chave)}" aria-label="${oculto ? "Reexibir" : "Ocultar"} ${esc(a.titulo)}" title="${oculto ? "Reexibir" : "Ocultar"}">${oculto ? ICONES.olho : ICONES.olhoFechado}</button>
       </div>
     </div>
   </article>`;
 }
 
 function desenharChips() {
-  const opcoes = [["", "Todos"], ["*", "★ Só favoritos"], ...dados.favoritos.map((f) => [f, f])];
   const contar = (f) => f === "" ? dados.anuncios.length
     : f === "*" ? dados.anuncios.filter((a) => a.favorito).length
     : dados.anuncios.filter((a) => a.favorito === f).length;
-  $("chips").innerHTML = opcoes.filter(([v]) => v === "" || v === favAtivo || contar(v) > 0).map(([v, rotulo]) =>
-    `<span class="chip${favAtivo === v ? " ativo" : ""}" data-fav="${esc(v)}">${esc(rotulo)} (${contar(v)})</span>`).join("");
+  const opcoes = [["", "Todos"], ["*", "★ Favoritos"], ...dados.favoritos.map((f) => [f, f])]
+    .filter(([v]) => v === "" || v === favAtivo || contar(v) > 0);
+  $("chips").innerHTML = opcoes.map(([v, rotulo]) =>
+    `<button type="button" class="chip" data-fav="${esc(v)}" aria-pressed="${favAtivo === v}">${esc(rotulo)} <small>${contar(v)}</small></button>`).join("");
+}
+
+function estado(titulo, texto, botao) {
+  return `<div class="estado"><h2>${esc(titulo)}</h2><p>${esc(texto)}</p>${botao || ""}</div>`;
 }
 
 function desenhar() {
   guardar("prefs", { entrada: $("entrada").value, taxa: $("taxa").value, prazo: $("prazo").value, ordem: $("ordem").value });
   const lista = ordenar(filtrar());
-  $("grade").innerHTML = lista.map(card).join("") || `<div class="vazio">Nenhum carro com esses filtros.</div>`;
-  $("contagem").textContent = `${lista.length} de ${dados.anuncios.length} anúncios` + (ocultos.size ? ` · ${ocultos.size} ocultos` : "");
+  $("grade").innerHTML = lista.map(card).join("")
+    || estado("Nenhum carro aqui", "Nada combina com a busca e os filtros atuais.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca e filtros</button>`);
+  $("grade").setAttribute("aria-busy", "false");
+  const ocultosTxt = ocultos.size ? `, ${ocultos.size} ocultos` : "";
+  $("contagem").innerHTML = `${lista.length} carros <span>de ${dados.anuncios.length}${ocultosTxt}</span>`;
+  $("pontoFiltro").hidden = !filtrosAtivos();
   desenharChips();
 }
 
-function desenharRodape() {
-  const fontes = (dados.fontes || []).map((f) => f.ok
-    ? `${esc(f.fonte)}: ${f.coletados} coletados, ${f.no_filtro} no filtro`
-    : `<span class="erro">${esc(f.fonte)}: falhou (${esc(f.erro)})</span>`);
-  $("rodape").innerHTML = `Fontes — ${fontes.join(" · ") || "nenhuma"}<br>Preço e disponibilidade são do momento da coleta: confirme com o vendedor.`;
+function desenharAvisos() {
+  const falhas = (dados.fontes || []).filter((f) => !f.ok).map((f) => f.fonte.toUpperCase());
+  $("aviso").hidden = falhas.length === 0;
+  $("aviso").textContent = falhas.length
+    ? `${falhas.join(" e ")} não respondeu na última atualização. Os anúncios vistos nos últimos dias continuam aqui.`
+    : "";
+  const fontes = (dados.fontes || []).map((f) => f.ok ? `${esc(f.fonte)} (${f.no_filtro} carros)` : `${esc(f.fonte)} (fora do ar)`);
+  $("rodape").innerHTML = `Fontes: ${fontes.join(", ") || "nenhuma"}.<br>Preço e disponibilidade são do momento da coleta. Confirme sempre com o vendedor.`;
 }
 
 function iniciar(json) {
@@ -238,11 +359,35 @@ function iniciar(json) {
   $("prazo").value = prefs.prazo ?? String(prazos.at(-2) ?? prazos[0]);
   $("ordem").value = prefs.ordem ?? "prioridade";
   $("precoMax").value = json.busca?.preco_max ?? "";
-  const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "?";
+  const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "?";
   const novos = json.anuncios.filter((a) => diasDesde(a.primeiro_visto) <= DIAS_NOVO).length;
-  $("resumo").textContent = `Até ${brl.format(json.busca?.preco_max || 0)} · ${json.anuncios.length} anúncios · ${novos} novos · atualizado em ${quando}`;
-  desenharRodape();
+  $("atualizado").innerHTML = `Até ${esc(mil(json.busca?.preco_max || 0))}, ${novos} novos<br>Atualizado ${esc(quando)}`;
+  desenharAvisos();
   desenhar();
+}
+
+function limparFiltros() {
+  $("q").value = ""; $("anoMin").value = ""; $("kmMax").value = ""; $("vendedor").value = "";
+  $("precoMax").value = dados.busca?.preco_max ?? "";
+  favAtivo = ""; guardar("favAtivo", favAtivo);
+  desenhar();
+}
+
+function carregar() {
+  $("grade").setAttribute("aria-busy", "true");
+  $("barra").hidden = false;
+  const fantasma = `<div class="card esqueleto" aria-hidden="true"><div class="foto"></div><div class="corpo"><div class="linha-f" style="width:70%"></div><div class="linha-f" style="width:45%"></div><div class="linha-f" style="width:85%;height:34px"></div></div></div>`;
+  $("grade").innerHTML = fantasma.repeat(6);
+  fetch("anuncios.json", { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(iniciar)
+    .catch((err) => {
+      $("grade").setAttribute("aria-busy", "false");
+      $("barra").hidden = true;
+      $("atualizado").textContent = "Sem conexão";
+      $("grade").innerHTML = estado("Não deu para carregar", `Os anúncios não chegaram (${err.message}). Confira a internet e tente de novo.`,
+        `<button class="btn-sec" type="button" data-acao="recarregar">Tentar de novo</button>`);
+    });
 }
 
 document.addEventListener("input", (e) => { if (e.target.matches("input, select")) desenhar(); });
@@ -255,6 +400,16 @@ document.addEventListener("click", (e) => {
     if (ocultos.has(k)) ocultos.delete(k); else ocultos.add(k);
     guardar("ocultos", [...ocultos]); desenhar(); return;
   }
+  const acao = e.target.closest("[data-acao]")?.dataset.acao;
+  if (acao === "limpar") { limparFiltros(); return; }
+  if (acao === "recarregar") { carregar(); return; }
+  if (e.target.closest("#btnFiltros")) {
+    const aberto = $("btnFiltros").getAttribute("aria-expanded") === "true";
+    $("btnFiltros").setAttribute("aria-expanded", String(!aberto));
+    $("painel").hidden = aberto;
+    return;
+  }
+  if (e.target.id === "limpar") { limparFiltros(); return; }
   if (e.target.id === "verOcultos") {
     mostrarOcultos = !mostrarOcultos;
     e.target.textContent = mostrarOcultos ? "Esconder ocultos" : "Mostrar ocultos";
@@ -262,10 +417,7 @@ document.addEventListener("click", (e) => {
   }
 });
 
-fetch("anuncios.json", { cache: "no-store" })
-  .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-  .then(iniciar)
-  .catch((err) => { $("resumo").innerHTML = `<span class="erro">Não consegui carregar os anúncios (${esc(err.message)}).</span>`; });
+carregar();
 </script>
 </body>
 </html>
