@@ -1,0 +1,36 @@
+"""Modelo de dados de um anúncio."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, replace
+
+
+@dataclass(frozen=True)
+class Anuncio:
+    fonte: str
+    id: str
+    titulo: str
+    preco: int
+    url: str
+    cidade: str = ""
+    estado: str = ""
+    ano: int | None = None
+    km: int | None = None
+    marca: str = ""
+    modelo: str = ""
+    versao: str = ""
+    vendedor: str = ""
+    tipo_vendedor: str = ""  # "loja" | "particular" | ""
+    foto: str = ""
+    favorito: str = ""  # nome do favorito que casou, se houver
+    primeiro_visto: str = ""
+    preco_anterior: int | None = None
+
+    @property
+    def chave(self) -> str:
+        return f"{self.fonte}:{self.id}"
+
+    def com(self, **campos) -> "Anuncio":
+        return replace(self, **campos)
+
+    def para_dict(self) -> dict:
+        return {**asdict(self), "chave": self.chave}

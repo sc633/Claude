@@ -1,0 +1,70 @@
+import json
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from buscador import __main__ as app
+from buscador.config import de_dict
+from conftest import ler
+
+AGORA = datetime(2026, 12, 14, 7, 17, tzinfo=ZoneInfo("America/Sao_Paulo"))
+
+
+class ClienteRoteado:
+    def get(self, url, **_):
+        if "webmotors" in url:
+            return ler("webmotors.json")
+        if "olx" in url:
+            raise RuntimeError("HTTP 403")
+        return ler("loja.html")
+
+
+def _cfg():
+    return de_dict({
+        "busca": {"preco_max": 60000, "cidades": ["Sete Lagoas"]},
+        "favoritos": [{"nome": "Fusion"}, {"nome": "Civic"}],
+        "financiamento": {"entrada": 25000},
+        "fontes": {
+            "webmotors": {"ativo": True, "paginas": 1, "urls": ["https://www.webmotors.com.br/carros/x"]},
+            "olx": {"ativo": True, "urls": ["https://www.olx.com.br/x"]},
+            "lojas": {"ativo": True, "urls": ["https://loja.example/estoque"]},
+        },
+    })
+
+
+def test_executar_gera_site_e_isola_fonte_quebrada(tmp_path):
+    dados = app.executar(_cfg(), tmp_path, None, ClienteRoteado(), lambda *_: None, AGORA)
+    assert [a["favorito"] for a in dados["anuncios"]] == ["Fusion", "Civic"]
+    status = {s["fonte"]: s for s in dados["fontes"]}
+    assert status["webmotors"]["ok"] and status["webmotors"]["coletados"] == 2
+    assert not status["olx"]["ok"] and "403" in status["olx"]["erro"]
+    assert (tmp_path / "index.html").exists()
+    salvo = json.loads((tmp_path / "anuncios.json").read_text())
+    assert salvo["gerado_em"] == "2026-12-14T07:17-03:00"
+    assert salvo["anuncios"][0]["primeiro_visto"] == "2026-12-14"
+
+
+def test_executar_mantem_lista_anterior_se_tudo_falhar(tmp_path):
+    class Quebrado:
+        def get(self, url, **_):
+            raise RuntimeError("bloqueado")
+
+    anterior = tmp_path / "anterior.json"
+    anterior.write_text(json.dumps({"gerado_em": "x", "anuncios": [{"chave": "olx:1", "preco": 1}]}))
+    dados = app.executar(_cfg(), tmp_path / "site", str(anterior), Quebrado(), lambda *_: None, AGORA)
+    assert dados["anuncios"] == [{"chave": "olx:1", "preco": 1}]
+    assert all(not s["ok"] for s in dados["fontes"])
+
+
+def test_main_retorna_erro_quando_nenhuma_fonte_funciona(tmp_path, monkeypatch):
+    class Quebrado:
+        def get(self, url, **_):
+            raise RuntimeError("bloqueado")
+
+    monkeypatch.setattr(app, "Cliente", Quebrado)
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text("busca: {preco_max: 60000, cidades: [Sete Lagoas]}\nfontes: {lojas: {ativo: true, urls: [https://a.example]}}\n")
+    debug = tmp_path / "dbg"
+    assert app.main(["--config", str(cfg), "--saida", str(tmp_path / "s"), "--debug", str(debug)]) == 1
+    gravar = app._gravador_debug(debug)
+    gravar("x.html", "oi")
+    assert (debug / "x.html").read_text() == "oi"

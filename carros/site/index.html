@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carros em Sete Lagoas</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --txt: #1d2330; --sub: #5d6676; --linha: #e3e6eb;
+    --acento: #1f6feb; --fav: #b25e00; --fav-bg: #fff3e0; --novo: #1a7f37; --novo-bg: #e6f4ea;
+    --baixa: #0b6e8a; --baixa-bg: #e2f3f8; --erro: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --card: #1b2029; --txt: #e8ebf0; --sub: #9aa3b2; --linha: #2c3340;
+      --acento: #5b9dff; --fav: #ffb35c; --fav-bg: #3a2a14; --novo: #5fd47e; --novo-bg: #173322;
+      --baixa: #6fd0ea; --baixa-bg: #133340;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); }
+  header { padding: 18px 16px 8px; max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--sub); font-size: 13px; }
+  .painel { max-width: 1200px; margin: 0 auto; padding: 8px 16px; display: grid; gap: 10px; }
+  .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input, select, button { font: inherit; color: var(--txt); background: var(--card); border: 1px solid var(--linha); border-radius: 8px; padding: 7px 10px; }
+  input[type=search] { flex: 1 1 220px; }
+  input[type=number] { width: 110px; }
+  label.campo { display: flex; flex-direction: column; font-size: 12px; color: var(--sub); gap: 2px; }
+  .chip { border-radius: 999px; padding: 5px 12px; cursor: pointer; user-select: none; border: 1px solid var(--linha); background: var(--card); }
+  .chip.ativo { background: var(--acento); border-color: var(--acento); color: #fff; }
+  details.sim { background: var(--card); border: 1px solid var(--linha); border-radius: 10px; padding: 8px 12px; }
+  details.sim summary { cursor: pointer; font-weight: 600; }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 16px 40px; }
+  .contagem { color: var(--sub); font-size: 13px; margin: 4px 0 10px; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .card.fav { border-color: var(--fav); }
+  .foto { aspect-ratio: 16/10; background: var(--linha) center/cover no-repeat; position: relative; }
+  .selos { position: absolute; top: 8px; left: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .selo { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .selo.fav { background: var(--fav-bg); color: var(--fav); }
+  .selo.novo { background: var(--novo-bg); color: var(--novo); }
+  .selo.baixa { background: var(--baixa-bg); color: var(--baixa); }
+  .corpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .titulo { font-weight: 600; line-height: 1.3; }
+  .info { color: var(--sub); font-size: 13px; }
+  .preco { font-size: 22px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .antigo { text-decoration: line-through; color: var(--sub); font-size: 13px; font-weight: 400; margin-left: 6px; }
+  .parcela { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .acoes { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .acoes a { flex: 1; text-align: center; background: var(--acento); color: #fff; text-decoration: none; border-radius: 8px; padding: 8px; font-weight: 600; }
+  .acoes button { cursor: pointer; }
+  .vazio { padding: 40px 0; text-align: center; color: var(--sub); }
+  footer { max-width: 1200px; margin: 0 auto; padding: 0 16px 30px; color: var(--sub); font-size: 12px; }
+  .erro { color: var(--erro); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Carros em Sete Lagoas</h1>
+  <div class="sub" id="resumo">Carregando…</div>
+</header>
+
+<section class="painel">
+  <div class="linha">
+    <input type="search" id="q" placeholder="Buscar (ex.: sandero 2016, automático, nome da loja)">
+    <select id="ordem" aria-label="Ordenar">
+      <option value="prioridade">Favoritos primeiro</option>
+      <option value="preco">Menor preço</option>
+      <option value="ano">Mais novo</option>
+      <option value="km">Menos km</option>
+      <option value="recentes">Recém-anunciados</option>
+    </select>
+  </div>
+  <div class="linha" id="chips"></div>
+  <div class="linha">
+    <label class="campo">Preço até (R$)<input type="number" id="precoMax" step="1000"></label>
+    <label class="campo">Ano mín.<input type="number" id="anoMin" step="1"></label>
+    <label class="campo">Km máx.<input type="number" id="kmMax" step="10000"></label>
+    <label class="campo">Vendedor
+      <select id="vendedor"><option value="">Todos</option><option value="loja">Loja</option><option value="particular">Particular</option></select>
+    </label>
+    <label class="campo">&nbsp;<button id="verOcultos" type="button">Mostrar ocultos</button></label>
+  </div>
+  <details class="sim">
+    <summary>Simulação de financiamento</summary>
+    <div class="linha" style="margin-top:8px">
+      <label class="campo">Entrada (R$)<input type="number" id="entrada" step="1000"></label>
+      <label class="campo">Juros ao mês (%)<input type="number" id="taxa" step="0.01"></label>
+      <label class="campo">Prazo<select id="prazo"></select></label>
+    </div>
+    <p class="sub">Tabela Price, estimativa sem IOF, seguro e tarifas. O juro real depende do banco e do seu score.</p>
+  </details>
+</section>
+
+<main>
+  <div class="contagem" id="contagem"></div>
+  <div class="grade" id="grade"></div>
+</main>
+<footer id="rodape"></footer>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const num = new Intl.NumberFormat("pt-BR");
+const DIAS_NOVO = 2;
+const guardado = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
+const guardar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+let dados = { anuncios: [], favoritos: [] };
+const ocultos = new Set(guardado("ocultos", []));
+let mostrarOcultos = false;
+let favAtivo = guardado("favAtivo", "");
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function urlSegura(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+function normal(s) { return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+
+function parcela(preco) {
+  const entrada = Number($("entrada").value) || 0;
+  const n = Number($("prazo").value) || 48;
+  const i = (Number($("taxa").value) || 0) / 100;
+  const pv = Math.max(preco - entrada, 0);
+  if (pv === 0) return { pv, valor: 0, n };
+  const valor = i === 0 ? pv / n : pv * i / (1 - Math.pow(1 + i, -n));
+  return { pv, valor, n };
+}
+
+function diasDesde(iso) {
+  if (!iso) return Infinity;
+  return (Date.now() - new Date(iso + "T12:00:00-03:00").getTime()) / 86400000;
+}
+
+function filtrar() {
+  const q = normal($("q").value).split(/\s+/).filter(Boolean);
+  const precoMax = Number($("precoMax").value) || Infinity;
+  const anoMin = Number($("anoMin").value) || 0;
+  const kmMax = Number($("kmMax").value) || Infinity;
+  const vend = $("vendedor").value;
+  return dados.anuncios.filter((a) => {
+    if (!mostrarOcultos && ocultos.has(a.chave)) return false;
+    if (favAtivo === "*" && !a.favorito) return false;
+    if (favAtivo && favAtivo !== "*" && a.favorito !== favAtivo) return false;
+    if (a.preco > precoMax) return false;
+    if (anoMin && a.ano && a.ano < anoMin) return false;
+    if (a.km && a.km > kmMax) return false;
+    if (vend && a.tipo_vendedor !== vend) return false;
+    const texto = normal([a.titulo, a.marca, a.modelo, a.versao, a.vendedor, a.ano, a.fonte].join(" "));
+    return q.every((p) => texto.includes(p));
+  });
+}
+
+function ordenar(lista) {
+  const prio = new Map(dados.favoritos.map((f, i) => [f, i]));
+  const p = (a) => prio.has(a.favorito) ? prio.get(a.favorito) : prio.size;
+  const criterios = {
+    prioridade: (a, b) => p(a) - p(b) || a.preco - b.preco,
+    preco: (a, b) => a.preco - b.preco,
+    ano: (a, b) => (b.ano || 0) - (a.ano || 0) || a.preco - b.preco,
+    km: (a, b) => (a.km ?? 1e9) - (b.km ?? 1e9),
+    recentes: (a, b) => String(b.primeiro_visto).localeCompare(String(a.primeiro_visto)) || a.preco - b.preco,
+  };
+  return [...lista].sort(criterios[$("ordem").value] || criterios.prioridade);
+}
+
+function rotuloVendedor(a) {
+  const tipo = a.tipo_vendedor === "loja" ? "Loja" : a.tipo_vendedor === "particular" ? "Particular" : "";
+  return [a.vendedor || tipo, a.fonte].filter(Boolean).map(esc).join(" · ");
+}
+
+function card(a) {
+  const foto = urlSegura(a.foto);
+  const selos = [];
+  if (a.favorito) selos.push(`<span class="selo fav">★ ${esc(a.favorito)}</span>`);
+  if (diasDesde(a.primeiro_visto) <= DIAS_NOVO) selos.push(`<span class="selo novo">NOVO</span>`);
+  if (a.preco_anterior && a.preco_anterior > a.preco) selos.push(`<span class="selo baixa">↓ ${brl.format(a.preco_anterior - a.preco)}</span>`);
+  const info = [a.ano, a.km != null ? `${num.format(a.km)} km` : "", a.cidade].filter(Boolean).map(esc).join(" · ");
+  const sim = parcela(a.preco);
+  const textoParcela = sim.pv === 0 ? "Cabe só na entrada" : `${sim.n}x de ${brl.format(sim.valor)} <span class="info">(financia ${brl.format(sim.pv)})</span>`;
+  const antigo = a.preco_anterior && a.preco_anterior !== a.preco ? `<span class="antigo">${brl.format(a.preco_anterior)}</span>` : "";
+  const oculto = ocultos.has(a.chave);
+  return `<article class="card${a.favorito ? " fav" : ""}">
+    <div class="foto" ${foto ? `style="background-image:url('${esc(foto)}')"` : ""}><div class="selos">${selos.join("")}</div></div>
+    <div class="corpo">
+      <div class="titulo">${esc(a.titulo)}</div>
+      <div class="info">${info}</div>
+      <div class="info">${rotuloVendedor(a)}</div>
+      <div class="preco">${brl.format(a.preco)}${antigo}</div>
+      <div class="parcela">${textoParcela}</div>
+      <div class="acoes">
+        ${urlSegura(a.url) ? `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Ver anúncio</a>` : ""}
+        <button type="button" data-ocultar="${esc(a.chave)}">${oculto ? "Reexibir" : "Ocultar"}</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function desenharChips() {
+  const opcoes = [["", "Todos"], ["*", "★ Só favoritos"], ...dados.favoritos.map((f) => [f, f])];
+  const contar = (f) => f === "" ? dados.anuncios.length
+    : f === "*" ? dados.anuncios.filter((a) => a.favorito).length
+    : dados.anuncios.filter((a) => a.favorito === f).length;
+  $("chips").innerHTML = opcoes.filter(([v]) => v === "" || v === favAtivo || contar(v) > 0).map(([v, rotulo]) =>
+    `<span class="chip${favAtivo === v ? " ativo" : ""}" data-fav="${esc(v)}">${esc(rotulo)} (${contar(v)})</span>`).join("");
+}
+
+function desenhar() {
+  guardar("prefs", { entrada: $("entrada").value, taxa: $("taxa").value, prazo: $("prazo").value, ordem: $("ordem").value });
+  const lista = ordenar(filtrar());
+  $("grade").innerHTML = lista.map(card).join("") || `<div class="vazio">Nenhum carro com esses filtros.</div>`;
+  $("contagem").textContent = `${lista.length} de ${dados.anuncios.length} anúncios` + (ocultos.size ? ` · ${ocultos.size} ocultos` : "");
+  desenharChips();
+}
+
+function desenharRodape() {
+  const fontes = (dados.fontes || []).map((f) => f.ok
+    ? `${esc(f.fonte)}: ${f.coletados} coletados, ${f.no_filtro} no filtro`
+    : `<span class="erro">${esc(f.fonte)}: falhou (${esc(f.erro)})</span>`);
+  $("rodape").innerHTML = `Fontes — ${fontes.join(" · ") || "nenhuma"}<br>Preço e disponibilidade são do momento da coleta: confirme com o vendedor.`;
+}
+
+function iniciar(json) {
+  dados = json;
+  const fin = json.financiamento || {};
+  const prazos = fin.prazos || [24, 36, 48, 60];
+  const prefs = guardado("prefs", {});
+  $("prazo").innerHTML = prazos.map((n) => `<option value="${n}">${n} meses</option>`).join("");
+  $("entrada").value = prefs.entrada ?? fin.entrada ?? 20000;
+  $("taxa").value = prefs.taxa ?? fin.taxa_mensal ?? 1.99;
+  $("prazo").value = prefs.prazo ?? String(prazos.at(-2) ?? prazos[0]);
+  $("ordem").value = prefs.ordem ?? "prioridade";
+  $("precoMax").value = json.busca?.preco_max ?? "";
+  const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "?";
+  const novos = json.anuncios.filter((a) => diasDesde(a.primeiro_visto) <= DIAS_NOVO).length;
+  $("resumo").textContent = `Até ${brl.format(json.busca?.preco_max || 0)} · ${json.anuncios.length} anúncios · ${novos} novos · atualizado em ${quando}`;
+  desenharRodape();
+  desenhar();
+}
+
+document.addEventListener("input", (e) => { if (e.target.matches("input, select")) desenhar(); });
+document.addEventListener("click", (e) => {
+  const chip = e.target.closest("[data-fav]");
+  if (chip) { favAtivo = chip.dataset.fav; guardar("favAtivo", favAtivo); desenhar(); return; }
+  const btn = e.target.closest("[data-ocultar]");
+  if (btn) {
+    const k = btn.dataset.ocultar;
+    if (ocultos.has(k)) ocultos.delete(k); else ocultos.add(k);
+    guardar("ocultos", [...ocultos]); desenhar(); return;
+  }
+  if (e.target.id === "verOcultos") {
+    mostrarOcultos = !mostrarOcultos;
+    e.target.textContent = mostrarOcultos ? "Esconder ocultos" : "Mostrar ocultos";
+    desenhar();
+  }
+});
+
+fetch("anuncios.json", { cache: "no-store" })
+  .then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(iniciar)
+  .catch((err) => { $("resumo").innerHTML = `<span class="erro">Não consegui carregar os anúncios (${esc(err.message)}).</span>`; });
+</script>
+</body>
+</html>

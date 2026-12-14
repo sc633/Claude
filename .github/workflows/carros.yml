@@ -1,0 +1,90 @@
+name: Buscar carros
+
+on:
+  schedule:
+    # 07:41, 12:41 e 18:41 no horário de Brasília (UTC-3)
+    - cron: "41 10,15,21 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "carros/**"
+      - ".github/workflows/carros.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carros-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: carros
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: carros/requirements-dev.txt
+
+      - name: Instalar dependências
+        run: pip install -r requirements-dev.txt
+
+      - name: Testes
+        run: python -m pytest -q
+
+      - name: Buscar anúncios e gerar site
+        run: >
+          python -m buscador
+          --config config.yaml
+          --saida _site
+          --debug _debug
+          --anterior "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/anuncios.json"
+
+      - name: Resumo
+        if: always()
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path("_site/anuncios.json")
+          if not p.exists():
+              print("Nenhum site gerado."); raise SystemExit
+          d = json.loads(p.read_text())
+          print(f"### {len(d['anuncios'])} anúncios no site\n")
+          for f in d["fontes"]:
+              print(f"- **{f['fonte']}**: " + (f"{f['coletados']} coletados, {f['no_filtro']} no filtro" if f["ok"] else f"falhou: {f['erro']}"))
+          EOF
+
+      - name: Guardar páginas brutas (diagnóstico)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-paginas
+          path: carros/_debug
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: carros/_site
+
+  publicar:
+    # Só publica a partir do branch padrão (exigência do GitHub Pages).
+    if: github.ref_name == github.event.repository.default_branch
+    needs: buscar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

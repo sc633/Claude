@@ -1,0 +1,77 @@
+# Configuração do buscador de carros — edite à vontade.
+
+busca:
+  preco_max: 60000
+  preco_min: 12000        # abaixo disso costuma ser peça, consórcio ou isca
+  ano_min: 2008          # 2008 para pegar Vectra (saiu de linha em 2011)
+  km_max: 180000
+  # Só entram anúncios destas cidades (acentos e maiúsculas não importam).
+  cidades:
+    - Sete Lagoas
+  # Anúncios com estas palavras no título são descartados.
+  palavras_excluir:
+    - leilao
+    - sinistro
+    - sinistrado
+    - sucata
+    - consorcio
+    - carta de credito
+    - retirada de pecas
+    - so pecas
+    - batido
+
+# Carros preferidos: aparecem no topo do site com destaque, nesta ordem.
+# "termos" casa com palavras inteiras do título/marca/modelo do anúncio.
+# Dá pra limitar por favorito com ano_min / preco_max.
+favoritos:
+  - nome: Fusion
+    termos: ["fusion"]
+  - nome: Civic
+    termos: ["civic"]
+  - nome: Bravo
+    termos: ["bravo"]
+  - nome: Fiorino
+    termos: ["fiorino"]
+  - nome: Sandero
+    termos: ["sandero"]
+  - nome: Logan
+    termos: ["logan"]
+  - nome: Onix
+    termos: ["onix"]
+  - nome: HB20
+    termos: ["hb20", "hb20s", "hb 20"]
+  - nome: Gol
+    termos: ["gol"]
+  - nome: Punto
+    termos: ["punto"]
+  - nome: Tracker
+    termos: ["tracker"]
+  - nome: Vectra
+    termos: ["vectra"]
+  - nome: Renault (outros)
+    termos: ["renault"]
+
+# Valores padrão da simulação no site (dá pra mudar direto na página).
+financiamento:
+  entrada: 25000
+  taxa_mensal: 1.99
+  prazos: [24, 36, 48, 60]
+
+# Fontes. Dica: faça a busca no site com os filtros que quiser,
+# copie a URL do navegador e cole aqui.
+fontes:
+  webmotors:
+    ativo: true
+    paginas: 10
+    urls:
+      - https://www.webmotors.com.br/carros/mg-sete-lagoas?estadocidade=Minas%20Gerais%20-%20Sete%20Lagoas&tipoveiculo=carros&precoate=60000
+  olx:
+    ativo: true
+    paginas: 10
+    urls:
+      - https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/sete-lagoas?pe=60000
+  # Sites de lojas/portais que publicam dados estruturados (schema.org).
+  # Cada URL é a página de estoque da loja.
+  lojas:
+    ativo: true
+    urls: []

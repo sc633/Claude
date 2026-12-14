@@ -1,0 +1,88 @@
+import pytest
+
+from buscador.fontes import lojas, olx, webmotors
+from conftest import ler
+
+
+class ClienteFalso:
+    def __init__(self, respostas):
+        self.respostas = list(respostas)
+        self.urls = []
+
+    def get(self, url, **_):
+        self.urls.append(url)
+        return self.respostas.pop(0)
+
+
+def test_webmotors_extrai_anuncios_validos():
+    anuncios, total = webmotors.extrair(ler("webmotors.json"))
+    assert total == 3
+    assert [a.id for a in anuncios] == ["111", "222"]
+    civic = anuncios[0]
+    assert civic.preco == 58900 and civic.ano == 2015 and civic.km == 98000
+    assert civic.cidade == "Sete Lagoas" and civic.estado == "MG"
+    assert civic.tipo_vendedor == "loja" and civic.vendedor == "Auto Lagoas"
+    assert civic.url == "https://www.webmotors.com.br/comprar/honda/civic/2-0-lxr-16v-flex-4p-automatico/4-portas/2014-2015/111"
+    assert civic.foto.endswith("/2024/abc.jpg")
+    assert anuncios[1].titulo == "VOLKSWAGEN GOL 1.0 MI" and anuncios[1].tipo_vendedor == "particular"
+
+
+def test_webmotors_url_api_codifica_busca():
+    url = webmotors.url_api("https://www.webmotors.com.br/carros/mg?precoate=60000", 2)
+    assert "url=https%3A%2F%2Fwww.webmotors.com.br%2Fcarros%2Fmg%3Fprecoate%3D60000" in url
+    assert "actualPage=2" in url
+
+
+def test_webmotors_coletar_para_quando_atinge_total():
+    cliente = ClienteFalso([ler("webmotors.json")])
+    salvos = {}
+    anuncios = webmotors.coletar(cliente, {"urls": ["https://w/busca"], "paginas": 5}, salvos.__setitem__)
+    assert len(anuncios) == 2 and len(cliente.urls) == 1
+    assert "webmotors-p1.json" in salvos
+
+
+def test_olx_extrai_next_data_e_ignora_banners():
+    anuncios = olx.extrair(ler("olx.html"))
+    assert [a.id for a in anuncios] == ["9001", "9002"]
+    sandero = anuncios[0]
+    assert sandero.preco == 42500 and sandero.ano == 2016 and sandero.km == 85000
+    assert sandero.cidade == "Sete Lagoas" and sandero.estado == "MG"
+    assert sandero.marca == "RENAULT" and sandero.tipo_vendedor == "particular"
+    assert sandero.foto == "https://img.olx.com.br/9001.jpg"
+    assert anuncios[1].cidade == "Sete Lagoas" and anuncios[1].tipo_vendedor == "loja"
+
+
+def test_olx_pagina_sem_next_data_gera_erro_claro():
+    with pytest.raises(olx.PaginaInesperada):
+        olx.extrair("<html>captcha</html>")
+
+
+def test_olx_url_pagina_substitui_parametro_o():
+    base = "https://www.olx.com.br/x/sete-lagoas?pe=60000&o=3"
+    assert olx.url_pagina(base, 1) == "https://www.olx.com.br/x/sete-lagoas?pe=60000"
+    assert olx.url_pagina(base, 2) == "https://www.olx.com.br/x/sete-lagoas?pe=60000&o=2"
+
+
+def test_olx_coletar_para_em_pagina_vazia():
+    vazia = '<script id="__NEXT_DATA__">{"props":{"pageProps":{"ads":[]}}}</script>'
+    cliente = ClienteFalso([ler("olx.html"), vazia])
+    anuncios = olx.coletar(cliente, {"urls": ["https://olx/busca"], "paginas": 5}, lambda *_: None)
+    assert len(anuncios) == 2 and len(cliente.urls) == 2
+
+
+def test_lojas_le_json_ld_de_item_list():
+    anuncios = lojas.extrair(ler("loja.html"), "https://www.loja.example/estoque", "Sete Lagoas")
+    assert len(anuncios) == 1
+    fusion = anuncios[0]
+    assert fusion.titulo == "Ford Fusion SEL 2.5 2012" and fusion.preco == 55900
+    assert fusion.url == "https://www.loja.example/veiculo/fusion-1"
+    assert fusion.ano == 2012 and fusion.km == 110000 and fusion.marca == "Ford"
+    assert fusion.vendedor == "loja.example" and fusion.cidade == "Sete Lagoas"
+    assert fusion.foto == "https://loja.example/f1.jpg"
+
+
+def test_lojas_coletar_aceita_url_simples_ou_com_cidade():
+    cliente = ClienteFalso([ler("loja.html"), ler("loja.html")])
+    urls = ["https://a.example/e", {"url": "https://b.example/e", "cidade": "Prudente de Morais"}]
+    anuncios = lojas.coletar(cliente, {"urls": urls}, lambda *_: None)
+    assert [a.cidade for a in anuncios] == ["Sete Lagoas", "Prudente de Morais"]

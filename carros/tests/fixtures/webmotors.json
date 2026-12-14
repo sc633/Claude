@@ -1,0 +1,12 @@
+{"Count": 3, "SearchResults": [
+ {"UniqueId": 111, "Specification": {"Title": "HONDA CIVIC 2.0 LXR 16V FLEX 4P AUTOMÁTICO",
+   "Make": {"id": 1, "Value": "HONDA"}, "Model": {"id": 2, "Value": "CIVIC"}, "Version": {"Value": "2.0 LXR 16V FLEX 4P AUTOMÁTICO"},
+   "YearFabrication": "2014", "YearModel": 2015.0, "Odometer": 98000.0, "NumberPorts": "4"},
+  "Seller": {"City": "Sete Lagoas", "State": "Minas Gerais (MG)", "SellerType": "PJ", "FantasyName": "Auto Lagoas"},
+  "Prices": {"Price": 58900.0}, "Media": {"Photos": [{"PhotoPath": "2024/abc.jpg"}]}},
+ {"UniqueId": 222, "Specification": {"Make": {"Value": "VOLKSWAGEN"}, "Model": {"Value": "GOL"}, "Version": {"Value": "1.0 MI"},
+   "YearFabrication": "2012", "YearModel": 2013.0, "Odometer": 120000.0},
+  "Seller": {"City": "Belo Horizonte", "State": "Minas Gerais (MG)", "SellerType": "PF"},
+  "Prices": {"Price": 32000.0}, "Media": {"Photos": []}},
+ {"UniqueId": 333, "Specification": {"Title": "sem preço"}, "Prices": {}}
+]}
