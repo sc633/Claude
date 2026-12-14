@@ -92,7 +92,14 @@ jobs:
                   print("   local:", json.dumps({k: brutos[0].get(k) for k in ("location", "locationDetails", "url", "carSpecificData")}, ensure_ascii=False)[:1200])
           p = pathlib.Path("_site/anuncios.json")
           if p.exists():
-              for a in json.loads(p.read_text())["anuncios"][:6]:
+              todos = json.loads(p.read_text())["anuncios"]
+              for fonte in sorted({a["fonte"] for a in todos}):
+                  da_fonte = [a for a in todos if a["fonte"] == fonte]
+                  sem = [a for a in da_fonte if not a["foto"]]
+                  print(f"== fotos {fonte}: {len(da_fonte) - len(sem)} com foto, {len(sem)} sem")
+                  for a in da_fonte[:3]: print("   foto:", a["foto"])
+                  for a in sem[:2]: print("   sem foto:", a["url"])
+              for a in todos[:6]:
                   print(a["preco"], a["ano"], a["km"], a["titulo"][:40], "|", a["vendedor"], "|", a["url"], "|", a["foto"][:90])
           EOF
 

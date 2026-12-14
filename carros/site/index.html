@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Carros em Sete Lagoas</title>
 <style>
   :root {
@@ -37,7 +38,9 @@
   .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
   .card { background: var(--card); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
   .card.fav { border-color: var(--fav); }
-  .foto { aspect-ratio: 16/10; background: var(--linha) center/cover no-repeat; position: relative; }
+  .foto { aspect-ratio: 16/10; background: var(--linha); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .foto::before { content: "Sem foto"; color: var(--sub); font-size: 13px; }
+  .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .selos { position: absolute; top: 8px; left: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
   .selo { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
   .selo.fav { background: var(--fav-bg); color: var(--fav); }
@@ -185,7 +188,7 @@ function card(a) {
   const antigo = a.preco_anterior && a.preco_anterior !== a.preco ? `<span class="antigo">${brl.format(a.preco_anterior)}</span>` : "";
   const oculto = ocultos.has(a.chave);
   return `<article class="card${a.favorito ? " fav" : ""}">
-    <div class="foto" ${foto ? `style="background-image:url('${esc(foto)}')"` : ""}><div class="selos">${selos.join("")}</div></div>
+    <div class="foto">${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}<div class="selos">${selos.join("")}</div></div>
     <div class="corpo">
       <div class="titulo">${esc(a.titulo)}</div>
       <div class="info">${info}</div>
