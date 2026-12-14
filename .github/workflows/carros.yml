@@ -75,6 +75,15 @@ jobs:
               if f.suffix == ".html":
                   i = t.find("listId")
                   print("   trecho:", t[max(0, i - 300): i + 300].replace("\n", " ") if i >= 0 else t[:600].replace("\n", " "))
+          import sys; sys.path.insert(0, ".")
+          from buscador.fontes import olx
+          olx_html = pathlib.Path("_debug/olx-p1.html")
+          if olx_html.exists():
+              brutos = olx.anuncios_brutos(olx_html.read_text())
+              print(f"== OLX: {len(brutos)} anúncios brutos, {len(olx.extrair(olx_html.read_text()))} convertidos")
+              if brutos:
+                  print("   chaves:", sorted(brutos[0]))
+                  print("   exemplo:", json.dumps(brutos[0], ensure_ascii=False)[:1500])
           p = pathlib.Path("_site/anuncios.json")
           if p.exists():
               for a in json.loads(p.read_text())["anuncios"][:6]:

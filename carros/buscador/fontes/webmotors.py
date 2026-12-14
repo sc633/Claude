@@ -54,7 +54,7 @@ def converter(item: dict) -> Anuncio | None:
     ano_fab = ano_de(spec.get("YearFabrication"))
     ano_mod = ano_de(spec.get("YearModel"))
     fotos = (item.get("Media") or {}).get("Photos") or []
-    foto = fotos[0].get("PhotoPath", "") if fotos else ""
+    foto = (fotos[0].get("PhotoPath") or "").replace("\\", "/") if fotos else ""
     if foto and not foto.startswith("http"):
         foto = "https://image.webmotors.com.br/_fotos/anunciousados/gigante/" + foto.lstrip("/")
     marca, modelo, versao = (_valor(spec.get(k)) for k in ("Make", "Model", "Version"))

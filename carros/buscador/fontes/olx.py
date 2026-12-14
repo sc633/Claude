@@ -12,6 +12,9 @@ NOME = "olx"
 _NEXT_DATA = re.compile(
     r'<script[^>]*id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.DOTALL
 )
+# Next.js App Router: os dados vêm em pedaços self.__next_f.push([1,"..."])
+_NEXT_F = re.compile(r'self\.__next_f\.push\(\[\d+,\s*("(?:[^"\\]|\\.)*")\]\)', re.DOTALL)
+_ADS = re.compile(r'"ads":\s*\[')
 
 
 class PaginaInesperada(ValueError):
@@ -63,7 +66,7 @@ def _local(ad: dict) -> tuple[str, str]:
 
 
 def converter(ad: dict) -> Anuncio | None:
-    preco = para_int(ad.get("price"))
+    preco = para_int(ad.get("price") or ad.get("priceValue"))
     if not ad.get("listId") or not preco or not ad.get("url"):
         return None
     props = _propriedades(ad)
@@ -88,12 +91,34 @@ def converter(ad: dict) -> Anuncio | None:
     )
 
 
-def extrair(html: str) -> list[Anuncio]:
+def _listas_rsc(html: str) -> list:
+    """Decodifica o payload RSC e devolve as listas que seguem cada '"ads":['."""
+    payload = "".join(json.loads(pedaco) for pedaco in _NEXT_F.findall(html))
+    decodificador = json.JSONDecoder()
+    listas = []
+    for achado in _ADS.finditer(payload):
+        try:
+            lista, _ = decodificador.raw_decode(payload, achado.end() - 1)
+        except ValueError:
+            continue
+        listas.append(lista)
+    return listas
+
+
+def anuncios_brutos(html: str) -> list[dict]:
     achado = _NEXT_DATA.search(html)
-    if not achado:
-        raise PaginaInesperada("OLX: __NEXT_DATA__ não encontrado (bloqueio ou layout novo)")
-    lista = _buscar_lista_anuncios(json.loads(achado.group(1))) or []
-    return [a for a in (converter(ad) for ad in lista if isinstance(ad, dict)) if a]
+    if achado:
+        lista = _buscar_lista_anuncios(json.loads(achado.group(1))) or []
+    else:
+        listas = _listas_rsc(html)
+        if not listas:
+            raise PaginaInesperada("OLX: dados dos anúncios não encontrados (bloqueio ou layout novo)")
+        lista = [ad for sub in listas if isinstance(sub, list) for ad in sub]
+    return [ad for ad in lista or [] if isinstance(ad, dict)]
+
+
+def extrair(html: str) -> list[Anuncio]:
+    return [a for a in (converter(ad) for ad in anuncios_brutos(html)) if a]
 
 
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:

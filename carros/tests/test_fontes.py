@@ -86,3 +86,23 @@ def test_lojas_coletar_aceita_url_simples_ou_com_cidade():
     urls = ["https://a.example/e", {"url": "https://b.example/e", "cidade": "Prudente de Morais"}]
     anuncios = lojas.coletar(cliente, {"urls": urls}, lambda *_: None)
     assert [a.cidade for a in anuncios] == ["Sete Lagoas", "Prudente de Morais"]
+
+
+def test_olx_formato_novo_rsc_em_pedacos():
+    anuncios = olx.extrair(ler("olx_rsc.html"))
+    assert len(anuncios) == 1
+    prisma = anuncios[0]
+    assert prisma.id == "1551688310" and prisma.preco == 44900
+    assert prisma.cidade == "Sete Lagoas" and prisma.estado == "MG"
+    assert prisma.km == 92000 and prisma.ano == 2014 and prisma.tipo_vendedor == "loja"
+
+
+def test_olx_rsc_sem_lista_de_ads_gera_erro():
+    with pytest.raises(olx.PaginaInesperada):
+        olx.extrair('<script>self.__next_f.push([1,"0:{}"])</script>')
+
+
+def test_webmotors_corrige_barra_invertida_na_foto():
+    item = {"UniqueId": 1, "Specification": {}, "Prices": {"Price": 30000},
+            "Media": {"Photos": [{"PhotoPath": "2026\\202612\\x.jpg"}]}}
+    assert webmotors.converter(item).foto.endswith("/2026/202612/x.jpg")
