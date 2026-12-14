@@ -123,13 +123,15 @@ def extrair(html: str) -> list[Anuncio]:
 
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
     resultado: list[Anuncio] = []
+    vistos: set[str] = set()
     for url_busca in opcoes.get("urls") or []:
         for pagina in range(1, int(opcoes.get("paginas", 5)) + 1):
             html = cliente.get(url_pagina(url_busca, pagina))
-            if pagina == 1:
-                debug(f"{NOME}-p1.html", html)
-            anuncios = extrair(html)
-            resultado.extend(anuncios)
-            if not anuncios:
+            if pagina <= 2:
+                debug(f"{NOME}-p{pagina}.html", html)
+            novos = [a for a in extrair(html) if a.id not in vistos]
+            if not novos:  # página vazia ou repetida: acabou
                 break
+            vistos.update(a.id for a in novos)
+            resultado.extend(novos)
     return resultado

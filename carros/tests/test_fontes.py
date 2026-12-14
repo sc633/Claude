@@ -63,9 +63,8 @@ def test_olx_url_pagina_substitui_parametro_o():
     assert olx.url_pagina(base, 2) == "https://www.olx.com.br/x/sete-lagoas?pe=60000&o=2"
 
 
-def test_olx_coletar_para_em_pagina_vazia():
-    vazia = '<script id="__NEXT_DATA__">{"props":{"pageProps":{"ads":[]}}}</script>'
-    cliente = ClienteFalso([ler("olx.html"), vazia])
+def test_olx_coletar_para_em_pagina_repetida():
+    cliente = ClienteFalso([ler("olx.html"), ler("olx.html")])
     anuncios = olx.coletar(cliente, {"urls": ["https://olx/busca"], "paginas": 5}, lambda *_: None)
     assert len(anuncios) == 2 and len(cliente.urls) == 2
 
