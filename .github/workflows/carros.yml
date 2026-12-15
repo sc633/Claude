@@ -41,7 +41,7 @@ jobs:
 
       - name: Buscar anúncios e gerar site
         env:
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN || secrets.IG_TOKENS }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
         run: >
           python -m buscador
