@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
 from ..modelos import Anuncio
@@ -62,11 +63,31 @@ def parece_carro(texto: str) -> bool:
     return tem_ano and tem_km
 
 
+_NAO_E_PRECO = re.compile(r"(entrada|parcela|sinal|\d+\s*x)\D{0,6}$", re.I)
+_VENDIDO = re.compile(r"\b(vendid[oa]s?|reservad[oa]s?|sob consulta)\b")
+MAX_DIAS_POST = 45
+
+
 def preco_da_legenda(texto: str) -> int | None:
-    candidatos = [para_int(v) for v in _PRECO.findall(texto)]
-    candidatos += [int(v) * 1000 for v in _PRECO_MIL.findall(texto)]
+    """Preço do carro; valores de entrada, sinal e parcelas não contam."""
+    candidatos = []
+    for regex, mult in ((_PRECO, 1), (_PRECO_MIL, 1000)):
+        for achado in regex.finditer(texto):
+            antes = texto[max(0, achado.start() - 20):achado.start()]
+            if _NAO_E_PRECO.search(antes):
+                continue
+            valor = para_int(achado.group(1))
+            candidatos.append(valor * mult if valor else None)
     validos = [v for v in candidatos if v and PRECO_MIN <= v <= PRECO_MAX]
     return min(validos) if validos else None
+
+
+def _post_antigo(post: dict, agora: datetime | None = None) -> bool:
+    try:
+        quando = datetime.strptime(str(post.get("timestamp") or ""), "%Y-%m-%dT%H:%M:%S%z")
+    except ValueError:
+        return False
+    return (agora or datetime.now(timezone.utc)) - quando > timedelta(days=MAX_DIAS_POST)
 
 
 def km_da_legenda(texto: str) -> int | None:
@@ -79,6 +100,8 @@ def km_da_legenda(texto: str) -> int | None:
 
 def converter(post: dict, loja: str) -> Anuncio | None:
     legenda = str(post.get("caption") or "").strip()
+    if _VENDIDO.search(normalizar(legenda)) or _post_antigo(post):
+        return None
     preco = preco_da_legenda(legenda)
     if not preco or not parece_carro(legenda) or not post.get("permalink"):
         return None
@@ -147,7 +170,9 @@ def coletar_com_perfis(cliente, opcoes: dict, debug) -> tuple[list[Anuncio], dic
         return [], {}
     anuncios: list[Anuncio] = []
     perfis: dict[str, dict] = {}
-    for conta in opcoes.get("contas") or []:
+    falhas: list[Exception] = []
+    contas = opcoes.get("contas") or []
+    for conta in contas:
         campos = CAMPOS.format(conta=conta["instagram"], limite=int(opcoes.get("posts_por_conta", 25)))
         url = API.format(usuario=usuario, campos=quote(campos, safe="(){},."), token=token)
         try:
@@ -155,11 +180,16 @@ def coletar_com_perfis(cliente, opcoes: dict, debug) -> tuple[list[Anuncio], dic
             perfis[conta["instagram"]] = perfil(resposta)
             achados = extrair(resposta, conta["nome"])
         except Exception as erro:  # conta pessoal, inexistente ou sem permissão
+            if '"code":190' in str(erro).replace(" ", ""):  # token vencido ou inválido: vale para todas
+                raise RuntimeError(f"token do Instagram vencido ou inválido, gere outro: {erro}") from erro
             log.warning("Instagram @%s ignorado: %s", conta["instagram"], erro)
+            falhas.append(erro)
             continue
         log.info("Instagram @%s: %d anúncios, site na bio: %s", conta["instagram"], len(achados),
                  perfis[conta["instagram"]]["site"] or "nenhum")
         anuncios.extend(achados)
+    if contas and len(falhas) == len(contas):
+        raise RuntimeError(f"nenhuma conta do Instagram respondeu: {falhas[0]}")
     return anuncios, perfis
 
 

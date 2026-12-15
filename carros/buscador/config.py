@@ -38,6 +38,10 @@ def _favorito(item: dict) -> Favorito:
     if not isinstance(item, dict) or not item.get("nome"):
         raise ConfigInvalida(f"Favorito precisa de 'nome': {item!r}")
     termos = item.get("termos") or [item["nome"]]
+    if isinstance(termos, str):
+        termos = [termos]
+    if not isinstance(termos, list) or not all(isinstance(t, str) for t in termos):
+        raise ConfigInvalida(f"'termos' de {item['nome']} deve ser uma lista de textos: {termos!r}")
     return Favorito(
         nome=str(item["nome"]),
         termos=tuple(normalizar(t) for t in termos),
@@ -56,7 +60,8 @@ def de_dict(dados: dict) -> Config:
     preco_max = busca.get("preco_max")
     if not isinstance(preco_max, int) or preco_max <= 0:
         raise ConfigInvalida("busca.preco_max deve ser um inteiro positivo")
-    cidades = tuple(normalizar(c) for c in busca.get("cidades") or [])
+    cidades_cfg = busca.get("cidades") or []
+    cidades = tuple(normalizar(c) for c in ([cidades_cfg] if isinstance(cidades_cfg, str) else cidades_cfg))
     if not cidades:
         raise ConfigInvalida("busca.cidades não pode ficar vazio")
     return Config(

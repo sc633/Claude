@@ -99,13 +99,13 @@ def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, deb
     else:
         hoje = agora.date().isoformat()
         mesclados = historico.mesclar(filtros.aplicar(brutos, cfg), anterior, hoje)
-        mantidos = filtros.aplicar(historico.recentes_nao_vistos(mesclados, anterior, hoje), cfg)
+        vistos_agora = {a.chave for a in brutos}  # vieram agora, mesmo que fora do filtro
+        mantidos = filtros.aplicar(historico.recentes_nao_vistos(mesclados, anterior, hoje, vistos_agora), cfg)
         mesclados = mesclados + mantidos
         dados = montar_dados(cfg, filtros.ordenar(mesclados, cfg), status, agora, catalogo)
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "anuncios.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
-    for arquivo in PASTA_SITE.iterdir():
-        shutil.copy2(arquivo, saida / arquivo.name)
+    shutil.copytree(PASTA_SITE, saida, dirs_exist_ok=True)
     return dados
 
 
@@ -122,7 +122,11 @@ def main(argv: list[str] | None = None) -> int:
     cfg = carregar(args.config)
     debug = _gravador_debug(Path(args.debug) if args.debug else None)
     catalogo = catalogo_lojas.carregar(args.lojas)
-    dados = executar(cfg, Path(args.saida), args.anterior, Cliente(), debug, datetime.now(FUSO), catalogo)
+    try:
+        dados = executar(cfg, Path(args.saida), args.anterior, Cliente(), debug, datetime.now(FUSO), catalogo)
+    except historico.HistoricoIndisponivel as erro:
+        log.error("Site publicado fora do ar (%s); nada foi publicado para não apagar o histórico", erro)
+        return 2
     log.info("%d anúncios no site", len(dados.get("anuncios") or []))
     return 0 if any(s["ok"] for s in dados["fontes"]) else 1
 

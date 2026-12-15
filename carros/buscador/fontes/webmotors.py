@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import json
+import logging
 from urllib.parse import quote
 
 from ..modelos import Anuncio
 from ..texto import ano_de, para_int, slug
 
 NOME = "webmotors"
+log = logging.getLogger(__name__)
 API = (
     "https://www.webmotors.com.br/api/search/car?url={url}"
     "&actualPage={pagina}&displayPerPage=24&order=1&showMenu=false"
@@ -85,15 +87,27 @@ def extrair(texto_json: str) -> tuple[list[Anuncio], int | None]:
     return anuncios, para_int(dados.get("Count"))
 
 
+POR_PAGINA = 24
+
+
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
+    """Erro numa página encerra só aquela busca; as páginas anteriores ficam."""
     resultado: list[Anuncio] = []
-    for url_busca in opcoes.get("urls") or []:
+    falhas: list[Exception] = []
+    for n, url_busca in enumerate(opcoes.get("urls") or [], start=1):
         for pagina in range(1, int(opcoes.get("paginas", 5)) + 1):
-            texto = cliente.get(url_api(url_busca, pagina), Referer=url_busca)
-            if pagina == 1:
-                debug(f"{NOME}-p1.json", texto)
-            anuncios, total = extrair(texto)
-            resultado.extend(anuncios)
-            if not anuncios or (total is not None and pagina * 24 >= total):
+            try:
+                texto = cliente.get(url_api(url_busca, pagina), Referer=url_busca)
+                if pagina == 1:
+                    debug(f"{NOME}-u{n}-p1.json", texto)
+                anuncios, total = extrair(texto)
+            except Exception as erro:
+                falhas.append(erro)
+                log.warning("Webmotors URL %d parou na página %d (%s)", n, pagina, erro)
                 break
+            resultado.extend(anuncios)
+            if not anuncios or (total is not None and pagina * POR_PAGINA >= total):
+                break
+    if not resultado and falhas:
+        raise falhas[0]
     return resultado

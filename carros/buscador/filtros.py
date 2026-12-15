@@ -10,7 +10,9 @@ from .texto import normalizar
 
 
 def _texto_busca(anuncio: Anuncio) -> str:
-    return normalizar(" ".join((anuncio.titulo, anuncio.marca, anuncio.modelo, anuncio.versao)))
+    # No Instagram a "versão" é a legenda inteira ("aceitamos troca: Gol, Onix"): não serve para favorito.
+    versao = "" if anuncio.fonte == "instagram" else anuncio.versao
+    return normalizar(" ".join((anuncio.titulo, anuncio.marca, anuncio.modelo, versao)))
 
 
 def _contem_palavra(texto: str, termo: str) -> bool:

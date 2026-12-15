@@ -126,24 +126,27 @@ def extrair(html: str) -> list[Anuncio]:
 
 
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
+    """Lê cada URL página a página. Erro numa página encerra só aquela URL; o que já veio fica."""
     resultado: list[Anuncio] = []
     vistos: set[str] = set()
-    for entrada in opcoes.get("urls") or []:
+    falhas: list[Exception] = []
+    for n, entrada in enumerate(opcoes.get("urls") or [], start=1):
         url_busca = entrada["url"] if isinstance(entrada, dict) else entrada
         paginas = int((entrada.get("paginas") if isinstance(entrada, dict) else None) or opcoes.get("paginas", 5))
         for pagina in range(1, paginas + 1):
             try:
                 html = cliente.get(url_pagina(url_busca, pagina))
-            except ErroHttp:
-                if not resultado:
-                    raise
-                log.warning("OLX parou na página %d; mantendo %d anúncios", pagina, len(resultado))
+                if pagina <= 2:
+                    debug(f"{NOME}-u{n}-p{pagina}.html", html)
+                novos = [a for a in extrair(html) if a.id not in vistos]
+            except Exception as erro:  # bloqueio, captcha ou página em outro formato
+                falhas.append(erro)
+                log.warning("OLX URL %d parou na página %d (%s); %d anúncios até aqui", n, pagina, erro, len(resultado))
                 break
-            if pagina <= 2:
-                debug(f"{NOME}-p{pagina}.html", html)
-            novos = [a for a in extrair(html) if a.id not in vistos]
             if not novos:  # página vazia ou repetida: acabou
                 break
             vistos.update(a.id for a in novos)
             resultado.extend(novos)
+    if not resultado and falhas:
+        raise falhas[0]
     return resultado

@@ -38,7 +38,7 @@ def test_webmotors_coletar_para_quando_atinge_total():
     salvos = {}
     anuncios = webmotors.coletar(cliente, {"urls": ["https://w/busca"], "paginas": 5}, salvos.__setitem__)
     assert len(anuncios) == 2 and len(cliente.urls) == 1
-    assert "webmotors-p1.json" in salvos
+    assert "webmotors-u1-p1.json" in salvos
 
 
 def test_olx_extrai_next_data_e_ignora_banners():

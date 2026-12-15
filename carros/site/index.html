@@ -244,6 +244,8 @@ let dados = { anuncios: [], favoritos: [] };
 try { localStorage.removeItem("ocultos"); } catch { /* sem armazenamento */ }
 let favAtivo = guardado("favAtivo", "");
 let aba = "carros";
+let lojaFiltro = null;  // loja escolhida na aba Lojas ("Ver os N carros")
+const NOME_FONTE = { olx: "OLX", webmotors: "Webmotors", instagram: "Instagram" };
 const ICONE_MAPA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 
 function esc(s) {
@@ -283,6 +285,7 @@ function filtrar() {
   const vend = $("vendedor").value;
   const cidade = $("cidade").value;
   return dados.anuncios.filter((a) => {
+    if (lojaFiltro && !lojaFiltro.vendedores.includes(a.vendedor)) return false;
     if (cidade && normal(a.cidade) !== cidade) return false;
     if (favAtivo === "*" && !a.favorito) return false;
     if (favAtivo && favAtivo !== "*" && a.favorito !== favAtivo) return false;
@@ -315,7 +318,7 @@ function card(a) {
   if (a.favorito) selos.push(`<span class="selo fav">★ ${esc(a.favorito)}</span>`);
   if (diasDesde(a.primeiro_visto) <= DIAS_NOVO) selos.push(`<span class="selo novo">Novo</span>`);
   if (a.preco_anterior && a.preco_anterior > a.preco) selos.push(`<span class="selo baixa">Baixou ${brl.format(a.preco_anterior - a.preco)}</span>`);
-  const antigo = a.preco_anterior && a.preco_anterior !== a.preco ? `<small>${brl.format(a.preco_anterior)}</small>` : "";
+  const antigo = a.preco_anterior && a.preco_anterior > a.preco ? `<small>${brl.format(a.preco_anterior)}</small>` : "";
   const loja = a.tipo_vendedor === "loja";
   const quem = legivel(a.vendedor) || (loja ? "Loja" : a.tipo_vendedor === "particular" ? "Particular" : "");
   const specs = [
@@ -339,7 +342,7 @@ function card(a) {
       <div class="specs">${specs}</div>
       <div class="parcela">${textoParcela}</div>
       <div class="acoes">
-        ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anúncio no ${esc(a.fonte === "olx" ? "OLX" : a.fonte === "webmotors" ? "Webmotors" : "site")} ${ICONES.externo}</a>` : ""}
+        ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anúncio no ${esc(NOME_FONTE[a.fonte] || "site da loja")} ${ICONES.externo}</a>` : ""}
       </div>
     </div>
   </article>`;
@@ -368,7 +371,7 @@ function cardLoja(l) {
   const tipo = [l.tipo, (l.marcas || []).join(", ")].filter(Boolean).join(" de ");
   const estoque = l.carros
     ? `<div class="estoque">${l.carros} ${l.carros === 1 ? "carro" : "carros"} no site, a partir de ${brl.format(l.preco_min)}</div>
-       <button class="ver-loja" type="button" data-loja="${esc(l.busca)}">Ver ${l.carros === 1 ? "o carro" : `os ${l.carros} carros`}</button>`
+       <button class="ver-loja" type="button" data-loja="${esc(l.nome)}">Ver ${l.carros === 1 ? "o carro" : `os ${l.carros} carros`}</button>`
     : `<div class="tipo">Nenhum carro até ${esc(mil(dados.busca?.preco_max || 0))} nos portais agora</div>`;
   return `<article class="loja">
     <h3>${esc(legivel(l.nome))}</h3>
@@ -413,18 +416,22 @@ function desenhar() {
   $("grade").innerHTML = lista.map(card).join("")
     || estado("Nenhum carro aqui", "Nada combina com a busca e os filtros atuais.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca e filtros</button>`);
   $("grade").setAttribute("aria-busy", "false");
-  $("contagem").innerHTML = `${lista.length} carros <span>de ${dados.anuncios.length}</span>`;
+  $("contagem").innerHTML = `${lista.length} carros <span>de ${dados.anuncios.length}</span>`
+    + (lojaFiltro ? ` <button class="btn-sec" type="button" data-acao="limpar">Só ${esc(legivel(lojaFiltro.nome))}: mostrar todos</button>` : "");
   $("pontoFiltro").hidden = !filtrosAtivos();
   desenharChips();
 }
 
 function desenharAvisos() {
-  const falhas = (dados.fontes || []).filter((f) => !f.ok).map((f) => f.fonte.toUpperCase());
+  const nome = (f) => NOME_FONTE[f] || (f === "lojas" ? "Sites das lojas" : f);
+  const falhas = (dados.fontes || []).filter((f) => !f.ok).map((f) => nome(f.fonte));
   $("aviso").hidden = falhas.length === 0;
   $("aviso").textContent = falhas.length
-    ? `${falhas.join(" e ")} não respondeu na última atualização. Os anúncios vistos nos últimos dias continuam aqui.`
+    ? `${falhas.join(" e ")} não ${falhas.length === 1 ? "respondeu" : "responderam"} na última atualização. Os anúncios vistos nos últimos dias continuam aqui.`
     : "";
-  const fontes = (dados.fontes || []).map((f) => f.ok ? `${esc(f.fonte)} (${f.no_filtro} carros)` : `${esc(f.fonte)} (fora do ar)`);
+  const fontes = (dados.fontes || []).map((f) => f.ok
+    ? `${esc(nome(f.fonte))} (${Number(f.no_filtro) || 0} ${f.no_filtro === 1 ? "carro" : "carros"})`
+    : `${esc(nome(f.fonte))} (fora do ar)`);
   $("rodape").innerHTML = `Fontes: ${fontes.join(", ") || "nenhuma"}.<br>Preço e disponibilidade são do momento da coleta. Confirme sempre com o vendedor.`;
 }
 
@@ -468,6 +475,8 @@ function limparFiltros() {
   $("q").value = ""; $("anoMin").value = ""; $("kmMax").value = ""; $("vendedor").value = "";
   $("precoMax").value = dados.busca?.preco_max ?? "";
   favAtivo = ""; guardar("favAtivo", favAtivo);
+  lojaFiltro = null;
+  preencherCidades(dados.anuncios);
   desenhar();
 }
 
@@ -500,7 +509,8 @@ document.addEventListener("click", (e) => {
   const verLoja = e.target.closest("[data-loja]");
   if (verLoja) {
     limparFiltros();
-    $("q").value = verLoja.dataset.loja;
+    lojaFiltro = (dados.lojas || []).find((l) => l.nome === verLoja.dataset.loja) || null;
+    $("cidade").value = "";  // a loja pode ter carros em mais de uma cidade
     trocarAba("carros");
     return;
   }

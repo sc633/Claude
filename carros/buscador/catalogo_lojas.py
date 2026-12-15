@@ -74,7 +74,8 @@ def _achar(vendedor: str, catalogo: list[dict]) -> dict | None:
 def agregar(anuncios: list[Anuncio], catalogo: list[dict]) -> list[dict]:
     """Uma entrada por loja, com quantos carros ela tem no site e o mais barato."""
     por_nome: dict[str, dict] = {
-        loja["nome"]: {**{k: v for k, v in loja.items() if k != "apelidos"}, "carros": 0, "preco_min": None, "busca": loja["nome"]}
+        loja["nome"]: {**{k: v for k, v in loja.items() if k != "apelidos"}, "carros": 0, "preco_min": None,
+                       "vendedores": []}
         for loja in catalogo
     }
     for anuncio in anuncios:
@@ -84,8 +85,9 @@ def agregar(anuncios: list[Anuncio], catalogo: list[dict]) -> list[dict]:
         nome = loja["nome"] if loja else anuncio.vendedor.strip().title()
         atual = por_nome.setdefault(nome, {
             **{c: "" for c in CAMPOS}, "nome": nome, "tipo": "Loja", "marcas": [],
-            "carros": 0, "preco_min": None, "busca": anuncio.vendedor,
+            "carros": 0, "preco_min": None, "vendedores": [],
         })
         precos = [p for p in (atual["preco_min"], anuncio.preco) if p]
-        por_nome[nome] = {**atual, "carros": atual["carros"] + 1, "preco_min": min(precos), "busca": anuncio.vendedor}
+        vendedores = atual["vendedores"] if anuncio.vendedor in atual["vendedores"] else [*atual["vendedores"], anuncio.vendedor]
+        por_nome[nome] = {**atual, "carros": atual["carros"] + 1, "preco_min": min(precos), "vendedores": vendedores}
     return sorted(por_nome.values(), key=lambda l: (-l["carros"], normalizar(l["nome"])))

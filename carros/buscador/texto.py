@@ -28,12 +28,21 @@ def para_int(valor) -> int | None:
     return int(digitos) if digitos else None
 
 
+_ANO = r"(19[89]\d|20[0-3]\d)"
+_ANO_MODELO = re.compile(rf"(?<!\d){_ANO}\s*/\s*{_ANO}(?!\d)")
+_ANO_DE_DOCUMENTO = re.compile(rf"(ipva|licenciad\w*|licenciamento|emplacad\w*)\D{{0,12}}{_ANO}", re.I)
+
+
 def ano_de(valor) -> int | None:
-    """Extrai um ano plausível (1980-2035) de '2019/2020', '2020.0' etc."""
+    """Ano do modelo: '2015/2016' dá 2016; ignora 'IPVA 2026'; senão, o primeiro ano do texto."""
     if valor is None:
         return None
-    anos = [int(a) for a in re.findall(r"(?<!\d)(19[89]\d|20[0-3]\d)(?!\d)", str(valor))]
-    return max(anos) if anos else None
+    texto = _ANO_DE_DOCUMENTO.sub(" ", str(valor))
+    par = _ANO_MODELO.search(texto)
+    if par:
+        return int(par.group(2))
+    achado = re.search(rf"(?<!\d){_ANO}(?!\d)", texto)
+    return int(achado.group(1)) if achado else None
 
 
 def slug(texto: str | None) -> str:
