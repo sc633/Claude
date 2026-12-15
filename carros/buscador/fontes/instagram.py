@@ -16,7 +16,7 @@ from ..texto import ano_de, para_int
 
 NOME = "instagram"
 log = logging.getLogger(__name__)
-API = "https://graph.facebook.com/v21.0/{usuario}?fields={campos}&access_token={token}"
+API = "https://graph.facebook.com/v27.0/{usuario}?fields={campos}&access_token={token}"
 CAMPOS = (
     "business_discovery.username({conta}){{username,name,"
     "media.limit({limite}){{id,caption,media_type,media_url,thumbnail_url,permalink,timestamp}}}}"
