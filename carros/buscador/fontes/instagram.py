@@ -12,7 +12,7 @@ import re
 from urllib.parse import quote
 
 from ..modelos import Anuncio
-from ..texto import ano_de, para_int
+from ..texto import ano_de, normalizar, para_int
 
 NOME = "instagram"
 log = logging.getLogger(__name__)
@@ -25,6 +25,41 @@ _PRECO = re.compile(r"R\$\s*([\d.]{4,}(?:,\d{2})?)", re.I)
 _PRECO_MIL = re.compile(r"(\d{2,3})\s*mil\b(?!\s*km)", re.I)
 _KM = re.compile(r"(\d{1,3}(?:\.\d{3})+|\d{4,6}|\d{1,3}\s*mil)\s*km", re.I)
 PRECO_MIN, PRECO_MAX = 5_000, 500_000
+
+# Palavras que indicam post de carro. Sem nenhuma delas (ou ano + km), o post é ignorado:
+# assim uma conta de roupa ou de outro ramo cadastrada por engano não vira "anúncio".
+MARCAS_E_MODELOS = (
+    "chevrolet gm fiat volkswagen vw ford renault hyundai toyota honda nissan jeep citroen peugeot kia "
+    "mitsubishi chery caoa byd ram bmw audi mercedes volvo land rover suzuki jac "
+    "onix prisma celta corsa classic cobalt spin cruze tracker s10 montana agile vectra astra meriva zafira "
+    "uno palio siena strada mobi argo cronos toro punto bravo idea doblo fiorino weekend grand linea pulse fastback "
+    "gol voyage fox polo virtus saveiro up golf jetta t-cross nivus amarok parati santana "
+    "ka fiesta focus ecosport fusion ranger "
+    "sandero logan duster kwid clio captur oroch stepway symbol megane fluence "
+    "hb20 hb20s creta tucson ix35 i30 azera "
+    "corolla etios yaris hilux sw4 civic fit city hr-v wr-v crv "
+    "versa march sentra kicks frontier livina "
+    "renegade compass c3 c4 aircross 208 2008 307 308 picanto sportage cerato soul "
+    "lancer pajero asx l200 tiggo"
+).split()
+# Nomes que também são palavras comuns (camisa polo, "fit", "city"...): só contam com ano ou km junto.
+AMBIGUOS = set("polo up ka fit city grand classic idea soul march weekend gm ram fox golf focus kicks fusion "
+               "bravo punto spin agile captur symbol pulse virtus".split())
+_FORTES = re.compile(r"\b(" + "|".join(re.escape(m) for m in MARCAS_E_MODELOS if m not in AMBIGUOS) + r")\b")
+_FRACOS = re.compile(r"\b(" + "|".join(re.escape(m) for m in AMBIGUOS) + r")\b")
+_ANO = re.compile(r"\b(19[89]\d|20[0-3]\d)\b")
+MIN_POSTS_PARA_JULGAR_CONTA = 5
+FRACAO_MIN_DE_CARROS = 0.3
+
+
+def parece_carro(texto: str) -> bool:
+    limpo = normalizar(texto)
+    if _FORTES.search(limpo):
+        return True
+    tem_ano, tem_km = bool(_ANO.search(limpo)), bool(_KM.search(texto))
+    if _FRACOS.search(limpo):
+        return tem_ano or tem_km
+    return tem_ano and tem_km
 
 
 def preco_da_legenda(texto: str) -> int | None:
@@ -45,7 +80,7 @@ def km_da_legenda(texto: str) -> int | None:
 def converter(post: dict, loja: str) -> Anuncio | None:
     legenda = str(post.get("caption") or "").strip()
     preco = preco_da_legenda(legenda)
-    if not preco or not post.get("permalink"):
+    if not preco or not parece_carro(legenda) or not post.get("permalink"):
         return None
     primeira = next((l.strip() for l in legenda.splitlines() if l.strip()), legenda)
     foto = post.get("thumbnail_url") if post.get("media_type") == "VIDEO" else post.get("media_url")
@@ -69,7 +104,13 @@ def converter(post: dict, loja: str) -> Anuncio | None:
 def extrair(texto_json: str, loja: str) -> list[Anuncio]:
     dados = json.loads(texto_json)
     posts = (((dados.get("business_discovery") or {}).get("media") or {}).get("data")) or []
-    return [a for a in (converter(p, loja) for p in posts if isinstance(p, dict)) if a]
+    posts = [p for p in posts if isinstance(p, dict)]
+    legendas = [str(p.get("caption") or "") for p in posts if p.get("caption")]
+    de_carro = sum(parece_carro(l) for l in legendas)
+    if len(legendas) >= MIN_POSTS_PARA_JULGAR_CONTA and de_carro < FRACAO_MIN_DE_CARROS * len(legendas):
+        log.warning("Instagram de %s ignorado: só %d de %d posts parecem de carro", loja, de_carro, len(legendas))
+        return []
+    return [a for a in (converter(p, loja) for p in posts) if a]
 
 
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:

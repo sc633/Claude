@@ -85,3 +85,40 @@ def test_token_nunca_aparece_em_erro():
     with pytest.raises(http.ErroHttp) as erro:
         cliente.get("https://x/?access_token=SEGREDO123")
     assert "SEGREDO" not in str(erro.value)
+
+
+@pytest.mark.parametrize("legenda, esperado", [
+    ("Onix LT 2018 R$ 54.900", True),
+    ("Fiat Strada 2020 completa", True),
+    ("2015/2016 com 80.000 km, R$ 39.900", True),
+    ("Camisa polo masculina R$ 89,90 tamanhos P M G", False),
+    ("Calça jeans nova coleção, de 199 por 149 mil curtidas", False),
+    ("Bom dia! Promoção de bermudas R$ 59", False),
+])
+def test_parece_carro(legenda, esperado):
+    assert instagram.parece_carro(legenda) is esperado
+
+
+def test_post_de_roupa_nao_vira_anuncio():
+    post = {"id": "1", "caption": "Jaqueta de couro R$ 12.000 edição limitada", "permalink": "https://ig/p/1",
+            "media_type": "IMAGE", "media_url": "https://cdn/x.jpg"}
+    assert instagram.converter(post, "Loja") is None
+
+
+def _resposta(legendas):
+    return json.dumps({"business_discovery": {"media": {"data": [
+        {"id": str(i), "caption": c, "permalink": f"https://ig/p/{i}", "media_type": "IMAGE", "media_url": "https://cdn/x.jpg"}
+        for i, c in enumerate(legendas)
+    ]}}})
+
+
+def test_conta_que_nao_e_de_carro_e_ignorada_inteira():
+    roupas = ["Camisa social R$ 129", "Bermuda R$ 79", "Tênis branco R$ 299", "Look do dia", "Promoção de jaquetas",
+              "Gol 2012 R$ 25.000"]
+    assert instagram.extrair(_resposta(roupas), "Loja de roupa") == []
+
+
+def test_conta_de_carro_mantem_os_posts_de_carro():
+    carros = ["Civic 2014 R$ 55.000", "HB20 2016 R$ 42.000", "Feliz Natal a todos!", "Sandero 2015 R$ 38.900"]
+    assert [a.titulo for a in instagram.extrair(_resposta(carros), "Loja")] == [
+        "Civic 2014 R$ 55.000", "HB20 2016 R$ 42.000", "Sandero 2015 R$ 38.900"]

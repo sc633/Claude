@@ -15,6 +15,9 @@ CABECALHOS = {
 TENTATIVAS = 4
 PAUSA_BASE_S = 5.0
 TIMEOUT_S = 30
+# Erros que não melhoram repetindo (pedido inválido, token ruim, página inexistente).
+ERROS_DEFINITIVOS = {400, 401, 404, 410}
+TAMANHO_MOTIVO = 300
 
 
 class ErroHttp(RuntimeError):
@@ -23,7 +26,14 @@ class ErroHttp(RuntimeError):
 
 def sem_segredos(url: str) -> str:
     """Esconde tokens de acesso antes de a URL ir para log ou mensagem de erro."""
-    return re.sub(r"(access_token|token|key)=[^&]+", r"\1=***", url)
+    return re.sub(r"(access_token|token|key)=[^&\s\"']+", r"\1=***", url)
+
+
+def _segredo_fora(texto: str, url: str) -> str:
+    """Tira do texto qualquer token que estava na URL (a API às vezes o repete na resposta)."""
+    for segredo in re.findall(r"(?:access_token|token|key)=([^&]+)", url):
+        texto = texto.replace(segredo, "***")
+    return sem_segredos(texto)
 
 
 def _sessao():
@@ -58,6 +68,11 @@ class Cliente:
                     self._pausar()
                     return resp.text
                 ultimo_erro = f"HTTP {resp.status_code}"
+                if resp.status_code in ERROS_DEFINITIVOS:
+                    motivo = _segredo_fora(str(resp.text or "")[:TAMANHO_MOTIVO], url)
+                    raise ErroHttp(f"{sem_segredos(url)}: {ultimo_erro} {motivo}".strip())
+            except ErroHttp:
+                raise
             except Exception as erro:  # rede, TLS, timeout
                 ultimo_erro = sem_segredos(f"{type(erro).__name__}: {erro}")
             log.warning("GET %s falhou (%s), tentativa %d", sem_segredos(url), ultimo_erro, tentativa)

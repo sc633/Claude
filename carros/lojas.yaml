@@ -90,7 +90,6 @@ multimarcas:
     site: https://www.hsveiculosmg.com.br/
   - nome: Centro Veículos
     endereco: Av. Dr. Renato Azeredo, 1107, Centro
-    instagram: centroveiculos
   - nome: M7 Automóveis
     instagram: m7.automoveis
     apelidos: [m7]
@@ -99,10 +98,6 @@ multimarcas:
     apelidos: [officio]
   - nome: Gerais Veículos
     instagram: geraisveiculos
-  - nome: All Men Multimarcas
-    endereco: Rua Benjamin Constant, 131, Centro
-    instagram: allmen7l
-    apelidos: [all men]
   - nome: Danilo Veículos
     endereco: Loja virtual
     instagram: daniloveiculos7l
@@ -121,3 +116,10 @@ multimarcas:
   - nome: Mais Veículos
   - nome: DF Veículos
   - nome: Orla Veículos
+  - nome: Imperium Car
+    endereco: Rua Duque de Caxias, 35, Centro
+    site: https://www.mobiauto.com.br/comprar/estoque/imperium-car-58036
+    apelidos: [imperium]
+  - nome: Alfa Veículos
+    endereco: Bairro Canaã
+    apelidos: [alfa]
