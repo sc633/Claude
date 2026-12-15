@@ -18,7 +18,7 @@ NOME = "instagram"
 log = logging.getLogger(__name__)
 API = "https://graph.facebook.com/v27.0/{usuario}?fields={campos}&access_token={token}"
 CAMPOS = (
-    "business_discovery.username({conta}){{username,name,"
+    "business_discovery.username({conta}){{username,name,biography,website,followers_count,"
     "media.limit({limite}){{id,caption,media_type,media_url,thumbnail_url,permalink,timestamp}}}}"
 )
 _PRECO = re.compile(r"R\$\s*([\d.]{4,}(?:,\d{2})?)", re.I)
@@ -101,6 +101,30 @@ def converter(post: dict, loja: str) -> Anuncio | None:
     )
 
 
+_BIO_DE_CARRO = re.compile(
+    r"\b(veiculos?|automoveis|automoveis|carros?|seminovos?|multimarcas?|motors?|autos?|concessionaria|"
+    r"financiamento|troca|0km)\b"
+)
+TAMANHO_BIO = 300
+
+
+def perfil(texto_json: str) -> dict:
+    """Bio, site e seguidores da conta; "de_carro" diz se a bio fala de carro."""
+    dados = (json.loads(texto_json).get("business_discovery")) or {}
+    bio = str(dados.get("biography") or "").strip()
+    site = str(dados.get("website") or "").strip()
+    if re.match(r"^[a-z][a-z0-9+.-]*:(?!//)", site, re.I):  # javascript:, mailto: etc.
+        site = ""
+    if site and not site.startswith(("http://", "https://")):
+        site = "https://" + site
+    return {
+        "bio": bio[:TAMANHO_BIO],
+        "site": site if site.startswith(("http://", "https://")) else "",
+        "seguidores": dados.get("followers_count"),
+        "de_carro": bool(_BIO_DE_CARRO.search(normalizar(bio)) or parece_carro(bio)),
+    }
+
+
 def extrair(texto_json: str, loja: str) -> list[Anuncio]:
     dados = json.loads(texto_json)
     posts = (((dados.get("business_discovery") or {}).get("media") or {}).get("data")) or []
@@ -113,17 +137,31 @@ def extrair(texto_json: str, loja: str) -> list[Anuncio]:
     return [a for a in (converter(p, loja) for p in posts) if a]
 
 
-def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
-    token, usuario = os.environ.get("IG_TOKEN"), os.environ.get("IG_USER_ID")
+def coletar_com_perfis(cliente, opcoes: dict, debug) -> tuple[list[Anuncio], dict[str, dict]]:
+    """Anúncios dos posts e o perfil (bio, site) de cada conta, por @ da conta."""
+    # Segredo colado no GitHub costuma vir com espaço ou quebra de linha no fim ("Malformed access token").
+    token = "".join((os.environ.get("IG_TOKEN") or "").split())
+    usuario = "".join((os.environ.get("IG_USER_ID") or "").split())
     if not token or not usuario:
         log.info("Instagram sem token (segredos IG_TOKEN/IG_USER_ID): pulando")
-        return []
-    resultado: list[Anuncio] = []
+        return [], {}
+    anuncios: list[Anuncio] = []
+    perfis: dict[str, dict] = {}
     for conta in opcoes.get("contas") or []:
         campos = CAMPOS.format(conta=conta["instagram"], limite=int(opcoes.get("posts_por_conta", 25)))
         url = API.format(usuario=usuario, campos=quote(campos, safe="(){},."), token=token)
         try:
-            resultado.extend(extrair(cliente.get(url), conta["nome"]))
+            resposta = cliente.get(url)
+            perfis[conta["instagram"]] = perfil(resposta)
+            achados = extrair(resposta, conta["nome"])
         except Exception as erro:  # conta pessoal, inexistente ou sem permissão
             log.warning("Instagram @%s ignorado: %s", conta["instagram"], erro)
-    return resultado
+            continue
+        log.info("Instagram @%s: %d anúncios, site na bio: %s", conta["instagram"], len(achados),
+                 perfis[conta["instagram"]]["site"] or "nenhum")
+        anuncios.extend(achados)
+    return anuncios, perfis
+
+
+def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
+    return coletar_com_perfis(cliente, opcoes, debug)[0]

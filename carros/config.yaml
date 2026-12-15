@@ -101,6 +101,8 @@ fontes:
   lojas:
     ativo: true
     urls: []
+    # Também lê os sites do lojas.yaml e os que aparecem na bio do Instagram de cada loja.
+    sites_do_cadastro: true
   # Posts das lojas do lojas.yaml que têm Instagram. Só funciona com os
   # segredos IG_TOKEN e IG_USER_ID configurados no GitHub.
   instagram:

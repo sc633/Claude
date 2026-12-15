@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 from . import catalogo_lojas, filtros, historico
 from .config import Config, carregar
-from .fontes import FONTES
+from .fontes import FONTES, instagram
 from .http import Cliente
 from .modelos import Anuncio
 
@@ -33,25 +33,45 @@ def _gravador_debug(pasta: Path | None):
     return gravar
 
 
-def coletar_tudo(cfg: Config, cliente, debug, catalogo: list[dict] | None = None) -> tuple[list[Anuncio], list[dict]]:
+def _rodar(nome: str, coletar, cliente, opcoes: dict, debug, anuncios: list, status: list):
+    try:
+        achados = coletar(cliente, opcoes, debug)
+    except Exception as erro:  # uma fonte quebrada não derruba as outras
+        log.exception("Fonte %s falhou", nome)
+        status.append({"fonte": nome, "ok": False, "erro": str(erro)[:300]})
+        return None
+    extra = None
+    if isinstance(achados, tuple):
+        achados, extra = achados
+    anuncios.extend(achados)
+    status.append({"fonte": nome, "ok": True, "coletados": len(achados)})
+    log.info("%s: %d anúncios coletados", nome, len(achados))
+    return extra
+
+
+def coletar_tudo(cfg: Config, cliente, debug, catalogo: list[dict] | None = None
+                 ) -> tuple[list[Anuncio], list[dict], list[dict]]:
+    """Roda as fontes. O Instagram vem antes dos sites: a bio de cada loja pode trazer o site dela."""
     anuncios: list[Anuncio] = []
     status: list[dict] = []
-    contas = [l for l in catalogo or [] if l.get("instagram")]
+    catalogo = list(catalogo or [])
+    ig = cfg.fontes.get("instagram") or {}
+    if ig.get("ativo", False):
+        contas = [l for l in catalogo if l.get("instagram")]
+        perfis = _rodar("instagram", instagram.coletar_com_perfis, cliente, {**ig, "contas": contas},
+                        debug, anuncios, status)
+        catalogo = catalogo_lojas.com_perfis(catalogo, perfis or {})
+        for loja in catalogo:
+            if loja.get("fora_do_ramo"):
+                log.warning("Loja %s: a bio do Instagram não fala de carro, confira o cadastro", loja["nome"])
     for nome, coletar in FONTES.items():
         opcoes = cfg.fontes.get(nome) or {}
-        if nome == "instagram":
-            opcoes = {**opcoes, "contas": contas}
-        if not opcoes.get("ativo", False):
+        if nome == "instagram" or not opcoes.get("ativo", False):
             continue
-        try:
-            achados = coletar(cliente, opcoes, debug)
-            anuncios.extend(achados)
-            status.append({"fonte": nome, "ok": True, "coletados": len(achados)})
-            log.info("%s: %d anúncios coletados", nome, len(achados))
-        except Exception as erro:  # uma fonte quebrada não derruba as outras
-            log.exception("Fonte %s falhou", nome)
-            status.append({"fonte": nome, "ok": False, "erro": str(erro)[:300]})
-    return anuncios, status
+        if nome == "lojas" and opcoes.get("sites_do_cadastro", True):
+            opcoes = {**opcoes, "urls": list(opcoes.get("urls") or []) + catalogo_lojas.sites_para_ler(catalogo)}
+        _rodar(nome, coletar, cliente, opcoes, debug, anuncios, status)
+    return anuncios, status, catalogo
 
 
 def montar_dados(cfg: Config, anuncios: list[Anuncio], status: list[dict], agora: datetime, catalogo: list[dict] | None = None) -> dict:
@@ -72,7 +92,7 @@ def montar_dados(cfg: Config, anuncios: list[Anuncio], status: list[dict], agora
 def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, debug, agora: datetime,
              catalogo: list[dict] | None = None) -> dict:
     anterior = historico.carregar_anterior(anterior_origem)
-    brutos, status = coletar_tudo(cfg, cliente, debug, catalogo)
+    brutos, status, catalogo = coletar_tudo(cfg, cliente, debug, catalogo)
     if not brutos and anterior.get("anuncios"):
         log.error("Nenhuma fonte trouxe anúncios; mantendo a lista anterior")
         dados = {**anterior, "fontes": [{**s, "no_filtro": 0} for s in status]}

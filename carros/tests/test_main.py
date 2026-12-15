@@ -83,3 +83,28 @@ def test_mantem_anuncios_recentes_que_nao_vieram_agora(tmp_path):
     assert chaves["olx:9"]["primeiro_visto"] == "2026-12-10"
     assert chaves["olx:9"]["ultimo_visto"] == "2026-12-12"
     assert "webmotors:1" not in chaves  # não visto há mais de 3 dias: saiu do site
+
+
+def test_site_da_bio_do_instagram_e_lido_e_vai_para_a_aba_lojas(monkeypatch, tmp_path):
+    monkeypatch.setenv("IG_TOKEN", "T")
+    monkeypatch.setenv("IG_USER_ID", "1")
+    lidas = []
+
+    class Cliente:
+        def get(self, url, **_):
+            lidas.append(url)
+            if "graph.facebook.com" in url:
+                return json.dumps({"business_discovery": {"biography": "Seminovos", "website": "https://bona.example"}})
+            if "bona.example" in url:
+                return ler("loja.html")
+            raise RuntimeError("fora")
+
+    cfg = de_dict({"busca": {"preco_max": 60000, "cidades": ["*"]}, "favoritos": [], "financiamento": {},
+                   "fontes": {"lojas": {"ativo": True, "urls": []}, "instagram": {"ativo": True}}})
+    catalogo = [{"nome": "Bona Motors", "instagram": "bona.motors", "site": "", "tipo": "Multimarcas",
+                 "marcas": [], "apelidos": [], "endereco": "", "telefone": "", "facebook": ""}]
+    dados = app.executar(cfg, tmp_path, None, Cliente(), lambda *_: None, AGORA, catalogo)
+    assert "https://bona.example" in lidas
+    bona = next(l for l in dados["lojas"] if l["nome"] == "Bona Motors")
+    assert bona["site"] == "https://bona.example" and bona["bio"] == "Seminovos"
+    assert bona["carros"] > 0

@@ -30,6 +30,35 @@ def carregar(caminho: str | Path) -> list[dict]:
     return lojas
 
 
+def com_perfis(catalogo: list[dict], perfis: dict[str, dict]) -> list[dict]:
+    """Junta ao cadastro o que veio da bio do Instagram (site, texto, seguidores)."""
+    novo = []
+    for loja in catalogo:
+        p = perfis.get(loja.get("instagram") or "")
+        if not p:
+            novo.append(loja)
+            continue
+        novo.append({
+            **loja,
+            "site": loja.get("site") or p.get("site") or "",
+            "bio": p.get("bio") or "",
+            "seguidores": p.get("seguidores"),
+            "fora_do_ramo": not p.get("de_carro", True),
+        })
+    return novo
+
+
+def sites_para_ler(catalogo: list[dict]) -> list[dict]:
+    """Sites próprios das lojas (cadastro ou bio), para procurar anúncios estruturados."""
+    vistos, urls = set(), []
+    for loja in catalogo:
+        site = (loja.get("site") or "").strip()
+        if site.startswith(("http://", "https://")) and site not in vistos and not loja.get("fora_do_ramo"):
+            vistos.add(site)
+            urls.append({"url": site, "vendedor": loja["nome"], "cidade": "Sete Lagoas"})
+    return urls
+
+
 def _nomes(loja: dict) -> set[str]:
     return {normalizar(loja["nome"]), *loja.get("apelidos", [])}
 

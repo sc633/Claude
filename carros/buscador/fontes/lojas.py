@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from urllib.parse import urljoin, urlsplit
 
@@ -10,6 +11,7 @@ from ..modelos import Anuncio
 from ..texto import ano_de, para_int
 
 NOME = "lojas"
+log = logging.getLogger(__name__)
 TIPOS_VEICULO = {"car", "vehicle", "product", "motorizedbicycle"}
 _LD_JSON = re.compile(
     r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.DOTALL | re.I
@@ -87,8 +89,8 @@ def converter(obj: dict, url_pagina: str, vendedor: str) -> Anuncio | None:
     )
 
 
-def extrair(html: str, url_pagina: str, cidade_padrao: str = "") -> list[Anuncio]:
-    vendedor = urlsplit(url_pagina).netloc.removeprefix("www.")
+def extrair(html: str, url_pagina: str, cidade_padrao: str = "", vendedor: str = "") -> list[Anuncio]:
+    vendedor = vendedor or urlsplit(url_pagina).netloc.removeprefix("www.")
     anuncios = []
     for bloco in _LD_JSON.findall(html):
         try:
@@ -105,10 +107,21 @@ def extrair(html: str, url_pagina: str, cidade_padrao: str = "") -> list[Anuncio
 
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
     resultado: list[Anuncio] = []
-    for entrada in opcoes.get("urls") or []:
-        url = entrada["url"] if isinstance(entrada, dict) else entrada
-        cidade = entrada.get("cidade", "Sete Lagoas") if isinstance(entrada, dict) else "Sete Lagoas"
-        html = cliente.get(url)
+    entradas = opcoes.get("urls") or []
+    falhas = []
+    for entrada in entradas:
+        dados = entrada if isinstance(entrada, dict) else {"url": entrada}
+        url = dados["url"]
+        try:
+            html = cliente.get(url)
+        except Exception as erro:  # um site fora do ar não derruba os outros
+            log.warning("Site %s ignorado: %s", url, erro)
+            falhas.append(str(erro))
+            continue
         debug(f"{NOME}-{urlsplit(url).netloc}.html", html)
-        resultado.extend(extrair(html, url, cidade))
+        achados = extrair(html, url, dados.get("cidade", "Sete Lagoas"), dados.get("vendedor", ""))
+        log.info("Site %s: %d anúncios com dados estruturados", url, len(achados))
+        resultado.extend(achados)
+    if entradas and len(falhas) == len(entradas):
+        raise RuntimeError(f"nenhum site de loja respondeu: {falhas[0]}")
     return resultado

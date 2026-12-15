@@ -122,3 +122,50 @@ def test_conta_de_carro_mantem_os_posts_de_carro():
     carros = ["Civic 2014 R$ 55.000", "HB20 2016 R$ 42.000", "Feliz Natal a todos!", "Sandero 2015 R$ 38.900"]
     assert [a.titulo for a in instagram.extrair(_resposta(carros), "Loja")] == [
         "Civic 2014 R$ 55.000", "HB20 2016 R$ 42.000", "Sandero 2015 R$ 38.900"]
+
+
+def test_perfil_le_bio_e_site():
+    resposta = json.dumps({"business_discovery": {
+        "biography": "Seminovos com garantia. Financiamos!", "website": "bonamotors.com.br", "followers_count": 1200}})
+    p = instagram.perfil(resposta)
+    assert p == {"bio": "Seminovos com garantia. Financiamos!", "site": "https://bonamotors.com.br",
+                 "seguidores": 1200, "de_carro": True}
+
+
+def test_perfil_de_roupa_nao_e_de_carro():
+    p = instagram.perfil(json.dumps({"business_discovery": {"biography": "Moda masculina | camisas e calças"}}))
+    assert p["de_carro"] is False and p["site"] == ""
+
+
+def test_perfil_descarta_site_com_esquema_estranho():
+    p = instagram.perfil(json.dumps({"business_discovery": {"biography": "carros", "website": "javascript:alert(1)"}}))
+    assert p["site"] == ""
+
+
+def test_catalogo_ganha_site_da_bio_e_lista_sites_para_ler():
+    catalogo = [
+        {"nome": "Bona Motors", "instagram": "bona.motors", "site": ""},
+        {"nome": "Com site", "instagram": "", "site": "https://loja.com.br"},
+        {"nome": "Roupas", "instagram": "roupas", "site": ""},
+    ]
+    perfis = {"bona.motors": {"site": "https://bona.com.br", "bio": "Seminovos", "seguidores": 10, "de_carro": True},
+              "roupas": {"site": "https://roupas.com", "bio": "Moda", "seguidores": 5, "de_carro": False}}
+    novo = catalogo_lojas.com_perfis(catalogo, perfis)
+    assert novo[0]["site"] == "https://bona.com.br" and novo[0]["bio"] == "Seminovos"
+    assert novo[2]["fora_do_ramo"] is True
+    assert catalogo[0]["site"] == ""  # não altera o original
+    assert [u["vendedor"] for u in catalogo_lojas.sites_para_ler(novo)] == ["Bona Motors", "Com site"]
+
+
+def test_token_com_quebra_de_linha_e_limpo(monkeypatch):
+    monkeypatch.setenv("IG_TOKEN", " EAAtoken\n")
+    monkeypatch.setenv("IG_USER_ID", "17841 \n")
+    urls = []
+
+    class Cliente:
+        def get(self, url, **_):
+            urls.append(url)
+            return json.dumps({"business_discovery": {}})
+
+    instagram.coletar(Cliente(), {"contas": [{"nome": "x", "instagram": "x"}]}, None)
+    assert urls[0].startswith("https://graph.facebook.com/v27.0/17841?") and urls[0].endswith("access_token=EAAtoken")
