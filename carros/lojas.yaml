@@ -54,6 +54,10 @@ concessionarias:
     marcas: [Fiat]
     endereco: Av. Marechal Castelo Branco, 3705 (listagem antiga, confirmar)
     apelidos: [antonauto]
+  - nome: BYD Guiauto
+    marcas: [BYD]
+    instagram: bydguiauto
+    apelidos: [guiauto, byd guiauto]
 
 multimarcas:
   - nome: Carmo Seminovos
