@@ -97,6 +97,7 @@ multimarcas:
   - nome: Centro Veículos
     endereco: Av. Dr. Renato Azeredo, 1107, Centro
   - nome: M7 Automóveis
+    endereco: Rua Santa Juliana, 3701
     instagram: m7.automoveis
     apelidos: [m7]
   - nome: Offício Veículos
@@ -151,3 +152,6 @@ multimarcas:
     instagram: portoveiculos7l
     site: https://www.creditarveiculos.com.br/
     apelidos: [porto, porto veiculos 7l]
+  - nome: Stock Car Veículos
+    endereco: Rua Santa Juliana, 2844
+    apelidos: [stock car]
