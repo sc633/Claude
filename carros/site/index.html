@@ -91,6 +91,10 @@
   .chip small { font-weight: 500; color: var(--cinza); }
   .chip[aria-pressed="true"] { background: var(--asfalto); color: var(--asfalto-txt); border-color: var(--asfalto); }
   .chip[aria-pressed="true"] small { color: #b9bcc2; }
+  .chips-cidade { padding-top: 4px; }
+  .chips-cidade .chip { min-height: 34px; font-weight: 500; }
+  .chips-cidade .chip[aria-pressed="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
+  .chips-cidade .chip[aria-pressed="true"] small { color: #dfe6f5; }
 
   /* Barra de resultado */
   main { max-width: 1200px; margin: 0 auto; padding: 8px 16px 48px; }
@@ -194,6 +198,7 @@
 </section>
 
 <nav class="chips-wrap so-carros" aria-label="Modelos favoritos"><div class="chips" id="chips"></div></nav>
+<nav class="chips-wrap so-carros" aria-label="Cidades"><div class="chips chips-cidade" id="chipsCidade"></div></nav>
 
 <main>
   <div class="so-lojas">
@@ -204,9 +209,6 @@
   <div class="barra so-carros" id="barra">
     <div class="contagem" id="contagem" aria-live="polite"></div>
     <div class="seletores">
-    <label><span class="sr">Cidade</span>
-      <select class="ordem" id="cidade"><option value="">Todas as cidades</option></select>
-    </label>
     <label><span class="sr">Ordenar por</span>
       <select class="ordem" id="ordem">
         <option value="prioridade">Favoritos primeiro</option>
@@ -244,7 +246,8 @@ let dados = { anuncios: [], favoritos: [] };
 try { localStorage.removeItem("ocultos"); } catch { /* sem armazenamento */ }
 let favAtivo = guardado("favAtivo", "");
 let aba = "carros";
-let lojaFiltro = null;  // loja escolhida na aba Lojas ("Ver os N carros")
+let lojaFiltro = null;
+let cidadesAtivas = new Set();  // vazio = todas as cidades  // loja escolhida na aba Lojas ("Ver os N carros")
 const NOME_FONTE = { olx: "OLX", webmotors: "Webmotors", instagram: "Instagram", mobiauto: "Mobiauto" };
 const ICONE_MAPA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 
@@ -283,10 +286,9 @@ function filtrar() {
   const anoMin = Number($("anoMin").value) || 0;
   const kmMax = Number($("kmMax").value) || Infinity;
   const vend = $("vendedor").value;
-  const cidade = $("cidade").value;
   return dados.anuncios.filter((a) => {
     if (lojaFiltro && !lojaFiltro.vendedores.includes(a.vendedor)) return false;
-    if (cidade && normal(a.cidade) !== cidade) return false;
+    if (cidadesAtivas.size && !cidadesAtivas.has(normal(a.cidade))) return false;
     if (favAtivo === "*" && !a.favorito) return false;
     if (favAtivo && favAtivo !== "*" && a.favorito !== favAtivo) return false;
     if (a.preco > precoMax) return false;
@@ -411,7 +413,7 @@ function estado(titulo, texto, botao) {
 }
 
 function desenhar() {
-  guardar("prefs", { entrada: $("entrada").value, taxa: $("taxa").value, prazo: $("prazo").value, ordem: $("ordem").value, cidade: $("cidade").value });
+  guardar("prefs", { entrada: $("entrada").value, taxa: $("taxa").value, prazo: $("prazo").value, ordem: $("ordem").value, cidades: [...cidadesAtivas] });
   const lista = ordenar(filtrar());
   $("grade").innerHTML = lista.map(card).join("")
     || estado("Nenhum carro aqui", "Nada combina com a busca e os filtros atuais.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca e filtros</button>`);
@@ -420,6 +422,7 @@ function desenhar() {
     + (lojaFiltro ? ` <button class="btn-sec" type="button" data-acao="limpar">Só ${esc(legivel(lojaFiltro.nome))}: mostrar todos</button>` : "");
   $("pontoFiltro").hidden = !filtrosAtivos();
   desenharChips();
+  desenharCidades();
 }
 
 function desenharAvisos() {
@@ -445,7 +448,7 @@ function iniciar(json) {
   $("taxa").value = prefs.taxa ?? fin.taxa_mensal ?? 1.99;
   $("prazo").value = prefs.prazo ?? String(prazos.at(-2) ?? prazos[0]);
   $("ordem").value = prefs.ordem ?? "prioridade";
-  preencherCidades(json.anuncios, prefs.cidade);
+  iniciarCidades(json.anuncios, prefs);
   $("precoMax").value = json.busca?.preco_max ?? "";
   const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "?";
   const novos = json.anuncios.filter((a) => diasDesde(a.primeiro_visto) <= DIAS_NOVO).length;
@@ -456,7 +459,9 @@ function iniciar(json) {
   if (aba === "lojas") desenharLojas(); else desenhar();
 }
 
-function preencherCidades(anuncios, escolhida) {
+const CIDADE_PADRAO = "sete lagoas";
+
+function contarCidades(anuncios) {
   const contagem = new Map();
   for (const a of anuncios) {
     if (!a.cidade) continue;
@@ -464,11 +469,24 @@ function preencherCidades(anuncios, escolhida) {
     const atual = contagem.get(chave) || { nome: a.cidade, n: 0 };
     contagem.set(chave, { ...atual, n: atual.n + 1 });
   }
+  return contagem;
+}
+
+// Escolha salva (lista de cidades); a antiga, de uma cidade só, também vale. Sem nada salvo: Sete Lagoas.
+function iniciarCidades(anuncios, prefs) {
+  const existentes = contarCidades(anuncios);
+  const salvas = Array.isArray(prefs.cidades) ? prefs.cidades
+    : typeof prefs.cidade === "string" ? [prefs.cidade].filter(Boolean)
+    : [CIDADE_PADRAO];
+  cidadesAtivas = new Set(salvas.filter((c) => existentes.has(c)));
+}
+
+function desenharCidades() {
+  const contagem = contarCidades(dados.anuncios);
   const cidades = [...contagem.entries()].sort((x, y) => y[1].n - x[1].n);
-  $("cidade").innerHTML = `<option value="">Todas as cidades (${anuncios.length})</option>`
-    + cidades.map(([v, c]) => `<option value="${esc(v)}">${esc(legivel(c.nome))} (${c.n})</option>`).join("");
-  const padrao = escolhida ?? (contagem.has("sete lagoas") ? "sete lagoas" : "");
-  $("cidade").value = escolhida === "" || contagem.has(padrao) ? padrao : "";
+  const todas = `<button type="button" class="chip" data-cidade="" aria-pressed="${cidadesAtivas.size === 0}">Todas as cidades <small>${dados.anuncios.length}</small></button>`;
+  $("chipsCidade").innerHTML = todas + cidades.map(([v, c]) =>
+    `<button type="button" class="chip" data-cidade="${esc(v)}" aria-pressed="${cidadesAtivas.has(v)}">${esc(legivel(c.nome))} <small>${c.n}</small></button>`).join("");
 }
 
 function limparFiltros() {
@@ -476,7 +494,7 @@ function limparFiltros() {
   $("precoMax").value = dados.busca?.preco_max ?? "";
   favAtivo = ""; guardar("favAtivo", favAtivo);
   lojaFiltro = null;
-  preencherCidades(dados.anuncios);
+  cidadesAtivas = new Set(contarCidades(dados.anuncios).has(CIDADE_PADRAO) ? [CIDADE_PADRAO] : []);
   desenhar();
 }
 
@@ -502,6 +520,15 @@ document.addEventListener("input", (e) => {
   if (aba === "lojas" && e.target.id === "q") desenharLojas(); else desenhar();
 });
 document.addEventListener("click", (e) => {
+  const chipCidade = e.target.closest("[data-cidade]");
+  if (chipCidade) {
+    const c = chipCidade.dataset.cidade;
+    if (!c) cidadesAtivas = new Set();
+    else if (cidadesAtivas.has(c)) cidadesAtivas.delete(c);
+    else cidadesAtivas.add(c);
+    desenhar();
+    return;
+  }
   const chip = e.target.closest("[data-fav]");
   if (chip) { favAtivo = chip.dataset.fav; guardar("favAtivo", favAtivo); desenhar(); return; }
   const ir = e.target.closest("[data-ir]");
@@ -510,7 +537,7 @@ document.addEventListener("click", (e) => {
   if (verLoja) {
     limparFiltros();
     lojaFiltro = (dados.lojas || []).find((l) => l.nome === verLoja.dataset.loja) || null;
-    $("cidade").value = "";  // a loja pode ter carros em mais de uma cidade
+    cidadesAtivas = new Set();  // a loja pode ter carros em mais de uma cidade
     trocarAba("carros");
     return;
   }
