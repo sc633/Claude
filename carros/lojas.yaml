@@ -89,6 +89,7 @@ multimarcas:
   - nome: Tales Veículos
     endereco: Av. Raquel Teixeira Viana, 663, Canaã
     instagram: talesveiculos
+    site: https://talesveiculos.com.br/
     apelidos: [tales]
   - nome: HS Veículos
     endereco: Av. Raquel Teixeira Viana, 434, Canaã
@@ -96,26 +97,24 @@ multimarcas:
     site: https://www.hsveiculosmg.com.br/
   - nome: Centro Veículos
     endereco: Av. Dr. Renato Azeredo, 1107, Centro
+    site: https://www.centroautomoveis.com.br/
+    apelidos: [centro automoveis]
   - nome: M7 Automóveis
     endereco: Rua Santa Juliana, 3701
     instagram: m7.automoveis
     site: https://m7automoveis.com.br/
     apelidos: [m7]
-  - nome: Offício Veículos
-    instagram: officioveiculos
-    apelidos: [officio]
   - nome: Gerais Veículos
     instagram: geraisveiculos
-  - nome: Danilo Veículos
-    endereco: Loja virtual
-    instagram: daniloveiculos7l
   - nome: L-Box Multimarcas
     endereco: Rua Santa Juliana, 3753
     instagram: lboxoficial
     facebook: https://www.facebook.com/p/L-BOX-Multimarcas-61554454434488/
+    site: https://www.mobiauto.com.br/comprar/estoque/l-box-comercio-de-motos-ltda-93325
     apelidos: [l-box, lbox]
   - nome: Bona Motors
     instagram: bona.motors
+    site: https://bonamotors.com.br/
     apelidos: [bona]
   - nome: Point Car
     instagram: pointcaroficial7
@@ -123,9 +122,12 @@ multimarcas:
   - nome: Conquist Veículos
     apelidos: [conquist]
   - nome: Mais Veículos
+    instagram: amaisveiculos7l
+    apelidos: [a mais veiculos, amais veiculos]
   - nome: DF Veículos
     instagram: df_veiculoss
   - nome: Orla Veículos
+    instagram: orla_veiculoss
   - nome: Imperium Car
     endereco: Rua Duque de Caxias, 35, Centro
     instagram: imperium_car
@@ -137,6 +139,7 @@ multimarcas:
     apelidos: [alfa]
   - nome: CAR7 Veículos
     instagram: car7veiculos_
+    site: https://www.olx.com.br/perfil/car7veiculos-f01bff2d
     apelidos: [car7, car 7 veiculos]
   - nome: Center Car Veículos
     endereco: Rua Coronel Antônio Andrade, 1053, São Geraldo
@@ -151,7 +154,7 @@ multimarcas:
     endereco: Av. Raquel Teixeira Viana, 25, Canaã
     telefone: "(31) 3152-3100"
     instagram: portoveiculos7l
-    site: https://www.creditarveiculos.com.br/
+    site: https://www.mobiauto.com.br/comprar/estoque/porto-veiculos-61326/mg-sete-lagoas
     apelidos: [porto, porto veiculos 7l]
   - nome: Stock Car Veículos
     endereco: Rua Santa Juliana, 2844

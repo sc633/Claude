@@ -165,3 +165,12 @@ def test_particular_sem_nome_nao_e_juntado():
     cfg = de_dict({"busca": {"preco_max": 60000, "cidades": ["*"]}, "favoritos": [], "financiamento": {}})
     a, b = _a(id="1", vendedor="", ano=2012), _a(id="2", vendedor="", ano=2012)
     assert len(filtros.aplicar([a, b], cfg)) == 2
+
+
+def test_autocerto_descarta_motos_de_marcas_e_modelos_conhecidos():
+    from buscador.fontes.autocerto import _e_moto
+
+    for marca, modelo in [("Honda", "CB TWISTER"), ("Honda", "ADV 160"), ("Shineray", "SBM 400 S"), ("BMW", "G 310 GS")]:
+        assert _e_moto(marca, modelo), modelo
+    for marca, modelo in [("Honda", "CIVIC"), ("BMW", "320i"), ("Chevrolet", "S10"), ("Peugeot", "2008"), ("Fiat", "FIORINO")]:
+        assert not _e_moto(marca, modelo), modelo
