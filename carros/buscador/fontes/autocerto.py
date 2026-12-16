@@ -24,7 +24,14 @@ _VERSAO = re.compile(r'class="result-item-sub-title">([^<]+)<')
 _PRECO = re.compile(r'class="price">(?:<small>[^<]*</small>)?\s*([\d.,]+)')
 _SPEC = re.compile(r"<small>([^<]+)</small><strong>([^<]+)")
 # Motos aparecem no mesmo estoque de algumas revendas.
-_MOTO = re.compile(r"\b(cg|biz|titan|fan|bros|pop|xre|fazer|factor|nmax|pcx|lander|crosser|cb ?\d+|cbr|xtz|ybr)\b")
+_MOTO = re.compile(
+    r"\b(cg|biz|titan|fan|bros|pop|xre|fazer|factor|nmax|pcx|lander|crosser|cb|cbr|xtz|ybr|twister"
+    r"|adv|elite|sahara|hornet|africa twin|crf|nxr|tenere|xj6|mt ?\d+|ninja|z ?\d{3}|sbm"
+    r"|[gfrs] ?\d{3,4} ?(gs|r|rs|rt|xr|adventure)?)\b"
+)
+# Marcas que só vendem motos.
+_MARCA_MOTO = {"shineray", "yamaha", "kawasaki", "harley-davidson", "harley davidson", "triumph",
+               "dafra", "haojue", "ducati", "royal enfield", "ktm", "mottu", "avelloz"}
 
 
 def e_autocerto(html: str) -> bool:
@@ -36,11 +43,15 @@ def _texto(regex: re.Pattern, bloco: str) -> str:
     return html_lib.unescape(achado.group(1)).strip() if achado else ""
 
 
+def _e_moto(marca: str, modelo: str) -> bool:
+    return normalizar(marca) in _MARCA_MOTO or bool(_MOTO.search(normalizar(modelo)))
+
+
 def converter(bloco: str, url_base: str, vendedor: str, cidade: str) -> Anuncio | None:
     link = _LINK.search(bloco)
     preco = para_int(_texto(_PRECO, bloco))
     modelo, marca = _texto(_MODELO, bloco), _texto(_MARCA, bloco)
-    if not link or not preco or not modelo or _MOTO.search(normalizar(modelo)):
+    if not link or not preco or not modelo or _e_moto(marca, modelo):
         return None
     specs = {normalizar(k): v for k, v in _SPEC.findall(bloco)}
     versao = _texto(_VERSAO, bloco)

@@ -8,7 +8,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 from ..modelos import Anuncio
-from . import autocerto
+from . import autocerto, mobiauto
 from ..texto import ano_de, para_int
 
 NOME = "lojas"
@@ -136,7 +136,7 @@ def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
             continue
         debug(f"{NOME}-{urlsplit(url).netloc}.html", html)
         cidade, vendedor = dados.get("cidade", "Sete Lagoas"), dados.get("vendedor", "")
-        achados = extrair(html, url, cidade, vendedor)
+        achados = mobiauto.extrair(html, vendedor) if mobiauto.e_mobiauto(url) else extrair(html, url, cidade, vendedor)
         if not achados and autocerto.e_autocerto(html):
             achados = _estoque_autocerto(cliente, url, vendedor or urlsplit(url).netloc, cidade, debug)
         log.info("Site %s: %d anúncios com dados estruturados", url, len(achados))

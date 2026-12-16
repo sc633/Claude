@@ -146,3 +146,31 @@ def test_olx_mantem_paginas_lidas_quando_a_seguinte_vira_captcha():
 
     anuncios = olx.coletar(C(), {"urls": ["https://www.olx.com.br/x"], "paginas": 3}, lambda *_: None)
     assert anuncios
+
+
+def test_mesmo_carro_em_duas_fontes_aparece_uma_vez():
+    cfg = de_dict({"busca": {"preco_max": 60000, "cidades": ["*"]}, "favoritos": [], "financiamento": {}})
+    do_site = _a(fonte="lojas", id="autocerto-1", titulo="Fiat Mobi Like 2023", preco=49900, ano=2023,
+                 vendedor="LM Veículos", tipo_vendedor="loja", foto="", km=None)
+    do_mobiauto = _a(fonte="mobiauto", id="mobiauto-9", titulo="Fiat Mobi Like 2023", preco=49900, ano=2023,
+                     vendedor="Lm Veiculos", tipo_vendedor="loja", foto="https://f", km=30000)
+    outro = _a(fonte="olx", id="5", titulo="Fiat Mobi 2023", preco=49900, ano=2023, vendedor="Outra loja")
+    resultado = filtros.aplicar([do_mobiauto, do_site, outro], cfg)
+    assert sorted(a.fonte for a in resultado) == ["lojas", "olx"]
+    unico = next(a for a in resultado if a.fonte == "lojas")
+    assert unico.foto == "https://f" and unico.km == 30000  # completa com o que faltava
+
+
+def test_particular_sem_nome_nao_e_juntado():
+    cfg = de_dict({"busca": {"preco_max": 60000, "cidades": ["*"]}, "favoritos": [], "financiamento": {}})
+    a, b = _a(id="1", vendedor="", ano=2012), _a(id="2", vendedor="", ano=2012)
+    assert len(filtros.aplicar([a, b], cfg)) == 2
+
+
+def test_autocerto_descarta_motos_de_marcas_e_modelos_conhecidos():
+    from buscador.fontes.autocerto import _e_moto
+
+    for marca, modelo in [("Honda", "CB TWISTER"), ("Honda", "ADV 160"), ("Shineray", "SBM 400 S"), ("BMW", "G 310 GS")]:
+        assert _e_moto(marca, modelo), modelo
+    for marca, modelo in [("Honda", "CIVIC"), ("BMW", "320i"), ("Chevrolet", "S10"), ("Peugeot", "2008"), ("Fiat", "FIORINO")]:
+        assert not _e_moto(marca, modelo), modelo

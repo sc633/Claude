@@ -44,10 +44,41 @@ def favorito_de(anuncio: Anuncio, favoritos: Iterable[Favorito]) -> str:
     return ""
 
 
+# Quando o mesmo carro vem de mais de uma fonte, fica o da fonte mais direta.
+PREFERENCIA_FONTE = ("lojas", "mobiauto", "webmotors", "olx", "instagram")
+
+
+def _mesmo_carro(anuncio: Anuncio) -> tuple | None:
+    """Mesma loja, ano e preço: é o mesmo carro anunciado em lugares diferentes."""
+    vendedor = normalizar(anuncio.vendedor)
+    if not vendedor or not anuncio.ano:
+        return None
+    return vendedor, anuncio.ano, anuncio.preco
+
+
+def _ordem_fonte(anuncio: Anuncio) -> int:
+    return PREFERENCIA_FONTE.index(anuncio.fonte) if anuncio.fonte in PREFERENCIA_FONTE else len(PREFERENCIA_FONTE)
+
+
+def juntar_repetidos(anuncios: Iterable[Anuncio]) -> list[Anuncio]:
+    escolhidos: dict = {}
+    for anuncio in sorted(anuncios, key=_ordem_fonte):
+        chave = _mesmo_carro(anuncio) or anuncio.chave
+        atual = escolhidos.get(chave)
+        if atual is None:
+            escolhidos[chave] = anuncio
+            continue
+        escolhidos[chave] = atual.com(  # completa o escolhido com o que só a outra fonte tinha
+            foto=atual.foto or anuncio.foto, km=atual.km or anuncio.km,
+            marca=atual.marca or anuncio.marca, modelo=atual.modelo or anuncio.modelo,
+        )
+    return list(escolhidos.values())
+
+
 def aplicar(anuncios: Iterable[Anuncio], cfg: Config) -> list[Anuncio]:
-    """Filtra, remove duplicados e marca favoritos."""
-    unicos = {a.chave: a for a in anuncios}
-    filtrados = (a for a in unicos.values() if passa_filtros(a, cfg))
+    """Filtra, remove duplicados (inclusive entre fontes) e marca favoritos."""
+    unicos = juntar_repetidos({a.chave: a for a in anuncios}.values())
+    filtrados = (a for a in unicos if passa_filtros(a, cfg))
     return [a.com(favorito=favorito_de(a, cfg.favoritos)) for a in filtrados]
 
 

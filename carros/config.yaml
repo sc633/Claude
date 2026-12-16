@@ -96,6 +96,15 @@ fontes:
         paginas: 3
       - url: https://www.olx.com.br/autos-e-pecas/carros-vans-e-utilitarios/estado-mg/belo-horizonte-e-regiao/grande-belo-horizonte/matozinhos?pe=60000
         paginas: 3
+  # Mobiauto: busca por cidade, 24 carros por página (/pagina-N).
+  mobiauto:
+    ativo: true
+    paginas: 12
+    urls:
+      - https://www.mobiauto.com.br/comprar/carros/mg-sete-lagoas
+      - https://www.mobiauto.com.br/comprar/carros/mg-matozinhos
+      - https://www.mobiauto.com.br/comprar/carros/mg-paraopeba
+      - https://www.mobiauto.com.br/comprar/carros/mg-prudente-de-morais
   # Sites de lojas/portais que publicam dados estruturados (schema.org).
   # Cada URL é a página de estoque da loja.
   lojas:

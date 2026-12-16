@@ -180,3 +180,40 @@ def test_autocerto_em_subpasta_tenta_estoque_da_pasta_primeiro():
 
     anuncios = lojas.coletar(C(), {"urls": [{"url": "https://carmo.example/setelagoas/", "vendedor": "Carmo"}]}, lambda *_: None)
     assert pedidas[1] == "https://carmo.example/setelagoas/Veiculos" and anuncios
+
+
+def test_mobiauto_le_estoque_e_ignora_patrocinados():
+    from buscador.fontes import mobiauto
+    anuncios = mobiauto.extrair(ler("mobiauto.html"), "LM Veículos")
+    assert len(anuncios) == 2
+    a = anuncios[0]
+    assert a.fonte == "mobiauto" and a.id.startswith("mobiauto-") and a.vendedor == "LM Veículos" and a.cidade == "Sete Lagoas"
+    assert a.preco > 0 and a.ano and a.foto.startswith("https://image1.mobiauto.com.br/")
+    assert a.url.startswith("https://www.mobiauto.com.br/comprar/carros/mg-sete-lagoas/") and "/detalhes/" in a.url
+
+
+def test_lojas_usa_leitor_do_mobiauto():
+    from buscador.fontes import lojas
+
+    class C:
+        def get(self, url, **_):
+            return ler("mobiauto.html")
+
+    anuncios = lojas.coletar(C(), {"urls": [{"url": "https://www.mobiauto.com.br/comprar/estoque/x-1", "vendedor": "X"}]}, lambda *_: None)
+    assert len(anuncios) == 2 and anuncios[0].vendedor == "X"
+
+
+def test_mobiauto_busca_por_cidade_pagina_com_barra_pagina():
+    from buscador.fontes import mobiauto
+    pedidas = []
+
+    class C:
+        def get(self, url, **_):
+            pedidas.append(url)
+            return ler("mobiauto.html")  # mesma página: para na 2ª por não ter novidade
+
+    anuncios = mobiauto.coletar(C(), {"urls": ["https://www.mobiauto.com.br/comprar/carros/mg-sete-lagoas"], "paginas": 5},
+                                lambda *_: None)
+    assert pedidas == ["https://www.mobiauto.com.br/comprar/carros/mg-sete-lagoas",
+                       "https://www.mobiauto.com.br/comprar/carros/mg-sete-lagoas/pagina-2"]
+    assert len(anuncios) == 2
