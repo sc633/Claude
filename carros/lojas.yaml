@@ -84,6 +84,8 @@ multimarcas:
     site: https://lmveiculos.com.br/
   - nome: Tales Veículos
     endereco: Av. Raquel Teixeira Viana, 663, Canaã
+    instagram: talesveiculos
+    apelidos: [tales]
   - nome: HS Veículos
     endereco: Av. Raquel Teixeira Viana, 434, Canaã
     instagram: hsveiculos
@@ -110,16 +112,29 @@ multimarcas:
     instagram: bona.motors
     apelidos: [bona]
   - nome: Point Car
-    apelidos: [point car filial]
+    instagram: pointcaroficial7
+    apelidos: [point car filial, pointcar]
   - nome: Conquist Veículos
     apelidos: [conquist]
   - nome: Mais Veículos
   - nome: DF Veículos
+    instagram: df_veiculoss
   - nome: Orla Veículos
   - nome: Imperium Car
     endereco: Rua Duque de Caxias, 35, Centro
+    instagram: imperium_car
     site: https://www.mobiauto.com.br/comprar/estoque/imperium-car-58036
     apelidos: [imperium]
   - nome: Alfa Veículos
     endereco: Bairro Canaã
+    instagram: alfaveiculos7l
     apelidos: [alfa]
+  - nome: CAR7 Veículos
+    instagram: car7veiculos_
+    apelidos: [car7, car 7 veiculos]
+  - nome: Center Car Veículos
+    instagram: centercarveiculos7l
+    apelidos: [centercar, center car]
+  - nome: Gênesis Automóveis
+    instagram: genesisauto7l
+    apelidos: [genesis, genesis automoveis, genesis auto]
