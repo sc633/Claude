@@ -8,6 +8,7 @@ import re
 from urllib.parse import urljoin, urlsplit
 
 from ..modelos import Anuncio
+from . import autocerto
 from ..texto import ano_de, para_int
 
 NOME = "lojas"
@@ -105,6 +106,17 @@ def extrair(html: str, url_pagina: str, cidade_padrao: str = "", vendedor: str =
     return list(unicos.values())
 
 
+def _estoque_autocerto(cliente, url: str, vendedor: str, cidade: str, debug) -> list[Anuncio]:
+    estoque = urljoin(url, autocerto.PAGINA_ESTOQUE)
+    try:
+        html = cliente.get(estoque)
+    except Exception as erro:
+        log.warning("Estoque %s ignorado: %s", estoque, erro)
+        return []
+    debug(f"{NOME}-{urlsplit(url).netloc}-estoque.html", html)
+    return autocerto.extrair(html, estoque, vendedor, cidade)
+
+
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
     resultado: list[Anuncio] = []
     entradas = opcoes.get("urls") or []
@@ -119,7 +131,10 @@ def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
             falhas.append(str(erro))
             continue
         debug(f"{NOME}-{urlsplit(url).netloc}.html", html)
-        achados = extrair(html, url, dados.get("cidade", "Sete Lagoas"), dados.get("vendedor", ""))
+        cidade, vendedor = dados.get("cidade", "Sete Lagoas"), dados.get("vendedor", "")
+        achados = extrair(html, url, cidade, vendedor)
+        if not achados and autocerto.e_autocerto(html):
+            achados = _estoque_autocerto(cliente, url, vendedor or urlsplit(url).netloc, cidade, debug)
         log.info("Site %s: %d anúncios com dados estruturados", url, len(achados))
         resultado.extend(achados)
     if entradas and len(falhas) == len(entradas):

@@ -135,3 +135,33 @@ def test_olx_url_com_paginas_proprias():
     cliente = ClienteFalso([ler("olx.html")] * 5)
     olx.coletar(cliente, {"urls": [{"url": "https://olx/vizinha", "paginas": 1}], "paginas": 5}, lambda *_: None)
     assert len(cliente.urls) == 1
+
+
+def test_autocerto_le_cartoes_do_estoque():
+    from buscador.fontes import autocerto
+    anuncios = autocerto.extrair(ler("autocerto.html"), "https://lmveiculos.com.br/Veiculos", "LM Veículos")
+    assert anuncios
+    a = anuncios[0]
+    assert a.vendedor == "LM Veículos" and a.preco > 10000 and a.ano and a.km and a.foto.startswith("https://")
+    assert a.url.startswith("https://lmveiculos.com.br/Veiculo/") and a.id.startswith("autocerto-")
+
+
+def test_site_autocerto_sem_json_ld_vai_para_pagina_de_estoque():
+    from buscador.fontes import lojas
+    pedidas = []
+
+    class C:
+        def get(self, url, **_):
+            pedidas.append(url)
+            return ler("autocerto.html") if url.endswith("/Veiculos") else "<html><img src='https://www.autocerto.com/x.png'></html>"
+
+    anuncios = lojas.coletar(C(), {"urls": [{"url": "https://lmveiculos.com.br/", "vendedor": "LM Veículos"}]}, lambda *_: None)
+    assert pedidas == ["https://lmveiculos.com.br/", "https://lmveiculos.com.br/Veiculos"]
+    assert anuncios and all(a.vendedor == "LM Veículos" for a in anuncios)
+
+
+def test_autocerto_ignora_moto():
+    from buscador.fontes import autocerto
+    bloco = ('<div class="result-item"><a href="/Veiculo/cg/1/detalhes"></a><strong class="vehicle-brand-model">CG 125 FAN ES</strong>'
+             '<small class="vehicle-brand-name">HONDA</small><div class="price"><small>R$ </small>12.900,00</div>')
+    assert autocerto.extrair(bloco, "https://x/Veiculos", "L") == []
