@@ -6,7 +6,7 @@ import logging
 from urllib.parse import urlencode, urljoin
 
 from ..modelos import Imovel
-from ..texto import area_de, para_int, tipo_de
+from ..texto import area_de, para_int, tipo_de, titulo_montado
 
 log = logging.getLogger(__name__)
 POR_PAGINA = 30
@@ -95,18 +95,22 @@ def converter(item: dict, portal: str) -> Imovel | None:
     endereco = listing.get("address") or {}
     titulo = str(listing.get("title") or "")
     vendedor = str((item.get("account") or {}).get("name") or "")
+    tipo = CODIGOS_TIPO.get(str(_primeiro(listing.get("unitTypes")) or "")) or tipo_de(titulo)
+    bairro = str(endereco.get("neighborhood") or "")
+    area = area_de(_primeiro(listing.get("usableAreas")) or _primeiro(listing.get("totalAreas")))
+    quartos = para_int(_primeiro(listing.get("bedrooms")))
     return Imovel(
         fonte=portal,
         id=str(listing["id"]),
-        titulo=titulo,
+        titulo=titulo.strip() or titulo_montado(tipo, quartos, area, bairro),
         preco=preco,
         url=urljoin(PORTAIS[portal]["site"], str(href)),
-        tipo=CODIGOS_TIPO.get(str(_primeiro(listing.get("unitTypes")) or "")) or tipo_de(titulo),
+        tipo=tipo,
         cidade=str(endereco.get("city") or ""),
         estado=str(endereco.get("stateAcronym") or ""),
-        bairro=str(endereco.get("neighborhood") or ""),
-        area=area_de(_primeiro(listing.get("usableAreas")) or _primeiro(listing.get("totalAreas"))),
-        quartos=para_int(_primeiro(listing.get("bedrooms"))),
+        bairro=bairro,
+        area=area,
+        quartos=quartos,
         banheiros=para_int(_primeiro(listing.get("bathrooms"))),
         vagas=para_int(_primeiro(listing.get("parkingSpaces"))),
         condominio=para_int(venda.get("monthlyCondoFee")),

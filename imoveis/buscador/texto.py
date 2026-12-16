@@ -69,3 +69,18 @@ def tipo_de(*textos) -> str:
 
 def slug(texto: str | None) -> str:
     return re.sub(r"[^a-z0-9]+", "-", normalizar(texto)).strip("-")
+
+
+_NOME_TIPO = {"casa": "Casa", "apartamento": "Apartamento", "terreno": "Lote", "rural": "Sítio/chácara",
+              "comercial": "Imóvel comercial", "outro": "Imóvel"}
+
+
+def titulo_montado(tipo: str, quartos: int | None, area: int | None, bairro: str) -> str:
+    """Título para anúncio que veio sem: 'Casa 3 quartos, 110 m² - Centro'."""
+    partes = [_NOME_TIPO.get(tipo, "Imóvel")]
+    if quartos:
+        partes.append(f"{quartos} {'quarto' if quartos == 1 else 'quartos'}")
+    texto = " ".join(partes)
+    if area:
+        texto += f", {area} m²" if quartos else f" {area} m²"
+    return f"{texto} - {bairro}" if bairro else texto

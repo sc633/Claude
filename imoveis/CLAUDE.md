@@ -14,14 +14,22 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/`.
+- Testes: `python -m pytest -q` em `imoveis/` (81 passando em 16/12/2026).
 
 ## Regras e decisões
 - Sempre responder em português (Brasil).
 - Não contornar proteção anti-robô: se um portal bloquear, desligar a fonte no config.
 - Falha nos imóveis nunca pode impedir a publicação dos carros.
 - Preferências do site ficam no localStorage com prefixo `imoveis:` (mesmo domínio dos carros).
+- Repetidos entre portais viram um só (tipo + preço + área + quartos + bairro, só com área e
+  bairro preenchidos); preferência: imobiliarias, zap, vivareal, olx. ZAP e Viva Real repetem
+  quase tudo entre si.
+- ZAP/Viva Real vêm sem título: o título é montado dos dados (`texto.titulo_montado`).
 - Branch padrão: `claude/github-mobile-setup-9owc69` (push nela publica o site).
+
+## Situação (teste real no Actions em 16/12/2026)
+- OLX 663 coletados / 184 no filtro; ZAP 512 / 472; Viva Real 512 / 4 (resto repetido).
+- 660 imóveis no site: casa 343, lote 159, apartamento 158. Todas as fontes funcionaram.
 
 ## Pendências
 - Usuário ainda não definiu faixa de preço, tipos e bairros preferidos: valores atuais são

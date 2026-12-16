@@ -152,3 +152,12 @@ def test_imobiliarias_todos_fora_do_ar_sobe_erro():
 
 def test_registro_tem_todas_as_fontes():
     assert set(FONTES) == {"olx", "zap", "vivareal", "imobiliarias"}
+
+
+def test_zap_sem_titulo_ganha_titulo_montado_dos_dados():
+    item = {"listing": {"id": "5", "title": "", "unitTypes": ["HOME"], "usableAreas": ["110"], "bedrooms": [1],
+                        "pricingInfos": [{"price": "200000"}], "address": {"neighborhood": "Cidade de Deus"}},
+            "link": {"href": "/imovel/5/"}}
+    assert grupozap.converter(item, "zap").titulo == "Casa 1 quarto, 110 m² - Cidade de Deus"
+    item["listing"].update(unitTypes=["ALLOTMENT_LAND"], bedrooms=[0], address={})
+    assert grupozap.converter(item, "zap").titulo == "Lote 110 m²"
