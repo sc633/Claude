@@ -14,7 +14,7 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (81 passando em 16/12/2026).
+- Testes: `python -m pytest -q` em `imoveis/` (86 passando em 16/12/2026).
 
 ## Regras e decisões
 - Sempre responder em português (Brasil).
@@ -25,6 +25,10 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
   bairro preenchidos); preferência: imobiliarias, zap, vivareal, olx. ZAP e Viva Real repetem
   quase tudo entre si.
 - ZAP/Viva Real vêm sem título: o título é montado dos dados (`texto.titulo_montado`).
+- Referência de preço (`referencia.py`): preço/m² contra a mediana do mesmo tipo no bairro
+  (≥4 amostras) ou na cidade (≥5). Selo a partir de 20% abaixo; acima de 60% abaixo o site
+  pede para conferir a área (quase sempre erro no anúncio). Áreas impossíveis para o tipo
+  (`filtros.AREA_MAX`) são descartadas antes.
 - Branch padrão: `claude/github-mobile-setup-9owc69` (push nela publica o site).
 
 ## Situação (teste real no Actions em 16/12/2026)
@@ -34,4 +38,5 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 ## Pendências
 - Usuário ainda não definiu faixa de preço, tipos e bairros preferidos: valores atuais são
   padrão (R$ 50–500 mil; casa, apartamento, terreno; 2+ quartos).
+- Avaliação por imóvel além do preço/m² (estado, documentação) não iniciada.
 - Cadastrar sites de imobiliárias de Sete Lagoas em `fontes.imobiliarias.urls`.

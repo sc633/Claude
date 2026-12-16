@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import filtros, historico
+from . import filtros, historico, referencia
 from .config import Config, carregar
 from .fontes import FONTES
 from .http import Cliente
@@ -64,7 +64,7 @@ def montar_dados(cfg: Config, imoveis: list[Imovel], status: list[dict], agora: 
         "financiamento": cfg.financiamento,
         "favoritos": [f.nome for f in cfg.favoritos],
         "fontes": [{**s, "no_filtro": por_fonte.get(s["fonte"], 0)} for s in status],
-        "anuncios": [i.para_dict() for i in imoveis],
+        "anuncios": referencia.anotar(imoveis),
     }
 
 

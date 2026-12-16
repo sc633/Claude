@@ -83,9 +83,18 @@ def juntar_repetidos(imoveis: Iterable[Imovel]) -> list[Imovel]:
     return list(escolhidos.values())
 
 
+# Área acima disso é erro de digitação no anúncio (ex.: "58900 m²" num apartamento).
+AREA_MAX = {"apartamento": 1000, "casa": 10000, "comercial": 50000, "terreno": 1_000_000}
+
+
+def com_area_plausivel(imovel: Imovel) -> Imovel:
+    limite = AREA_MAX.get(imovel.tipo)
+    return imovel.com(area=None) if limite and imovel.area and imovel.area > limite else imovel
+
+
 def aplicar(imoveis: Iterable[Imovel], cfg: Config) -> list[Imovel]:
-    """Filtra, remove duplicados (inclusive entre fontes) e marca favoritos."""
-    unicos = juntar_repetidos({i.chave: i for i in imoveis}.values())
+    """Corrige áreas impossíveis, filtra, remove duplicados (inclusive entre fontes) e marca favoritos."""
+    unicos = juntar_repetidos(com_area_plausivel(i) for i in {i.chave: i for i in imoveis}.values())
     filtrados = (i for i in unicos if passa_filtros(i, cfg))
     return [i.com(favorito=favorito_de(i, cfg.favoritos)) for i in filtrados]
 

@@ -90,6 +90,8 @@
   .selo.fav { color: #8a3f00; }
   .selo.novo { background: var(--novo); color: #fff; }
   .selo.baixa { background: #c4311e; color: #fff; }
+  .selo.barato { background: #1d5a40; color: #fff; }
+  .custos .alerta { color: var(--vermelho); font-weight: 600; }
   /* Preço como placa de "vende-se" */
   .placa { position: absolute; left: 12px; bottom: 12px; background: var(--placa); color: var(--placa-tinta); border-radius: 5px; overflow: hidden; box-shadow: 0 3px 10px rgb(0 0 0 / .32); border: 2px solid var(--placa-faixa); }
   .placa i { display: block; background: var(--placa-faixa); color: #fff; font: 800 11px/1 var(--display); letter-spacing: 1.6px; text-align: center; padding: 3px 8px 2px; font-style: normal; }
@@ -182,6 +184,7 @@
         <select class="ordem" id="ordem">
           <option value="prioridade">Favoritos primeiro</option>
           <option value="preco">Menor preço</option>
+          <option value="abaixo">Mais abaixo da média</option>
           <option value="m2">Menor preço por m²</option>
           <option value="area">Maior área</option>
           <option value="quartos">Mais quartos</option>
@@ -201,6 +204,9 @@ const $ = (id) => document.getElementById(id);
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const num = new Intl.NumberFormat("pt-BR");
 const DIAS_NOVO = 2;
+// Preço/m² abaixo da mediana de imóveis parecidos. Muito abaixo costuma ser erro na área do anúncio.
+const OPORTUNIDADE_MIN = 20, SUSPEITO_ACIMA = 60;
+const oportunidade = (a) => a.abaixo_pct != null && a.abaixo_pct >= OPORTUNIDADE_MIN && a.abaixo_pct <= SUSPEITO_ACIMA;
 const NOME_FONTE = { olx: "OLX", zap: "ZAP", vivareal: "Viva Real", imobiliarias: "site da imobiliária" };
 const NOME_TIPO = { casa: "Casa", apartamento: "Apartamento", terreno: "Lote/terreno", rural: "Sítio/chácara", comercial: "Comercial", outro: "Outro" };
 const svg = (d) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${d}</svg>`;
@@ -265,7 +271,8 @@ function filtrar() {
   return dados.anuncios.filter((a) => {
     if (cidade && normal(a.cidade) !== cidade) return false;
     if (favAtivo === "*" && !a.favorito) return false;
-    if (favAtivo && favAtivo !== "*" && a.favorito !== favAtivo) return false;
+    if (favAtivo === "-" && !oportunidade(a)) return false;
+    if (favAtivo && !["*", "-"].includes(favAtivo) && a.favorito !== favAtivo) return false;
     if (a.preco > precoMax) return false;
     if (tipo && a.tipo !== tipo) return false;
     if (quartosMin && (a.quartos || 0) < quartosMin) return false;
@@ -283,6 +290,7 @@ function ordenar(lista) {
     prioridade: (a, b) => p(a) - p(b) || a.preco - b.preco,
     preco: (a, b) => a.preco - b.preco,
     m2: (a, b) => (a.preco_m2 ?? 1e12) - (b.preco_m2 ?? 1e12),
+    abaixo: (a, b) => (oportunidade(b) ? b.abaixo_pct : -1e3) - (oportunidade(a) ? a.abaixo_pct : -1e3) || a.preco - b.preco,
     area: (a, b) => (b.area || 0) - (a.area || 0) || a.preco - b.preco,
     quartos: (a, b) => (b.quartos || 0) - (a.quartos || 0) || a.preco - b.preco,
     recentes: (a, b) => String(b.primeiro_visto).localeCompare(String(a.primeiro_visto)) || a.preco - b.preco,
@@ -297,6 +305,7 @@ function card(a) {
   if (diasDesde(a.primeiro_visto) <= DIAS_NOVO) selos.push(`<span class="selo novo">Novo</span>`);
   const baixou = a.preco_anterior && a.preco_anterior > a.preco;
   if (baixou) selos.push(`<span class="selo baixa">Baixou ${esc(curto(a.preco_anterior - a.preco))}</span>`);
+  if (oportunidade(a)) selos.push(`<span class="selo barato">${esc(a.abaixo_pct)}% abaixo ${a.referencia === "bairro" ? "do bairro" : "da cidade"}</span>`);
   const imob = a.tipo_vendedor === "imobiliaria";
   const quem = legivel(a.vendedor) || (imob ? "Imobiliária" : a.tipo_vendedor === "particular" ? "Particular" : "");
   const specs = [
@@ -306,8 +315,13 @@ function card(a) {
     a.vagas ? `<span>${ICONES.vaga}${esc(a.vagas)} ${a.vagas === 1 ? "vaga" : "vagas"}</span>` : "",
     quem ? `<span>${imob ? ICONES.imob : ICONES.pessoa}${esc(quem)}</span>` : "",
   ].join("");
+  const onde = a.referencia === "bairro" ? "no bairro" : "na cidade";
+  const media = a.m2_referencia
+    ? (a.abaixo_pct > SUSPEITO_ACIMA ? `<span class="alerta">muito abaixo da média ${onde}: confira a área</span>` : `média ${onde} ${brl.format(a.m2_referencia)}/m²`)
+    : "";
   const custos = [
     a.preco_m2 ? `${brl.format(a.preco_m2)}/m²` : "",
+    media,
     a.condominio ? `condomínio ${brl.format(a.condominio)}` : "",
     a.iptu ? `IPTU ${brl.format(a.iptu)}` : "",
   ].filter(Boolean).join(" · ");
@@ -340,8 +354,9 @@ function card(a) {
 function desenharChips() {
   const contar = (f) => f === "" ? dados.anuncios.length
     : f === "*" ? dados.anuncios.filter((a) => a.favorito).length
+    : f === "-" ? dados.anuncios.filter(oportunidade).length
     : dados.anuncios.filter((a) => a.favorito === f).length;
-  const opcoes = [["", "Todos"], ["*", "★ Favoritos"], ...dados.favoritos.map((f) => [f, f])]
+  const opcoes = [["", "Todos"], ["-", "↓ Abaixo da média"], ["*", "★ Favoritos"], ...dados.favoritos.map((f) => [f, f])]
     .filter(([v]) => v === "" || v === favAtivo || contar(v) > 0);
   $("chips").innerHTML = opcoes.map(([v, rotulo]) =>
     `<button type="button" class="chip" data-fav="${esc(v)}" aria-pressed="${favAtivo === v}">${esc(rotulo)} <small>${contar(v)}</small></button>`).join("");
