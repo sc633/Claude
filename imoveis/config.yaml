@@ -74,15 +74,17 @@ fontes:
       - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/grande-belo-horizonte/matozinhos
         paginas: 3
   # ZAP Imóveis e Viva Real usam a mesma API. "buscas" = cidades.
+  # Cada página traz 30 imóveis. Muitos se repetem entre os dois portais:
+  # o site mostra cada imóvel uma vez só.
   zap:
     ativo: true
-    paginas: 10
+    paginas: 34
     buscas:
       - cidade: Sete Lagoas
         estado: Minas Gerais
   vivareal:
     ativo: true
-    paginas: 10
+    paginas: 34
     buscas:
       - cidade: Sete Lagoas
         estado: Minas Gerais

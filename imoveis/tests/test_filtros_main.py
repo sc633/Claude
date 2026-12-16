@@ -157,3 +157,26 @@ def test_main_retorna_2_sem_publicar_se_historico_fora_do_ar(tmp_path, monkeypat
     cfg.write_text("busca: {preco_max: 1000, cidades: [Sete Lagoas]}\n")
     assert app.main(["--config", str(cfg), "--saida", str(tmp_path / "s"), "--anterior", "https://x"]) == 2
     assert not (tmp_path / "s").exists()
+
+
+def test_mesmo_imovel_em_varios_portais_vira_um_so(cfg):
+    base = dict(tipo="casa", preco=320000, area=140, quartos=3, bairro="Canaã")
+    olx_ = _imovel(fonte="olx", id="1", foto="https://olx/f.jpg", **base)
+    zap = _imovel(fonte="zap", id="2", vendedor="Imob Lagoa", vagas=2, **{**base, "bairro": "CANAA"})
+    viva = _imovel(fonte="vivareal", id="2", vendedor="Imob Lagoa", **base)
+    (unico,) = filtros.juntar_repetidos([olx_, viva, zap])
+    assert unico.fonte == "zap" and unico.vendedor == "Imob Lagoa"
+    assert unico.foto == "https://olx/f.jpg" and unico.vagas == 2  # completado pelos outros
+
+
+def test_sem_area_ou_bairro_nao_junta(cfg):
+    a = _imovel(fonte="olx", id="1", area=None, bairro="Centro")
+    b = _imovel(fonte="zap", id="1", area=None, bairro="Centro")
+    c = _imovel(fonte="vivareal", id="9", area=200, bairro="")
+    d = _imovel(fonte="olx", id="9", area=200, bairro="")
+    assert len(filtros.juntar_repetidos([a, b, c, d])) == 4
+
+
+def test_area_ou_preco_diferente_nao_junta():
+    a = _imovel(fonte="olx", id="1", area=140, bairro="Centro")
+    assert len(filtros.juntar_repetidos([a, a.com(fonte="zap", area=141), a.com(fonte="zap", id="2", preco=1)])) == 3

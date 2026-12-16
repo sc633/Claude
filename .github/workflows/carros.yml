@@ -125,6 +125,31 @@ jobs:
           print("\nPor tipo:", dict(Counter(a.get("tipo") for a in d["anuncios"]).most_common()))
           EOF
 
+      - name: Diagnóstico dos imóveis no log
+        if: always()
+        continue-on-error: true
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          from collections import Counter
+          p = pathlib.Path("_site/imoveis/anuncios.json")
+          if not p.exists():
+              raise SystemExit("Nenhum site de imóveis gerado.")
+          d = json.loads(p.read_text())
+          todos = d["anuncios"]
+          for f in d.get("fontes", []):
+              print("== fonte:", f)
+          print("== por fonte:", Counter(a["fonte"] for a in todos).most_common())
+          print("== por tipo:", Counter(a["tipo"] for a in todos).most_common())
+          print("== cidades:", Counter(a["cidade"] for a in todos).most_common())
+          print("== favoritos:", Counter(a["favorito"] for a in todos).most_common())
+          for campo in ("area", "quartos", "bairro", "foto", "vagas"):
+              print(f"== sem {campo}:", Counter(a["fonte"] for a in todos if not a.get(campo)).most_common())
+          for fonte in sorted({a["fonte"] for a in todos}):
+              for a in [a for a in todos if a["fonte"] == fonte][:4]:
+                  print("  ", fonte, a["tipo"], a["preco"], a["area"], a["quartos"], a["bairro"], "|", a["titulo"][:60])
+          EOF
+
       - name: Páginas brutas dos imóveis (para ajustar os leitores)
         if: always()
         continue-on-error: true

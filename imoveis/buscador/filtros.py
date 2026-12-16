@@ -52,10 +52,41 @@ def favorito_de(imovel: Imovel, favoritos: Iterable[Favorito]) -> str:
     return next((fav.nome for fav in favoritos if _casa_favorito(imovel, fav)), "")
 
 
+# Quando o mesmo imóvel vem de mais de uma fonte, fica o da fonte mais direta.
+PREFERENCIA_FONTE = ("imobiliarias", "zap", "vivareal", "olx")
+# Campos que a fonte escolhida pode não ter e outra tem.
+CAMPOS_COMPLEMENTARES = ("foto", "banheiros", "vagas", "condominio", "iptu", "vendedor", "tipo_vendedor")
+
+
+def _mesmo_imovel(imovel: Imovel) -> tuple | None:
+    """Mesmo tipo, preço, área, quartos e bairro: é o mesmo imóvel em portais diferentes.
+
+    Sem área ou bairro não dá para ter certeza; aí cada anúncio fica separado.
+    """
+    bairro = normalizar(imovel.bairro)
+    if not imovel.area or not bairro:
+        return None
+    return imovel.tipo, imovel.preco, imovel.area, imovel.quartos, bairro, normalizar(imovel.cidade)
+
+
+def _ordem_fonte(imovel: Imovel) -> int:
+    return PREFERENCIA_FONTE.index(imovel.fonte) if imovel.fonte in PREFERENCIA_FONTE else len(PREFERENCIA_FONTE)
+
+
+def juntar_repetidos(imoveis: Iterable[Imovel]) -> list[Imovel]:
+    escolhidos: dict = {}
+    for imovel in sorted(imoveis, key=_ordem_fonte):
+        chave = _mesmo_imovel(imovel) or imovel.chave
+        atual = escolhidos.get(chave)
+        escolhidos[chave] = imovel if atual is None else atual.com(
+            **{c: getattr(atual, c) or getattr(imovel, c) for c in CAMPOS_COMPLEMENTARES})
+    return list(escolhidos.values())
+
+
 def aplicar(imoveis: Iterable[Imovel], cfg: Config) -> list[Imovel]:
-    """Filtra, remove duplicados e marca favoritos."""
-    unicos = {i.chave: i for i in imoveis}
-    filtrados = (i for i in unicos.values() if passa_filtros(i, cfg))
+    """Filtra, remove duplicados (inclusive entre fontes) e marca favoritos."""
+    unicos = juntar_repetidos({i.chave: i for i in imoveis}.values())
+    filtrados = (i for i in unicos if passa_filtros(i, cfg))
     return [i.com(favorito=favorito_de(i, cfg.favoritos)) for i in filtrados]
 
 
