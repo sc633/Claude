@@ -107,14 +107,18 @@ def extrair(html: str, url_pagina: str, cidade_padrao: str = "", vendedor: str =
 
 
 def _estoque_autocerto(cliente, url: str, vendedor: str, cidade: str, debug) -> list[Anuncio]:
-    estoque = urljoin(url, autocerto.PAGINA_ESTOQUE)
-    try:
-        html = cliente.get(estoque)
-    except Exception as erro:
-        log.warning("Estoque %s ignorado: %s", estoque, erro)
-        return []
-    debug(f"{NOME}-{urlsplit(url).netloc}-estoque.html", html)
-    return autocerto.extrair(html, estoque, vendedor, cidade)
+    # Lojas com várias unidades têm o estoque dentro da pasta (ex.: /setelagoas/Veiculos).
+    base = url if url.endswith("/") else url + "/"
+    candidatas = dict.fromkeys([urljoin(base, autocerto.PAGINA_ESTOQUE.lstrip("/")), urljoin(url, autocerto.PAGINA_ESTOQUE)])
+    for estoque in candidatas:
+        try:
+            html = cliente.get(estoque)
+        except Exception as erro:
+            log.warning("Estoque %s ignorado: %s", estoque, erro)
+            continue
+        debug(f"{NOME}-{urlsplit(url).netloc}-estoque.html", html)
+        return autocerto.extrair(html, estoque, vendedor, cidade)
+    return []
 
 
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:

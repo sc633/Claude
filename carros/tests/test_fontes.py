@@ -165,3 +165,18 @@ def test_autocerto_ignora_moto():
     bloco = ('<div class="result-item"><a href="/Veiculo/cg/1/detalhes"></a><strong class="vehicle-brand-model">CG 125 FAN ES</strong>'
              '<small class="vehicle-brand-name">HONDA</small><div class="price"><small>R$ </small>12.900,00</div>')
     assert autocerto.extrair(bloco, "https://x/Veiculos", "L") == []
+
+
+def test_autocerto_em_subpasta_tenta_estoque_da_pasta_primeiro():
+    from buscador.fontes import lojas
+    pedidas = []
+
+    class C:
+        def get(self, url, **_):
+            pedidas.append(url)
+            if url.endswith("/setelagoas/Veiculos"):
+                return ler("autocerto.html")
+            return "<html><img src='https://www.autocerto.com/x.png'></html>"
+
+    anuncios = lojas.coletar(C(), {"urls": [{"url": "https://carmo.example/setelagoas/", "vendedor": "Carmo"}]}, lambda *_: None)
+    assert pedidas[1] == "https://carmo.example/setelagoas/Veiculos" and anuncios
