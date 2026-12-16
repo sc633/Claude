@@ -1,0 +1,159 @@
+import json
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from buscador import __main__ as app
+from buscador import filtros, historico
+from buscador.config import de_dict
+from buscador.modelos import Imovel
+from conftest import config_base, ler
+
+AGORA = datetime(2026, 12, 16, 7, 41, tzinfo=ZoneInfo("America/Sao_Paulo"))
+
+
+def _imovel(**campos):
+    base = {"fonte": "olx", "id": "1", "titulo": "Casa", "preco": 300000, "url": "u",
+            "tipo": "casa", "cidade": "Sete Lagoas", "quartos": 3}
+    return Imovel(**{**base, **campos})
+
+
+def test_filtros_basicos(cfg):
+    assert filtros.passa_filtros(_imovel(), cfg)
+    assert not filtros.passa_filtros(_imovel(preco=600000), cfg)
+    assert not filtros.passa_filtros(_imovel(preco=10000), cfg)
+    assert not filtros.passa_filtros(_imovel(cidade="Belo Horizonte"), cfg)
+    assert not filtros.passa_filtros(_imovel(tipo="comercial"), cfg)
+    assert not filtros.passa_filtros(_imovel(titulo="Casa em LEILÃO"), cfg)
+    assert not filtros.passa_filtros(_imovel(titulo="Aluga-se casa"), cfg)
+
+
+def test_quartos_minimos_so_valem_quando_informados_e_para_moradia(cfg):
+    assert not filtros.passa_filtros(_imovel(quartos=1), cfg)
+    assert filtros.passa_filtros(_imovel(quartos=None), cfg)
+    assert filtros.passa_filtros(_imovel(tipo="terreno", quartos=0), cfg)
+
+
+def test_area_minima():
+    cfg = config_base(area_min=100)
+    assert not filtros.passa_filtros(_imovel(area=80), cfg)
+    assert filtros.passa_filtros(_imovel(area=None), cfg)
+
+
+def test_cidade_curinga_e_tipos_vazios_aceitam_tudo():
+    cfg = config_base(cidades=["*"], tipos=[])
+    assert filtros.passa_filtros(_imovel(cidade="Recife", tipo="outro"), cfg)
+
+
+def test_favorito_segue_a_ordem_e_e_estrito(cfg):
+    assert filtros.favorito_de(_imovel(), cfg.favoritos) == "Casa 3+"
+    assert filtros.favorito_de(_imovel(quartos=None, bairro="Canaã"), cfg.favoritos) == "Canaã"
+    assert filtros.favorito_de(_imovel(tipo="terreno", quartos=None), cfg.favoritos) == "Lote"
+    assert filtros.favorito_de(_imovel(tipo="apartamento", quartos=2), cfg.favoritos) == ""
+
+
+def test_favorito_com_area_e_preco():
+    cfg = de_dict({"busca": {"preco_max": 1, "cidades": ["x"]},
+                   "favoritos": [{"nome": "Grande barata", "area_min": 200, "preco_max": 300000}]})
+    assert filtros.favorito_de(_imovel(area=250), cfg.favoritos) == "Grande barata"
+    assert filtros.favorito_de(_imovel(area=250, preco=400000), cfg.favoritos) == ""
+    assert filtros.favorito_de(_imovel(area=None), cfg.favoritos) == ""
+
+
+def test_aplicar_remove_duplicados_e_ordenar_poe_favoritos_primeiro(cfg):
+    lista = [_imovel(id="1", quartos=2, preco=200000), _imovel(id="2", preco=400000),
+             _imovel(id="2", preco=400000), _imovel(id="3", preco=1)]
+    aplicados = filtros.aplicar(lista, cfg)
+    assert [i.id for i in aplicados] == ["1", "2"]
+    assert [i.id for i in filtros.ordenar(aplicados, cfg)] == ["2", "1"]
+
+
+def test_historico_marca_baixa_de_preco():
+    anterior = {"anuncios": [{"chave": "olx:1", "preco": 350000, "primeiro_visto": "2026-12-01"}]}
+    (imovel,) = historico.mesclar([_imovel()], anterior, "2026-12-16")
+    assert imovel.preco_anterior == 350000 and imovel.primeiro_visto == "2026-12-01"
+    assert imovel.ultimo_visto == "2026-12-16"
+
+
+class ClienteRoteado:
+    def get(self, url, **_):
+        if "olx" in url:
+            return ler("olx.html")
+        if "glue-api" in url:
+            raise RuntimeError("HTTP 403")
+        return ler("imobiliaria.html")
+
+
+def _cfg_completa():
+    return de_dict({
+        "busca": {"preco_max": 500000, "cidades": ["Sete Lagoas"], "tipos": ["casa", "apartamento"]},
+        "favoritos": [{"nome": "Apto", "tipos": ["apartamento"]}, {"nome": "Casa", "tipos": ["casa"]}],
+        "financiamento": {"entrada_pct": 20},
+        "fontes": {
+            "olx": {"ativo": True, "paginas": 1, "urls": ["https://www.olx.com.br/imoveis/x"]},
+            "zap": {"ativo": True, "buscas": ["Sete Lagoas"]},
+            "vivareal": {"ativo": False},
+            "imobiliarias": {"ativo": True, "urls": ["https://imob.example/venda"]},
+        },
+    })
+
+
+def test_executar_gera_site_e_isola_fonte_quebrada(tmp_path):
+    dados = app.executar(_cfg_completa(), tmp_path, None, ClienteRoteado(), lambda *_: None, AGORA)
+    assert [a["favorito"] for a in dados["anuncios"]] == ["Apto", "Apto", "Casa"]
+    assert dados["anuncios"][0]["preco_m2"] == round(245000 / 68)
+    status = {s["fonte"]: s for s in dados["fontes"]}
+    assert status["olx"]["ok"] and status["olx"]["coletados"] == 3 and status["olx"]["no_filtro"] == 2
+    assert not status["zap"]["ok"] and "403" in status["zap"]["erro"]
+    assert "vivareal" not in status
+    assert (tmp_path / "index.html").exists()
+    salvo = json.loads((tmp_path / "anuncios.json").read_text())
+    assert salvo["gerado_em"] == "2026-12-16T07:41-03:00" and salvo["busca"]["tipos"] == ["casa", "apartamento"]
+
+
+def test_executar_mantem_lista_anterior_se_tudo_falhar(tmp_path):
+    class Quebrado:
+        def get(self, url, **_):
+            raise RuntimeError("bloqueado")
+
+    anterior = tmp_path / "anterior.json"
+    anterior.write_text(json.dumps({"gerado_em": "x", "anuncios": [{"chave": "olx:1", "preco": 1}]}))
+    dados = app.executar(_cfg_completa(), tmp_path / "site", str(anterior), Quebrado(), lambda *_: None, AGORA)
+    assert dados["anuncios"] == [{"chave": "olx:1", "preco": 1}]
+    assert all(not s["ok"] for s in dados["fontes"])
+
+
+def test_mantem_recentes_que_nao_vieram_agora(tmp_path):
+    anterior = tmp_path / "anterior.json"
+    anterior.write_text(json.dumps({"anuncios": [
+        {**_imovel(fonte="zap", id="9").para_dict(), "ultimo_visto": "2026-12-15"},
+        {**_imovel(fonte="zap", id="8").para_dict(), "ultimo_visto": "2026-11-01"},
+    ]}))
+    dados = app.executar(_cfg_completa(), tmp_path / "s", str(anterior), ClienteRoteado(), lambda *_: None, AGORA)
+    chaves = {a["chave"] for a in dados["anuncios"]}
+    assert "zap:9" in chaves and "zap:8" not in chaves
+
+
+def test_main_retorna_1_quando_nenhuma_fonte_funciona(tmp_path, monkeypatch):
+    class Quebrado:
+        def get(self, url, **_):
+            raise RuntimeError("bloqueado")
+
+    monkeypatch.setattr(app, "Cliente", Quebrado)
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text("busca: {preco_max: 1000, cidades: [Sete Lagoas]}\n"
+                   "fontes: {imobiliarias: {ativo: true, urls: [https://a.example]}}\n")
+    debug = tmp_path / "dbg"
+    assert app.main(["--config", str(cfg), "--saida", str(tmp_path / "s"), "--debug", str(debug)]) == 1
+    app._gravador_debug(debug)("x.html", "oi")
+    assert (debug / "x.html").read_text() == "oi"
+
+
+def test_main_retorna_2_sem_publicar_se_historico_fora_do_ar(tmp_path, monkeypatch):
+    def fora(_):
+        raise historico.HistoricoIndisponivel("fora")
+
+    monkeypatch.setattr(historico, "carregar_anterior", fora)
+    cfg = tmp_path / "c.yaml"
+    cfg.write_text("busca: {preco_max: 1000, cidades: [Sete Lagoas]}\n")
+    assert app.main(["--config", str(cfg), "--saida", str(tmp_path / "s"), "--anterior", "https://x"]) == 2
+    assert not (tmp_path / "s").exists()

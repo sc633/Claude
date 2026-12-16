@@ -1,0 +1,154 @@
+import pytest
+
+from buscador.fontes import FONTES, grupozap, imobiliarias, olx
+from buscador.http import ErroHttp
+from conftest import ClienteFalso, ler
+
+
+def _nada(*_):
+    return None
+
+
+# ---------- OLX ----------
+
+def test_olx_extrai_imoveis_e_ignora_banner():
+    casa, apto, chacara = olx.extrair(ler("olx.html"))
+    assert casa.id == "7001" and casa.preco == 320000 and casa.tipo == "casa"
+    assert (casa.cidade, casa.estado, casa.bairro) == ("Sete Lagoas", "MG", "Canaã")
+    assert (casa.area, casa.quartos, casa.banheiros, casa.vagas, casa.iptu) == (140, 3, 2, 2, 80)
+    assert casa.tipo_vendedor == "particular" and casa.foto == "https://img.olx.com.br/7001.jpg"
+    assert apto.tipo == "apartamento" and apto.tipo_vendedor == "imobiliaria"
+    assert (apto.cidade, apto.estado, apto.bairro) == ("Sete Lagoas", "MG", "Centro")
+    assert apto.condominio == 350 and apto.area == 68 and apto.foto.endswith("7002t.jpg")
+    assert chacara.tipo == "rural" and chacara.area == 2000 and chacara.cidade == "Funilândia"
+
+
+def test_olx_categoria_terrenos_sem_pista_no_titulo_vira_terreno():
+    ad = {"listId": 1, "subject": "Oportunidade", "price": 90000, "url": "u",
+          "category": "Terrenos, sítios e fazendas"}
+    assert olx.converter(ad).tipo == "terreno"
+
+
+def test_olx_formato_rsc():
+    (apto,) = olx.extrair(ler("olx_rsc.html"))
+    assert apto.id == "7002" and apto.quartos == 2
+
+
+def test_olx_pagina_sem_dados_gera_erro_claro():
+    with pytest.raises(olx.PaginaInesperada):
+        olx.extrair("<html>captcha</html>")
+
+
+def test_olx_url_pagina_substitui_parametro_o():
+    base = "https://www.olx.com.br/imoveis/venda/7-lagoas?pe=500000&o=3"
+    assert olx.url_pagina(base, 1) == "https://www.olx.com.br/imoveis/venda/7-lagoas?pe=500000"
+    assert olx.url_pagina(base, 2).endswith("pe=500000&o=2")
+
+
+def test_olx_coletar_para_em_pagina_repetida_e_grava_debug():
+    cliente, salvos = ClienteFalso([ler("olx.html"), ler("olx.html")]), {}
+    imoveis = olx.coletar(cliente, {"urls": ["https://olx/busca"], "paginas": 5}, salvos.__setitem__)
+    assert len(imoveis) == 3 and len(cliente.urls) == 2
+    assert "olx-u1-p1.html" in salvos
+
+
+def test_olx_mantem_o_que_ja_veio_quando_pagina_falha():
+    cliente = ClienteFalso([ler("olx.html"), ErroHttp("HTTP 403")])
+    imoveis = olx.coletar(cliente, {"urls": [{"url": "https://olx/b", "paginas": 3}]}, _nada)
+    assert len(imoveis) == 3
+
+
+def test_olx_erro_sem_nenhum_anuncio_sobe():
+    with pytest.raises(ErroHttp):
+        olx.coletar(ClienteFalso([ErroHttp("HTTP 403")]), {"urls": ["https://olx/b"]}, _nada)
+
+
+# ---------- ZAP / Viva Real ----------
+
+def test_zap_extrai_listagens_validas():
+    (casa, lote), total = grupozap.extrair(ler("zap.json"), "zap")
+    assert total == 2
+    assert casa.fonte == "zap" and casa.id == "2612345678" and casa.preco == 450000
+    assert casa.url == ("https://www.zapimoveis.com.br/imovel/"
+                        "venda-casa-3-quartos-jardim-cambui-sete-lagoas-mg-150m2-id-2612345678/")
+    assert (casa.tipo, casa.area, casa.quartos, casa.banheiros, casa.vagas) == ("casa", 150, 3, 2, 2)
+    assert (casa.cidade, casa.estado, casa.bairro) == ("Sete Lagoas", "MG", "Jardim Cambuí")
+    assert casa.iptu == 900 and casa.vendedor == "Imobiliária Lagoa" and casa.tipo_vendedor == "imobiliaria"
+    assert casa.foto == "https://resizedimgs.zapimoveis.com.br/fit-in/800x600/named.images.sp/abc/foto.jpg"
+    assert lote.tipo == "terreno" and lote.area == 360 and lote.tipo_vendedor == ""
+
+
+def test_vivareal_usa_dominio_proprio():
+    (casa, _), _ = grupozap.extrair(ler("zap.json"), "vivareal")
+    assert casa.fonte == "vivareal" and casa.url.startswith("https://www.vivareal.com.br/imovel/")
+    assert grupozap.cabecalhos("vivareal")["x-domain"] == ".vivareal.com.br"
+
+
+def test_zap_url_api_monta_filtros_e_paginacao():
+    url = grupozap.url_api("zap", {"cidade": "Sete Lagoas"}, 3, {"preco_max": 500000, "preco_min": 50000})
+    assert url.startswith("https://glue-api.zapimoveis.com.br/v2/listings?")
+    assert "addressCity=Sete+Lagoas" in url and "addressState=Minas+Gerais" in url
+    assert "addressLocationId=BR%3EMinas+Gerais%3ENULL%3ESete+Lagoas" in url
+    assert "business=SALE" in url and "priceMax=500000" in url and "priceMin=50000" in url
+    assert f"from={2 * grupozap.POR_PAGINA}" in url
+
+
+@pytest.mark.parametrize("texto", ["<html>bloqueado</html>", '{"erro": 1}', "[]"])
+def test_zap_resposta_estranha_gera_erro_claro(texto):
+    with pytest.raises(grupozap.RespostaInesperada):
+        grupozap.extrair(texto, "zap")
+
+
+def test_zap_coletar_para_ao_atingir_total_e_manda_cabecalhos():
+    cliente, salvos = ClienteFalso([ler("zap.json")]), {}
+    imoveis = grupozap.coletar("zap", cliente, {"buscas": ["Sete Lagoas"], "paginas": 5}, salvos.__setitem__)
+    assert len(imoveis) == 2 and len(cliente.urls) == 1
+    assert cliente.cabecalhos[0]["x-domain"] == ".zapimoveis.com.br"
+    assert "zap-b1-p1.json" in salvos
+
+
+def test_zap_cidade_com_falha_nao_derruba_as_outras():
+    cliente = ClienteFalso([ErroHttp("HTTP 403"), ler("zap.json")])
+    imoveis = grupozap.coletar("zap", cliente, {"buscas": ["A", {"cidade": "B"}]}, _nada)
+    assert len(imoveis) == 2
+
+
+def test_zap_todas_as_buscas_falhando_sobe_erro():
+    with pytest.raises(ErroHttp):
+        grupozap.coletar("zap", ClienteFalso([ErroHttp("HTTP 403")]), {"buscas": ["A"]}, _nada)
+
+
+# ---------- Imobiliárias (JSON-LD) ----------
+
+def test_imobiliaria_le_real_estate_listing_com_main_entity():
+    (apto,) = imobiliarias.extrair(ler("imobiliaria.html"), "https://www.imob.example/venda")
+    assert apto.titulo == "Apartamento 3 quartos no Boa Vista" and apto.preco == 380000
+    assert apto.url == "https://www.imob.example/imovel/apto-boa-vista"
+    assert (apto.tipo, apto.area, apto.quartos, apto.banheiros) == ("apartamento", 92, 3, 2)
+    assert (apto.cidade, apto.estado, apto.bairro) == ("Sete Lagoas", "MG", "Boa Vista")
+    assert apto.vendedor == "imob.example" and apto.tipo_vendedor == "imobiliaria"
+    assert apto.foto == "https://imob.example/a1.jpg"
+
+
+def test_imobiliaria_offer_direto_usa_cidade_padrao_e_tipo_pelo_nome():
+    html = ('<script type="application/ld+json">{"@type": "Offer", "price": 150000, '
+            '"itemOffered": {"@type": "Product", "name": "Lote no Eldorado"}}</script>'
+            '<script type="application/ld+json">{quebrado</script>')
+    (lote,) = imobiliarias.extrair(html, "https://x.example/", "Paraopeba", "Imob X")
+    assert lote.tipo == "terreno" and lote.cidade == "Paraopeba" and lote.vendedor == "Imob X"
+
+
+def test_imobiliarias_coletar_isola_site_fora_do_ar():
+    cliente = ClienteFalso([ErroHttp("HTTP 500"), ler("imobiliaria.html")])
+    urls = ["https://a.example/", {"url": "https://b.example/", "cidade": "Matozinhos"}]
+    (apto,) = imobiliarias.coletar(cliente, {"urls": urls}, _nada)
+    assert apto.cidade == "Sete Lagoas"  # o site informa a cidade; o padrão só vale sem ela
+
+
+def test_imobiliarias_todos_fora_do_ar_sobe_erro():
+    with pytest.raises(RuntimeError, match="nenhum site"):
+        imobiliarias.coletar(ClienteFalso([ErroHttp("x")]), {"urls": ["https://a.example/"]}, _nada)
+
+
+def test_registro_tem_todas_as_fontes():
+    assert set(FONTES) == {"olx", "zap", "vivareal", "imobiliarias"}

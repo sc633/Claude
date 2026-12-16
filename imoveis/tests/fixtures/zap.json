@@ -1,0 +1,98 @@
+{
+ "search": {
+  "totalCount": 2,
+  "result": {
+   "listings": [
+    {
+     "listing": {
+      "id": "2612345678",
+      "title": "Casa com 3 Quartos à venda, 150m² - Jardim Cambuí",
+      "unitTypes": [
+       "HOME"
+      ],
+      "usableAreas": [
+       "150"
+      ],
+      "bedrooms": [
+       3
+      ],
+      "bathrooms": [
+       2
+      ],
+      "parkingSpaces": [
+       2
+      ],
+      "pricingInfos": [
+       {
+        "businessType": "RENTAL",
+        "price": "2000"
+       },
+       {
+        "businessType": "SALE",
+        "price": "450000",
+        "yearlyIptu": "900"
+       }
+      ],
+      "address": {
+       "city": "Sete Lagoas",
+       "stateAcronym": "MG",
+       "neighborhood": "Jardim Cambuí"
+      }
+     },
+     "link": {
+      "href": "/imovel/venda-casa-3-quartos-jardim-cambui-sete-lagoas-mg-150m2-id-2612345678/"
+     },
+     "medias": [
+      {
+       "type": "VIDEO",
+       "url": "https://v/x"
+      },
+      {
+       "type": "IMAGE",
+       "url": "https://resizedimgs.zapimoveis.com.br/{action}/{width}x{height}/named.images.sp/abc/foto.jpg"
+      }
+     ],
+     "account": {
+      "name": "Imobiliária Lagoa"
+     }
+    },
+    {
+     "listing": {
+      "id": "999",
+      "title": "Lote 360m² no Eldorado",
+      "unitTypes": [
+       "RESIDENTIAL_ALLOTMENT_LAND"
+      ],
+      "totalAreas": [
+       "360"
+      ],
+      "pricingInfos": [
+       {
+        "businessType": "SALE",
+        "price": "120000"
+       }
+      ],
+      "address": {
+       "city": "Sete Lagoas",
+       "stateAcronym": "MG",
+       "neighborhood": "Eldorado"
+      }
+     },
+     "link": {
+      "href": "/imovel/lote-999/"
+     }
+    },
+    {
+     "listing": {
+      "id": "sem-preco",
+      "title": "Sob consulta",
+      "pricingInfos": []
+     },
+     "link": {
+      "href": "/x"
+     }
+    }
+   ]
+  }
+ }
+}

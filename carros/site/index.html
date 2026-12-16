@@ -432,7 +432,7 @@ function desenharAvisos() {
   const fontes = (dados.fontes || []).map((f) => f.ok
     ? `${esc(nome(f.fonte))} (${Number(f.no_filtro) || 0} ${f.no_filtro === 1 ? "carro" : "carros"})`
     : `${esc(nome(f.fonte))} (fora do ar)`);
-  $("rodape").innerHTML = `Fontes: ${fontes.join(", ") || "nenhuma"}.<br>Preço e disponibilidade são do momento da coleta. Confirme sempre com o vendedor.`;
+  $("rodape").innerHTML = `Fontes: ${fontes.join(", ") || "nenhuma"}.<br>Preço e disponibilidade são do momento da coleta. Confirme sempre com o vendedor.<br><a href="imoveis/" style="color:inherit">Procurando casa ou apartamento? Veja o 7L Imóveis</a>`;
 }
 
 function iniciar(json) {

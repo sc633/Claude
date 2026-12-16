@@ -1,0 +1,96 @@
+# Configuração do buscador de imóveis — edite à vontade.
+
+busca:
+  preco_max: 500000
+  preco_min: 50000        # abaixo disso costuma ser cota, ágio ou isca
+  # Tipos aceitos: casa, apartamento, terreno, rural, comercial, outro.
+  # Deixe a lista vazia ([]) para aceitar todos.
+  tipos: [casa, apartamento, terreno]
+  quartos_min: 2          # só vale para casa/apartamento que informam quartos
+  area_min:               # m²; em branco = qualquer
+  # Só entram anúncios destas cidades (acentos e maiúsculas não importam).
+  cidades:
+    - Sete Lagoas
+    - Prudente de Morais
+    - Paraopeba
+    - Capim Branco
+    - Matozinhos
+    - Funilândia
+    - Jequitibá
+    - Caetanópolis
+    - Inhaúma
+    - Cachoeira da Prata
+  # Anúncios com estas palavras no título são descartados.
+  palavras_excluir:
+    - leilao
+    - consorcio
+    - carta de credito
+    - aluguel
+    - aluga
+    - alugo
+    - locacao
+    - temporada
+
+# Imóveis preferidos: aparecem no topo do site com destaque, nesta ordem.
+# Cada um aceita: tipos, quartos_min, area_min, preco_max e termos
+# (palavras inteiras do título ou do bairro, ex.: nome de bairro ou "piscina").
+favoritos:
+  - nome: Casa 3+ quartos
+    tipos: [casa]
+    quartos_min: 3
+  - nome: Apto 3+ quartos
+    tipos: [apartamento]
+    quartos_min: 3
+  - nome: Casa 2 quartos
+    tipos: [casa]
+    quartos_min: 2
+  - nome: Apto 2 quartos
+    tipos: [apartamento]
+    quartos_min: 2
+  - nome: Lote
+    tipos: [terreno]
+
+# Valores padrão da simulação no site (dá pra mudar direto na página).
+financiamento:
+  entrada_pct: 20         # % do valor do imóvel
+  taxa_anual: 11.5        # % ao ano (referência de financiamento SBPE)
+  prazos: [240, 300, 360, 420]
+  sistema: sac            # sac | price
+
+# Fontes. Dica para a OLX: faça a busca no site com os filtros que quiser,
+# copie a URL do navegador e cole aqui.
+fontes:
+  olx:
+    ativo: true
+    paginas: 10
+    urls:
+      - https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/7-lagoas
+      - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/prudente-de-morais
+        paginas: 3
+      - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/paraopeba
+        paginas: 3
+      - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/grande-belo-horizonte/capim-branco
+        paginas: 3
+      - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/grande-belo-horizonte/matozinhos
+        paginas: 3
+  # ZAP Imóveis e Viva Real usam a mesma API. "buscas" = cidades.
+  zap:
+    ativo: true
+    paginas: 10
+    buscas:
+      - cidade: Sete Lagoas
+        estado: Minas Gerais
+  vivareal:
+    ativo: true
+    paginas: 10
+    buscas:
+      - cidade: Sete Lagoas
+        estado: Minas Gerais
+  # Sites de imobiliárias que publicam dados estruturados (schema.org/JSON-LD).
+  # Cada item é a página de imóveis à venda; "cidade" é usada quando o site não informa.
+  imobiliarias:
+    ativo: false
+    urls: []
+    #  - url: https://www.imobiliaria-exemplo.com.br/venda
+    #    cidade: Sete Lagoas
+    #    vendedor: Imobiliária Exemplo

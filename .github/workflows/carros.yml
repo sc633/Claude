@@ -1,4 +1,4 @@
-name: Buscar carros
+name: Buscar carros e imóveis
 
 on:
   schedule:
@@ -10,6 +10,7 @@ on:
     branches: [claude/github-mobile-setup-9owc69]
     paths:
       - "carros/**"
+      - "imoveis/**"
       - ".github/workflows/carros.yml"
 
 permissions:
@@ -33,7 +34,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: carros/requirements-dev.txt
+          cache-dependency-path: |
+            carros/requirements-dev.txt
+            imoveis/requirements-dev.txt
 
       - name: Instalar dependências
         run: pip install -r requirements-dev.txt
@@ -85,6 +88,52 @@ jobs:
               extra = " (bio fora do ramo)" if l.get("fora_do_ramo") else ""
               print(f"   {l['carros']:3} {l['nome']} | site: {l.get('site') or '-'}{extra}")
           EOF
+
+      # Imóveis: publicado em /imoveis/ no mesmo site. Se falhar, não derruba os carros.
+      - name: Buscar imóveis
+        id: imoveis
+        continue-on-error: true
+        working-directory: imoveis
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q
+          python -m buscador --config config.yaml --saida ../carros/_site/imoveis --debug _debug \
+            --anterior "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/imoveis/anuncios.json"
+
+      - name: Imóveis falhou, mantém a página anterior
+        if: steps.imoveis.outcome == 'failure'
+        run: |
+          mkdir -p _site/imoveis
+          cp -r ../imoveis/site/. _site/imoveis/
+          curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/imoveis/anuncios.json" \
+            -o _site/imoveis/anuncios.json || echo "Sem lista anterior de imóveis"
+
+      - name: Resumo dos imóveis
+        if: always()
+        continue-on-error: true
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          from collections import Counter
+          p = pathlib.Path("_site/imoveis/anuncios.json")
+          if not p.exists():
+              print("### Imóveis: nenhum site gerado."); raise SystemExit
+          d = json.loads(p.read_text())
+          print(f"### {len(d['anuncios'])} imóveis no site\n")
+          for f in d.get("fontes", []):
+              print(f"- **{f['fonte']}**: " + (f"{f['coletados']} coletados, {f['no_filtro']} no filtro" if f["ok"] else f"falhou: {f['erro']}"))
+          print("\nPor tipo:", dict(Counter(a.get("tipo") for a in d["anuncios"]).most_common()))
+          EOF
+
+      - name: Páginas brutas dos imóveis (para ajustar os leitores)
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-imoveis
+          path: imoveis/_debug
+          retention-days: 7
+          if-no-files-found: ignore
 
       - uses: actions/upload-pages-artifact@v3
         with:
