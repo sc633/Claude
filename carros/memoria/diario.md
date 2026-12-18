@@ -3,7 +3,7 @@
 ## 18/12/2026
 - Memória reorganizada como palácio: portão (`CLAUDE.md`) e salas em `memoria/`.
 - 9 lojas descobertas nos anúncios e cadastradas (44 no total).
-- Tentei criar uma tarefa semanal automática, às quartas às 19h43, para aperfeiçoar o site.
+- Tarefa semanal criada: toda quarta às 19h43 uma sessão nova aperfeiçoa o site (1ª: 23/12).
 
 ## 16/12/2026
 - Tales, Bona e M7 entraram pelo leitor AutoCerto. Porto e L-Box entraram pelo estoque no Mobiauto.
