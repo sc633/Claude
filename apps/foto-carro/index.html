@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Foto do carro</title>
+<meta name="claude:search" content="App de identificação de carros pela foto: a pessoa fotografa um veículo com a câmera do celular ou escolhe uma imagem, e a página mostra a foto com marca, modelo, ano estimado, cor e placa, mais preço da tabela FIPE, ficha técnica, segurança e recalls buscados na web. Visual de ficha automotiva em vermelho e branco, parecido com um scanner ou consulta veicular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--ink:light-dark(#111114,#f2f2f4);--mute:light-dark(#5b5b66,#a3a3ad);--line:light-dark(#e6e6ea,#2a2a30);--card:light-dark(#f6f6f8,#1b1b1f);--red:#e10600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,7vw,52px);font-weight:800}
+h2{font-size:28px;font-weight:700;margin-bottom:12px}
+a{color:var(--red)}
+header{background:var(--red);color:#fff;padding:14px 16px}
+header div{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b{font-family:"Barlow Condensed",sans-serif;font-size:24px;font-weight:800}
+header small{opacity:.9}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.shot{position:relative;aspect-ratio:4/3;border-radius:18px;background:var(--card);border:2px dashed var(--line);overflow:hidden;display:grid;place-items:center;text-align:center}
+.shot.has{border:0}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot svg{width:min(70%,340px);height:auto;color:var(--mute)}
+.scan{position:absolute;inset:0;pointer-events:none;display:none}
+.busy .scan{display:block;background:linear-gradient(180deg,transparent 0,rgba(225,6,0,.35) 50%,transparent 100%);background-size:100% 40%;background-repeat:no-repeat;animation:scan 1.6s linear infinite}
+@keyframes scan{from{background-position:0 -40%}to{background-position:0 140%}}
+@media(prefers-reduced-motion:reduce){.busy .scan{animation:none;background:rgba(225,6,0,.15)}}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button,.btn{font:600 16px Inter,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.alt,button.alt{background:transparent;color:var(--red)}
+button:focus-visible,.btn:focus-within,input:focus-visible{outline:3px solid light-dark(#111,#fff);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.status{margin-top:12px;color:var(--mute);min-height:1.5em}
+.status.err{color:var(--red)}
+.id{background:var(--card);border-radius:18px;padding:20px}
+.id .big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(30px,5vw,44px);font-weight:800;line-height:1.05}
+.id .ver{color:var(--mute);margin:4px 0 14px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.kv span{display:block;font-size:13px;color:var(--mute)}
+.kv strong{font-size:17px}
+.plate{display:inline-block;margin-top:14px;border:3px solid #111;border-radius:8px;background:#fff;color:#111;font:800 28px "Barlow Condensed",sans-serif;letter-spacing:3px;padding:12px 14px 0;position:relative}
+.plate::before{content:"BRASIL";position:absolute;top:0;left:0;right:0;height:12px;background:#0033a0;color:#fff;font:600 9px Inter,sans-serif;letter-spacing:1px;text-align:center;line-height:12px}
+.conf{height:8px;background:var(--bg);border-radius:9px;margin-top:6px;overflow:hidden}
+.conf i{display:block;height:100%;background:var(--red)}
+.fix{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fix input{flex:1 1 200px;font:16px Inter,sans-serif;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.fipe{background:var(--red);color:#fff;border-radius:18px;padding:22px;margin-top:28px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end}
+.fipe .v{font:800 clamp(40px,8vw,64px)/1 "Barlow Condensed",sans-serif}
+.fipe p{margin:0;opacity:.92}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:28px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+section.box{border-top:3px solid var(--ink);padding-top:14px}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--mute);width:45%;padding-right:12px}
+ul{padding-left:20px;margin:0}
+li{margin-bottom:8px}
+.stars{font-size:22px;color:var(--red);letter-spacing:2px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.src a{word-break:break-word}
+.hist{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.hist button{flex:none;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:6px;border-radius:12px;display:grid;gap:4px;width:150px;min-height:auto;text-align:left;font-size:13px}
+.hist img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}
+.sk{background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px;height:18px;margin:10px 0}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><div><b>Foto do carro</b><small>Tire a foto: identificação + dados públicos</small></div></header>
+<main>
+  <div class="hero">
+    <div>
+      <div class="shot" id="shot">
+        <svg viewBox="0 0 240 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M20 82h200v-14c0-8-6-12-14-14l-30-6-24-20c-4-3-8-4-13-4H82c-6 0-10 2-14 6L50 48l-20 4c-6 1-10 6-10 12z"/><circle cx="66" cy="86" r="16" fill="var(--card)"/><circle cx="178" cy="86" r="16" fill="var(--card)"/><path d="M72 46l14-14h28v14zM124 46V32h22l18 14z"/></svg>
+        <div class="scan"></div>
+      </div>
+      <div class="btns">
+        <label class="btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar foto<input id="cam" type="file" accept="image/*" capture="environment"></label>
+        <label class="btn alt">Escolher da galeria<input id="gal" type="file" accept="image/*"></label>
+      </div>
+      <p class="status" id="status" role="status">Aponte a câmera para o carro, de frente ou de lado, com a placa visível se possível.</p>
+    </div>
+    <div class="id" id="idBox">
+      <h1>Fotografe um carro</h1>
+      <p class="ver">O app reconhece marca, modelo, ano e cor pela foto, lê a placa e busca na web o preço FIPE, a ficha técnica, a segurança e os recalls.</p>
+      <div class="kv">
+        <div><span>Marca e modelo</span><strong>—</strong></div>
+        <div><span>Ano estimado</span><strong>—</strong></div>
+        <div><span>Cor</span><strong>—</strong></div>
+        <div><span>Placa</span><strong>—</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="info"></div>
+
+  <section class="box hide" id="plateBox" style="margin-top:28px">
+    <h2>Consulta pela placa</h2>
+    <p>Situação de roubo/furto, município e dados do registro só saem das bases oficiais, e os dados do dono não são públicos (LGPD). Para consultar a placa <strong id="plateTxt"></strong>, use o app oficial <strong>Sinesp Cidadão</strong> ou o portal do DETRAN do seu estado:</p>
+    <p><a href="https://www.gov.br/pt-br/servicos/consultar-informacoes-de-veiculos-roubados-ou-furtados" target="_blank" rel="noopener">Sinesp Cidadão (gov.br)</a> · <a href="https://www.gov.br/transportes/pt-br/assuntos/transito/senatran" target="_blank" rel="noopener">Senatran</a> · <a href="https://www.gov.br/pt-br/servicos/consultar-recall-de-veiculos" target="_blank" rel="noopener">Recall (gov.br)</a></p>
+  </section>
+
+  <section class="box" style="margin-top:28px">
+    <h2>Carros fotografados</h2>
+    <div class="hist" id="hist"><p class="note">As fotos analisadas aparecem aqui, só neste aparelho.</p></div>
+  </section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAX_SIDE = 1280, THUMB_SIDE = 320, HIST_MAX = 8, HIST_KEY = 'fotoCarroHist.v1';
+let sample = null, canSearch = false, busy = false;
+let state = { photo: null, thumb: null, ident: null, info: null, sources: [] };
+
+const setStatus = (t, err) => { const s = $('status'); s.textContent = t; s.className = 'status' + (err ? ' err' : ''); };
+const kv = (k, v) => '<div><span>' + esc(k) + '</span><strong>' + esc(v || '—') + '</strong></div>';
+const kvRow = (k, v) => v ? '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>' : '';
+
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Imagem inválida')); };
+    img.src = url;
+  });
+}
+function scaled(img, side, q) {
+  const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+function toBlob(dataUrl) {
+  const [head, b64] = dataUrl.split(','), bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: head.slice(5, head.indexOf(';')) });
+}
+
+function showPhoto(src) {
+  const s = $('shot');
+  s.classList.add('has');
+  s.innerHTML = '<img alt="Foto do carro"><div class="scan"></div>';
+  s.querySelector('img').src = src;
+}
+
+function renderIdent(d) {
+  const box = $('idBox');
+  if (!d) return;
+  if (!d.e_carro) {
+    box.innerHTML = '<h1>Não achei um carro</h1><p class="ver">' + esc(d.observacao || 'Tente outra foto, com o veículo inteiro no quadro.') + '</p>';
+    $('plateBox').classList.add('hide');
+    return;
+  }
+  const conf = Math.max(0, Math.min(100, Number(d.confianca) || 0));
+  box.innerHTML =
+    '<div class="big">' + esc([d.marca, d.modelo].filter(Boolean).join(' ')) + '</div>' +
+    '<p class="ver">' + esc([d.versao_provavel, d.geracao].filter(Boolean).join(' · ')) + '</p>' +
+    '<div class="kv">' + kv('Ano estimado', d.ano_estimado) + kv('Cor', d.cor) + kv('Carroceria', d.carroceria) + kv('Origem da marca', d.pais_marca) + '</div>' +
+    '<p class="note" style="margin-top:14px">Confiança da identificação: ' + conf + '%</p><div class="conf"><i style="width:' + conf + '%"></i></div>' +
+    (d.placa ? '<div class="plate">' + esc(d.placa) + '</div>' : '<p class="note">Placa não legível na foto.</p>') +
+    '<form class="fix" id="fix"><input id="fixModel" aria-label="Corrigir modelo" placeholder="Errou? Ex.: Fiat Argo Drive 1.3 2021"><button class="alt">Buscar de novo</button></form>';
+  $('fix').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('fixModel').value.trim();
+    if (!v || busy) return;
+    state.ident = { ...state.ident, marca: '', modelo: v, versao_provavel: 'Informado por você', geracao: '', confianca: 100 };
+    renderIdent(state.ident);
+    research();
+  });
+  $('plateBox').classList.toggle('hide', !d.placa);
+  $('plateTxt').textContent = d.placa || '';
+}
+
+function skeleton() {
+  $('info').innerHTML = '<div class="fipe"><div><p>Buscando preço FIPE…</p><div class="v">R$ …</div></div></div>' +
+    '<div class="grid">' + ['Ficha técnica', 'Segurança', 'Recalls', 'Sobre o modelo'].map(t => '<section class="box"><h2>' + t + '</h2><div class="sk"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:85%"></div></section>').join('') + '</div>';
+}
+
+function stars(n) {
+  if (n === null || n === '' || n === undefined || !Number.isFinite(Number(n))) return '';
+  const k = Math.max(0, Math.min(5, Math.round(Number(n))));
+  return '★'.repeat(k) + '☆'.repeat(5 - k);
+}
+
+function renderInfo(d, sources) {
+  if (!d) { $('info').innerHTML = ''; return; }
+  const f = d.fipe || {}, s = d.seguranca || {}, p = d.producao || {};
+  const rows = (d.ficha || []).filter(r => r && r.valor).map(r => kvRow(r.rotulo, r.valor)).join('');
+  const seen = new Set();
+  const src = [...(d.fontes || []), ...(sources || [])]
+    .filter(x => x && /^https:\/\//.test(x.url || '') && !seen.has(x.url) && seen.add(x.url));
+  const st = stars(s.estrelas_ncap);
+  $('info').innerHTML =
+    '<div class="fipe"><div><p>Tabela FIPE' + (f.ano_modelo ? ' · ano-modelo ' + esc(f.ano_modelo) : '') + '</p><div class="v">' + esc(f.valor || 'Não encontrado') + '</div></div>' +
+      '<div>' + [f.referencia && 'Referência: ' + f.referencia, f.codigo && 'Código FIPE ' + f.codigo, f.nota].filter(Boolean).map(t => '<p>' + esc(t) + '</p>').join('') + '</div></div>' +
+    '<div class="grid">' +
+      '<section class="box"><h2>Ficha técnica</h2><table>' + (rows || '<tr><td>Sem dados</td><td></td></tr>') + '</table></section>' +
+      '<section class="box"><h2>Segurança</h2>' + (st ? '<div class="stars" role="img" aria-label="' + esc(s.estrelas_ncap) + ' de 5 estrelas">' + st + '</div>' : '') +
+        '<table>' + kvRow('Latin NCAP', s.resultado_ncap) + kvRow('Ano do teste', s.ano_teste) + kvRow('Airbags', s.airbags) + kvRow('Controle de estabilidade', s.controle_estabilidade) + '</table>' +
+        (s.observacoes ? '<p class="note">' + esc(s.observacoes) + '</p>' : '') + '</section>' +
+      '<section class="box"><h2>Recalls</h2>' + ((d.recalls || []).filter(r => r && r.titulo).length
+        ? '<ul>' + d.recalls.filter(r => r && r.titulo).map(r => '<li><strong>' + esc(r.ano) + '</strong> · ' + esc(r.titulo) + (r.descricao ? '<br><span class="note">' + esc(r.descricao) + '</span>' : '') + '</li>').join('') + '</ul>'
+        : '<p>Nenhum recall encontrado nas fontes consultadas.</p>') + '</section>' +
+      '<section class="box"><h2>Sobre o modelo</h2><table>' + kvRow('Produção', [p.inicio, p.fim].filter(Boolean).join(' – ')) + kvRow('Fábrica', p.fabrica) + kvRow('Geração', p.geracao) + kvRow('Concorrentes', (d.concorrentes || []).filter(Boolean).join(', ')) + '</table>' +
+        ((d.curiosidades || []).length ? '<ul style="margin-top:12px">' + d.curiosidades.filter(Boolean).map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>' : '') + '</section>' +
+    '</div>' +
+    (src.length ? '<section class="box src" style="margin-top:28px"><h2>Fontes</h2><ul>' + src.map(x => '<li><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.titulo || x.title || x.url) + '</a></li>').join('') + '</ul></section>' : '') +
+    '<p class="note">Identificação feita por IA a partir da foto: confira versão e ano. Valores FIPE mudam todo mês.</p>';
+}
+
+const IDENT_PROMPT = `Você é especialista em carros vendidos no Brasil. Analise a foto e identifique o veículo.
+Responda SOMENTE com JSON neste formato:
+{"e_carro":true,"marca":"","modelo":"","versao_provavel":"","geracao":"","ano_estimado":"ex. 2019–2022","cor":"","carroceria":"hatch, sedã, SUV, picape...","pais_marca":"","placa":"texto da placa ou null se não legível","confianca":0,"observacao":""}
+confianca vai de 0 a 100. Use nomes comerciais do mercado brasileiro. Se não houver carro, e_carro=false e explique em observacao.`;
+
+function researchPrompt(d) {
+  const nome = [d.marca, d.modelo, d.versao_provavel !== 'Informado por você' && d.versao_provavel, d.geracao].filter(Boolean).join(' ');
+  return `Pesquise informações públicas sobre este carro no Brasil: ${nome}, ano estimado ${d.ano_estimado || 'desconhecido'}, carroceria ${d.carroceria || 'desconhecida'}.
+Busque: preço atual na tabela FIPE (versão e ano mais prováveis), ficha técnica, resultado Latin NCAP, recalls no Brasil e dados de produção.
+Responda SOMENTE com JSON em português neste formato:
+{"fipe":{"valor":"R$ ...","referencia":"mês/ano","codigo":"","ano_modelo":"","nota":"qual versão foi usada"},
+"ficha":[{"rotulo":"Motor","valor":""},{"rotulo":"Potência","valor":""},{"rotulo":"Torque","valor":""},{"rotulo":"Câmbio","valor":""},{"rotulo":"Consumo cidade/estrada","valor":""},{"rotulo":"0 a 100 km/h","valor":""},{"rotulo":"Porta-malas","valor":""},{"rotulo":"Tanque","valor":""},{"rotulo":"Peso","valor":""},{"rotulo":"Dimensões (C×L×A)","valor":""}],
+"seguranca":{"estrelas_ncap":null,"resultado_ncap":"","ano_teste":"","airbags":"","controle_estabilidade":"","observacoes":""},
+"recalls":[{"ano":"","titulo":"","descricao":""}],
+"producao":{"inicio":"","fim":"","fabrica":"","geracao":""},
+"concorrentes":[""],"curiosidades":["2 a 4 fatos curtos"],
+"fontes":[{"titulo":"","url":"https://..."}]}
+estrelas_ncap é um número de 0 a 5 ou null. Deixe vazio o que não achar; não invente números.`;
+}
+
+function parseJson(t) {
+  const m = String(t || '').match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('Resposta sem JSON');
+  return JSON.parse(m[0]);
+}
+function errMsg(e, base) {
+  if (e && e.code === 'rate_limited') return 'Limite de uso atingido. Espere um pouco e tente de novo.';
+  if (e && e.code === 'not_granted') return 'Permita o acesso ao Claude para analisar a foto.';
+  return base + ' Tente novamente.';
+}
+
+async function research() {
+  const d = state.ident;
+  if (!sample || !d || !d.e_carro) return;
+  busy = true; skeleton();
+  setStatus(canSearch ? 'Buscando FIPE, ficha técnica e recalls na web…' : 'Montando a ficha (busca na web indisponível nesta conta)…');
+  try {
+    const opts = { modelTier: 'default' };
+    if (canSearch) opts.webSearch = true;
+    const r = await sample(researchPrompt(d), opts);
+    state.info = parseJson(r.text);
+    state.sources = r.sources || [];
+    renderInfo(state.info, state.sources);
+    saveHist();
+    setStatus('Pronto. Tire outra foto quando quiser.');
+  } catch (e) {
+    $('info').innerHTML = '';
+    setStatus(errMsg(e, 'Não consegui buscar os dados.'), true);
+  } finally { busy = false; snap(); }
+}
+
+async function handleFile(file) {
+  if (!file || busy) return;
+  if (!sample) { setStatus('A análise por IA não está disponível aqui. Abra o app no claude.ai, logado.', true); return; }
+  busy = true;
+  let ident = null;
+  try {
+    const img = await loadImage(file);
+    state = { photo: scaled(img, MAX_SIDE, 0.85), thumb: scaled(img, THUMB_SIDE, 0.7), ident: null, info: null, sources: [] };
+    showPhoto(state.photo);
+    $('info').innerHTML = ''; $('plateBox').classList.add('hide');
+    $('shot').classList.add('busy');
+    setStatus('Identificando o carro…');
+    ident = await sample.json(IDENT_PROMPT, { images: [toBlob(state.photo)], modelTier: 'default' });
+    state.ident = ident;
+    renderIdent(ident);
+  } catch (e) {
+    setStatus(errMsg(e, 'Não consegui analisar a foto.'), true);
+  } finally { $('shot').classList.remove('busy'); busy = false; snap(); }
+  if (ident && ident.e_carro) research();
+  else if (ident) setStatus('Nenhum carro reconhecido. Tente outra foto.', true);
+}
+
+function readHist() { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { return []; } }
+function saveHist() {
+  if (!state.ident || !state.thumb) return;
+  const item = { t: Date.now(), thumb: state.thumb, ident: state.ident, info: state.info, sources: state.sources };
+  const list = [item, ...readHist().filter(h => h.thumb !== item.thumb)].slice(0, HIST_MAX);
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(list)); } catch {}
+  renderHist();
+}
+function renderHist() {
+  const list = readHist(), h = $('hist');
+  if (!list.length) return;
+  h.innerHTML = list.map((x, i) => '<button data-i="' + i + '"><img alt=""><strong>' + esc([x.ident.marca, x.ident.modelo].filter(Boolean).join(' ')) + '</strong><span class="note" style="margin:0">' + esc(new Date(x.t).toLocaleDateString('pt-BR')) + '</span></button>').join('');
+  h.querySelectorAll('button').forEach(b => { b.querySelector('img').src = list[b.dataset.i].thumb; });
+}
+$('hist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]');
+  if (!b || busy) return;
+  const x = readHist()[b.dataset.i];
+  if (!x) return;
+  state = { photo: x.thumb, thumb: x.thumb, ident: x.ident, info: x.info, sources: x.sources || [] };
+  restore(); snap();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function restore() {
+  if (state.photo) showPhoto(state.photo);
+  renderIdent(state.ident);
+  renderInfo(state.info, state.sources);
+}
+function snap() { window.claude?.hot?.snapshot?.(() => state); }
+
+for (const id of ['cam', 'gal']) $(id).addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+
+function start(data) {
+  if (data && data.photo) { state = data; restore(); }
+  renderHist();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+
+(async () => {
+  try {
+    sample = await window.claude?.use?.('sample');
+    if (sample) {
+      const lim = await sample.limits();
+      canSearch = !!lim.webSearch;
+      if (!lim.images) sample = null;
+    }
+  } catch { sample = null; }
+  if (!sample) setStatus('A análise por IA não está disponível aqui. Abra o app no claude.ai, logado.', true);
+})();
+}
+</script>
+</body>
+</html>
