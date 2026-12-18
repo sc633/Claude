@@ -159,3 +159,25 @@ multimarcas:
   - nome: Stock Car Veículos
     endereco: Rua Santa Juliana, 2844
     apelidos: [stock car]
+  # Descobertas nos anúncios do Mobiauto e da Webmotors (dez/2026); endereço ainda não confirmado.
+  - nome: Seven Car
+    apelidos: [seven car, seven]
+  - nome: Via Real Automóveis
+    apelidos: [via real]
+  - nome: Rafa Automóveis
+    apelidos: [rafa automoveis, rafa]
+  - nome: Minas Car
+    apelidos: [minas car]
+  - nome: CredCerto Automóveis
+    apelidos: [credcerto, credcerto automoveis]
+  - nome: Wagner Emídio (razão social)
+    apelidos: [wagner emidio de oliveira eireli, wagner emidio]
+  - nome: 424 Veículos
+    endereco: Matozinhos
+    apelidos: [424 veiculos ltda, 424 veiculos, 424]
+  - nome: Ela Veículos
+    endereco: Matozinhos
+    apelidos: [ela veiculos]
+  - nome: VT Veículos
+    endereco: Paraopeba
+    apelidos: [vt veiculos]

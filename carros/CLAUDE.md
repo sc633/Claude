@@ -33,6 +33,12 @@ Favoritos (ordem de prioridade):
 - Segredos só em GitHub Secrets (`IG_TOKENS`/`IG_TOKEN`, `IG_USER_ID`); nunca no chat nem no código.
 - Branch padrão: `claude/github-mobile-setup-9owc69` (push nela publica o site).
 
+## Missão permanente (pedido do usuário)
+"Voce deve buscar sempre aperfeiçoar esse site. Buscar novos pots, novos anuncios. Prucurar lojas de sete lagoas!"
+A cada sessão: comparar vendedores de `anuncios.json` publicado com `lojas.yaml` e cadastrar as lojas novas;
+procurar Instagram/site das lojas sem link (sempre olhar a bio); testar se cada fonte ainda traz carros;
+procurar novas fontes de anúncios; registrar aqui o que foi feito.
+
 ## Pendências
 - Instagram: erro "(#10) Application does not have permission". Usuário precisa gerar token
   novo com `instagram_manage_insights`, estender e atualizar o secret `IG_TOKENS`.
