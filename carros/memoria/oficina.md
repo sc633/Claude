@@ -1,0 +1,25 @@
+# Oficina: o código
+
+## Peças
+- `buscador/` (Python 3.12, curl_cffi, PyYAML, pytest). Rodar: `python -m buscador`.
+- `buscador/fontes/`:
+  - webmotors: API JSON.
+  - olx: payload RSC do Next.js (`self.__next_f.push`).
+  - mobiauto: `__NEXT_DATA__` → `dealsWithAds`. Pula `type=="ads"`. Paginação `/pagina-N`;
+    o site ignora `?page=`.
+  - lojas: JSON-LD, AutoCerto ou Mobiauto, conforme a URL.
+  - instagram: Graph API v27.0 `business_discovery`.
+- `catalogo_lojas.py` junta o catálogo, os perfis do Instagram e os vendedores dos anúncios.
+- `historico.py`: o 404 do `anuncios.json` anterior é a primeira execução. Outra falha faz o
+  programa sair com código 2 sem publicar nada.
+- `site/index.html`: página estática com chips de cidade e a aba Lojas.
+- `.github/workflows/carros.yml` (na raiz): cron `41 10,15,21 * * *` e o job `manter-agenda`.
+
+## Lições aprendidas
+- Anúncio individual do Mobiauto dá 403. As páginas de busca e de estoque funcionam.
+- Motos aparecem no estoque de lojas: filtrar por marca e por modelo (`autocerto._e_moto`).
+- O `km` 0 no AutoCerto quer dizer "não informado".
+- Testes: 116 passando em 18/12/2026.
+
+## Rede desta sessão (ambiente "Claude (busca carros)")
+- Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).

@@ -1,0 +1,15 @@
+# Diário (mais recente em cima)
+
+## 18/12/2026
+- Memória reorganizada como palácio: portão (`CLAUDE.md`) e salas em `memoria/`.
+- 9 lojas descobertas nos anúncios e cadastradas (44 no total).
+- Tarefa semanal criada: toda quarta às 19h43 uma sessão nova aperfeiçoa o site (1ª: 23/12).
+
+## 16/12/2026
+- Tales, Bona e M7 entraram pelo leitor AutoCerto. Porto e L-Box entraram pelo estoque no Mobiauto.
+- O filtro de motos ficou mais completo. Danilo e Offício saíram da lista.
+- A Imperium tem OLX, mas a OLX bloqueia este servidor. Falta o link do perfil.
+
+## 15/12/2026
+- Site no ar com 406 carros (OLX 306, Webmotors 46, Mobiauto 42, sites de lojas 12).
+- Fonte Mobiauto criada, filtro de cidade em chips, All Men removida, revisão geral do código.
