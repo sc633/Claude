@@ -17,6 +17,8 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - Testes: `python -m pytest -q` em `imoveis/` (86 passando em 16/12/2026).
 
 ## Regras e decisões
+- Preferências do usuário (19/12/2026): até R$ 500 mil, só casa e apartamento, 2+ quartos,
+  sem bairro preferido.
 - Sempre responder em português (Brasil).
 - Não contornar proteção anti-robô: se um portal bloquear, desligar a fonte no config.
 - Falha nos imóveis nunca pode impedir a publicação dos carros.
@@ -36,7 +38,5 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - 660 imóveis no site: casa 343, lote 159, apartamento 158. Todas as fontes funcionaram.
 
 ## Pendências
-- Usuário ainda não definiu faixa de preço, tipos e bairros preferidos: valores atuais são
-  padrão (R$ 50–500 mil; casa, apartamento, terreno; 2+ quartos).
 - Avaliação por imóvel além do preço/m² (estado, documentação) não iniciada.
 - Cadastrar sites de imobiliárias de Sete Lagoas em `fontes.imobiliarias.urls`.
