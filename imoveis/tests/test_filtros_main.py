@@ -180,3 +180,14 @@ def test_sem_area_ou_bairro_nao_junta(cfg):
 def test_area_ou_preco_diferente_nao_junta():
     a = _imovel(fonte="olx", id="1", area=140, bairro="Centro")
     assert len(filtros.juntar_repetidos([a, a.com(fonte="zap", area=141), a.com(fonte="zap", id="2", preco=1)])) == 3
+
+
+def test_executar_nao_mantem_copia_antiga_de_imovel_republicado(tmp_path):
+    # O apartamento da OLX voltou com outro código: a cópia antiga não pode ficar junto.
+    antigo = {**_imovel(fonte="olx", id="velho", titulo="Apartamento 2 qts Centro", tipo="apartamento",
+                        preco=245000, area=68, quartos=2, bairro="Centro").para_dict(), "ultimo_visto": "2026-12-15"}
+    anterior = tmp_path / "anterior.json"
+    anterior.write_text(json.dumps({"anuncios": [antigo]}))
+    dados = app.executar(_cfg_completa(), tmp_path / "s", str(anterior), ClienteRoteado(), lambda *_: None, AGORA)
+    chaves = [a["chave"] for a in dados["anuncios"]]
+    assert "olx:velho" not in chaves and "olx:7002" in chaves

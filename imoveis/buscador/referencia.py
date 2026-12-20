@@ -18,7 +18,7 @@ def _grupos(imoveis: list[Imovel]) -> tuple[dict, dict]:
     por_bairro: dict[tuple, list[int]] = defaultdict(list)
     por_cidade: dict[tuple, list[int]] = defaultdict(list)
     for i in imoveis:
-        if i.preco_m2:
+        if i.preco_m2 and not i.aviso:  # preço de ágio puxaria a média para baixo
             cidade = normalizar(i.cidade)
             por_cidade[(i.tipo, cidade)].append(i.preco_m2)
             if i.bairro:
@@ -42,7 +42,8 @@ def anotar(imoveis: list[Imovel]) -> list[dict]:
     por_bairro, por_cidade = _grupos(imoveis)
     resultado = []
     for imovel in imoveis:
-        ref, onde = _referencia(imovel, por_bairro, por_cidade) if imovel.preco_m2 else (None, "")
+        comparavel = imovel.preco_m2 and not imovel.aviso
+        ref, onde = _referencia(imovel, por_bairro, por_cidade) if comparavel else (None, "")
         abaixo = round((1 - imovel.preco_m2 / ref) * 100) if ref else None
         resultado.append({**imovel.para_dict(), "m2_referencia": ref, "referencia": onde, "abaixo_pct": abaixo})
     return resultado

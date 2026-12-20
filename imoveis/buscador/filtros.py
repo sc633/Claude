@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
+from . import avisos
 from .config import Config, Favorito
 from .modelos import Imovel
 from .texto import normalizar
@@ -69,6 +70,24 @@ def _mesmo_imovel(imovel: Imovel) -> tuple | None:
     return imovel.tipo, imovel.preco, imovel.area, imovel.quartos, bairro, normalizar(imovel.cidade)
 
 
+def _mesmo_anuncio(imovel: Imovel) -> tuple | None:
+    """Mesma fonte, título, preço e área: o anunciante publicou o mesmo imóvel de novo."""
+    titulo = normalizar(imovel.titulo)
+    if not titulo or not imovel.area:
+        return None
+    return imovel.fonte, titulo, imovel.preco, imovel.area
+
+
+def _chave_repetido(imovel: Imovel) -> tuple | str:
+    return _mesmo_imovel(imovel) or _mesmo_anuncio(imovel) or imovel.chave
+
+
+def sem_os_ja_presentes(guardados: Iterable[Imovel], atuais: Iterable[Imovel]) -> list[Imovel]:
+    """Tira dos anúncios guardados do histórico os que já vieram agora (mesmo com outro código)."""
+    presentes = {_chave_repetido(i) for i in atuais}
+    return [i for i in guardados if _chave_repetido(i) not in presentes]
+
+
 def _ordem_fonte(imovel: Imovel) -> int:
     return PREFERENCIA_FONTE.index(imovel.fonte) if imovel.fonte in PREFERENCIA_FONTE else len(PREFERENCIA_FONTE)
 
@@ -76,7 +95,7 @@ def _ordem_fonte(imovel: Imovel) -> int:
 def juntar_repetidos(imoveis: Iterable[Imovel]) -> list[Imovel]:
     escolhidos: dict = {}
     for imovel in sorted(imoveis, key=_ordem_fonte):
-        chave = _mesmo_imovel(imovel) or imovel.chave
+        chave = _chave_repetido(imovel)
         atual = escolhidos.get(chave)
         escolhidos[chave] = imovel if atual is None else atual.com(
             **{c: getattr(atual, c) or getattr(imovel, c) for c in CAMPOS_COMPLEMENTARES})
@@ -87,16 +106,30 @@ def juntar_repetidos(imoveis: Iterable[Imovel]) -> list[Imovel]:
 AREA_MAX = {"apartamento": 1000, "casa": 10000, "comercial": 50000, "terreno": 1_000_000}
 
 
-def com_area_plausivel(imovel: Imovel) -> Imovel:
+# Condomínio (mensal) e IPTU acima disso são outro valor digitado no campo errado.
+CUSTO_MAX = 10000
+CUSTO_MAX_FRACAO_PRECO = 0.02
+
+
+def _custo_plausivel(valor: int | None, preco: int) -> int | None:
+    if not valor or valor > CUSTO_MAX or valor > preco * CUSTO_MAX_FRACAO_PRECO:
+        return None
+    return valor
+
+
+def com_dados_plausiveis(imovel: Imovel) -> Imovel:
+    """Descarta área, condomínio e IPTU impossíveis (erro de digitação no anúncio)."""
     limite = AREA_MAX.get(imovel.tipo)
-    return imovel.com(area=None) if limite and imovel.area and imovel.area > limite else imovel
+    area = None if limite and imovel.area and imovel.area > limite else imovel.area
+    return imovel.com(area=area, condominio=_custo_plausivel(imovel.condominio, imovel.preco),
+                      iptu=_custo_plausivel(imovel.iptu, imovel.preco))
 
 
 def aplicar(imoveis: Iterable[Imovel], cfg: Config) -> list[Imovel]:
-    """Corrige áreas impossíveis, filtra, remove duplicados (inclusive entre fontes) e marca favoritos."""
-    unicos = juntar_repetidos(com_area_plausivel(i) for i in {i.chave: i for i in imoveis}.values())
+    """Corrige dados impossíveis, filtra, remove duplicados (inclusive entre fontes), marca favoritos e avisos."""
+    unicos = juntar_repetidos(com_dados_plausiveis(i) for i in {i.chave: i for i in imoveis}.values())
     filtrados = (i for i in unicos if passa_filtros(i, cfg))
-    return [i.com(favorito=favorito_de(i, cfg.favoritos)) for i in filtrados]
+    return [i.com(favorito=favorito_de(i, cfg.favoritos), aviso=avisos.aviso_de(i)) for i in filtrados]
 
 
 def ordenar(imoveis: Iterable[Imovel], cfg: Config) -> list[Imovel]:

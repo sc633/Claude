@@ -14,7 +14,7 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (86 passando em 16/12/2026).
+- Testes: `python -m pytest -q` em `imoveis/` (117 passando em 20/12/2026).
 
 ## Regras e decisões
 - Preferências do usuário (19/12/2026): até R$ 500 mil, só casa e apartamento, 2+ quartos,
@@ -31,6 +31,13 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
   (≥4 amostras) ou na cidade (≥5). Selo a partir de 20% abaixo; acima de 60% abaixo o site
   pede para conferir a área (quase sempre erro no anúncio). Áreas impossíveis para o tipo
   (`filtros.AREA_MAX`) são descartadas antes.
+- Avisos (`avisos.py`): ágio/repasse de financiamento e documentação irregular viram aviso no
+  cartão (nada é escondido) e ficam fora da média do bairro. "Pode ser financiada" NÃO é repasse.
+- Dados impossíveis são descartados em `filtros.com_dados_plausiveis`: área acima do limite do
+  tipo, condomínio/IPTU acima de R$ 10 mil ou de 2% do preço.
+- Repetidos: mesmo imóvel entre portais, mesmo anúncio republicado na mesma fonte (título +
+  preço + área) e cópia antiga guardada do histórico quando o anúncio volta com outro código.
+- OLX recebe a faixa de preço da busca na URL (`ps`/`pe`), para gastar menos páginas.
 - Branch padrão: `claude/github-mobile-setup-9owc69` (push nela publica o site).
 
 ## Situação (teste real no Actions em 16/12/2026)

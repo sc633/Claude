@@ -25,6 +25,7 @@ class Imovel:
     tipo_vendedor: str = ""  # "imobiliaria" | "particular" | ""
     foto: str = ""
     favorito: str = ""  # nome do favorito que casou, se houver
+    aviso: str = ""  # alerta mostrado no cartão (ágio, repasse...)
     primeiro_visto: str = ""
     ultimo_visto: str = ""
     preco_anterior: int | None = None

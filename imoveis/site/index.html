@@ -92,6 +92,8 @@
   .selo.baixa { background: #c4311e; color: #fff; }
   .selo.barato { background: #1d5a40; color: #fff; }
   .custos .alerta { color: var(--vermelho); font-weight: 600; }
+  .aviso-imovel { background: #fff1d6; color: #7a3d00; border-left: 4px solid #e08a00; font-size: 13px; font-weight: 600; padding: 7px 9px; border-radius: 6px; line-height: 1.35; }
+  @media (prefers-color-scheme: dark) { .aviso-imovel { background: #3a2a10; color: #ffcf8a; } }
   /* Preço como placa de "vende-se" */
   .placa { position: absolute; left: 12px; bottom: 12px; background: var(--placa); color: var(--placa-tinta); border-radius: 5px; overflow: hidden; box-shadow: 0 3px 10px rgb(0 0 0 / .32); border: 2px solid var(--placa-faixa); }
   .placa i { display: block; background: var(--placa-faixa); color: #fff; font: 800 11px/1 var(--display); letter-spacing: 1.6px; text-align: center; padding: 3px 8px 2px; font-style: normal; }
@@ -329,7 +331,8 @@ function card(a) {
   const sistema = $("sistema").value === "price" ? "Price" : "1ª SAC";
   const textoParcela = sim.pv === 0
     ? `<strong>À vista</strong>`
-    : `<strong>${brl.format(sim.valor)}/mês</strong><span>${sistema}, ${sim.n / 12} anos, entrada ${esc(curto(sim.entrada))}</span>`;
+    : `<strong>${brl.format(sim.valor)}/mês</strong><span>${sistema}, ${sim.n / 12} anos, entrada ${esc(curto(sim.entrada))}</span>`
+      + (a.condominio ? `<span>com condomínio: ${brl.format(sim.valor + a.condominio)}/mês</span>` : "");
   const local = [a.bairro, a.cidade].filter(Boolean).map(legivel).join(", ");
   const url = urlSegura(a.url);
   return `<article class="card">
@@ -343,6 +346,7 @@ function card(a) {
       <h3 class="titulo">${esc(legivel(a.titulo))}</h3>
       ${specs ? `<div class="specs">${specs}</div>` : ""}
       ${custos ? `<div class="custos">${custos}</div>` : ""}
+      ${a.aviso ? `<div class="aviso-imovel">⚠️ ${esc(a.aviso)}</div>` : ""}
       <div class="parcela">${textoParcela}</div>
       <div class="acoes">
         ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver no ${esc(NOME_FONTE[a.fonte] || "site")} ${ICONES.externo}</a>` : ""}

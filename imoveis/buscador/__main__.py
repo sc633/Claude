@@ -79,6 +79,7 @@ def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, deb
         mesclados = historico.mesclar(filtros.aplicar(brutos, cfg), anterior, hoje)
         vistos_agora = {i.chave for i in brutos}  # vieram agora, mesmo que fora do filtro
         mantidos = filtros.aplicar(historico.recentes_nao_vistos(mesclados, anterior, hoje, vistos_agora), cfg)
+        mantidos = filtros.sem_os_ja_presentes(mantidos, mesclados)  # republicado com outro código
         dados = montar_dados(cfg, filtros.ordenar(mesclados + mantidos, cfg), status, agora)
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "anuncios.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -40,6 +40,21 @@ def url_pagina(url_busca: str, pagina: int) -> str:
     return urlunsplit(partes._replace(query=urlencode(params)))
 
 
+def com_faixa_de_preco(url_busca: str, preco_min: int | None, preco_max: int | None) -> str:
+    """Põe o preço mínimo (ps) e máximo (pe) da busca na URL, se ela ainda não tiver.
+
+    Sem isso a OLX devolve imóveis de qualquer preço e as páginas acabam antes dos que cabem
+    no orçamento; menos páginas também quer dizer menos chance de bloqueio.
+    """
+    partes = urlsplit(url_busca)
+    params = parse_qsl(partes.query)
+    nomes = {k for k, _ in params}
+    for nome, valor in (("ps", preco_min), ("pe", preco_max)):
+        if valor and nome not in nomes:
+            params.append((nome, str(valor)))
+    return urlunsplit(partes._replace(query=urlencode(params)))
+
+
 def _buscar_lista_anuncios(no):
     """Procura recursivamente uma lista de dicts com 'listId' e 'subject'."""
     if isinstance(no, list):
@@ -158,6 +173,7 @@ def coletar(cliente, opcoes: dict, debug) -> list[Imovel]:
     falhas: list[Exception] = []
     for n, entrada in enumerate(opcoes.get("urls") or [], start=1):
         url_busca = entrada["url"] if isinstance(entrada, dict) else entrada
+        url_busca = com_faixa_de_preco(url_busca, opcoes.get("preco_min"), opcoes.get("preco_max"))
         paginas = int((entrada.get("paginas") if isinstance(entrada, dict) else None) or opcoes.get("paginas", 5))
         for pagina in range(1, paginas + 1):
             try:
