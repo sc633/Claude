@@ -118,6 +118,7 @@
   .selo.fav { color: #8a3f00; }
   .selo.novo { background: var(--novo); color: #fff; }
   .selo.baixa { background: #c4311e; color: #fff; }
+  .aviso-carro { background: #fff1d6; color: #7a3d00; border-left: 4px solid #e08a00; font-size: 13px; font-weight: 600; padding: 7px 9px; border-radius: 6px; line-height: 1.35; }
   .adesivo { position: absolute; left: 12px; bottom: 12px; background: var(--adesivo); color: var(--adesivo-tinta); font: 800 30px/1 var(--display); padding: 6px 12px 5px; border-radius: 6px; transform: rotate(-2.5deg); box-shadow: 0 3px 10px rgb(0 0 0 / .3); letter-spacing: .3px; }
   .adesivo small { display: block; font-size: 12px; font-weight: 700; text-decoration: line-through; opacity: .7; margin-bottom: 2px; }
   .corpo { padding: 12px 14px 14px; display: grid; gap: 8px; flex: 1; align-content: start; }
@@ -342,6 +343,7 @@ function card(a) {
     <div class="corpo">
       <h3 class="titulo">${esc(legivel(a.titulo))}</h3>
       <div class="specs">${specs}</div>
+      ${a.aviso ? `<div class="aviso-carro">⚠️ ${esc(a.aviso)}</div>` : ""}
       <div class="parcela">${textoParcela}</div>
       <div class="acoes">
         ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anúncio no ${esc(NOME_FONTE[a.fonte] || "site da loja")} ${ICONES.externo}</a>` : ""}
@@ -378,6 +380,7 @@ function cardLoja(l) {
   return `<article class="loja">
     <h3>${esc(legivel(l.nome))}</h3>
     <div class="tipo">${esc(tipo)}${l.seguidores ? `, ${Number(l.seguidores).toLocaleString("pt-BR")} seguidores` : ""}</div>
+    ${l.alerta ? `<div class="aviso-loja">⚠️ ${esc(l.alerta)}</div>` : ""}
     ${l.fora_do_ramo ? `<div class="aviso-loja">A bio do Instagram não fala de carros. Confira antes de ir.</div>` : ""}
     ${l.bio ? `<p class="bio">${esc(l.bio)}</p>` : ""}
     ${local ? `<a class="endereco" href="${mapa}" target="_blank" rel="noopener noreferrer">${ICONE_MAPA}${esc(local)}</a>` : (l.endereco ? `<div class="tipo">${esc(l.endereco)}</div>` : "")}

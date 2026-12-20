@@ -18,6 +18,11 @@
 - Não existe o recurso de ocultar anúncio: o dono não quer (pedido de 15/12/2026).
 - Anúncios repetidos em várias fontes viram um só (mesmo vendedor, ano e preço).
 
+## Avisos (sem esconder nada)
+- `buscador/avisos.py` marca repasse/consórcio (palavras no título, "42x1390"), preço abaixo
+  de 55% da mediana de carros iguais (marca + modelo + ano, mínimo 4) e loja com `alerta`.
+- Repasse: o preço anunciado costuma ser só a entrada. Ex.: Onix 2018 com 14.900 + 42x1.390 = R$ 73 mil.
+
 ## Pedido em aberto: nota e opinião por carro
 - Nota de 0 a 10 com: comparação com a FIPE, km por ano, problemas crônicos do modelo,
   descrição do anúncio e experiência dos donos. Pedido em 15/12/2026, ainda não feito.

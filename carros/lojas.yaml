@@ -181,3 +181,6 @@ multimarcas:
   - nome: VT Veículos
     endereco: Paraopeba
     apelidos: [vt veiculos]
+  - nome: CredH
+    alerta: "Especialista em repasse de consórcio: o preço anunciado costuma ser só a entrada. Some as parcelas antes de decidir."
+    apelidos: [credh, cred h, credh veiculos, credh automoveis]

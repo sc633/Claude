@@ -25,6 +25,7 @@ class Anuncio:
     primeiro_visto: str = ""
     ultimo_visto: str = ""
     preco_anterior: int | None = None
+    aviso: str = ""  # repasse, preço suspeito ou alerta da loja
 
     @property
     def chave(self) -> str:

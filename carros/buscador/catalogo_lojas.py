@@ -8,7 +8,7 @@ import yaml
 from .modelos import Anuncio
 from .texto import normalizar
 
-CAMPOS = ("nome", "endereco", "telefone", "instagram", "facebook", "site")
+CAMPOS = ("nome", "endereco", "telefone", "instagram", "facebook", "site", "alerta")
 
 
 def carregar(caminho: str | Path) -> list[dict]:

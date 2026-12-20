@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import catalogo_lojas, filtros, historico
+from . import avisos, catalogo_lojas, filtros, historico
 from .config import Config, carregar
 from .fontes import FONTES, instagram
 from .http import Cliente
@@ -102,7 +102,7 @@ def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, deb
         vistos_agora = {a.chave for a in brutos}  # vieram agora, mesmo que fora do filtro
         mantidos = filtros.aplicar(historico.recentes_nao_vistos(mesclados, anterior, hoje, vistos_agora), cfg)
         mesclados = mesclados + mantidos
-        dados = montar_dados(cfg, filtros.ordenar(mesclados, cfg), status, agora, catalogo)
+        dados = montar_dados(cfg, avisos.marcar(filtros.ordenar(mesclados, cfg), catalogo), status, agora, catalogo)
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "anuncios.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     shutil.copytree(PASTA_SITE, saida, dirs_exist_ok=True)

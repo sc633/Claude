@@ -1,5 +1,9 @@
 # Diário (mais recente em cima)
 
+## 20/12/2026
+- Avisos de repasse/consórcio e de preço suspeito nos anúncios; CredH com alerta de loja.
+- 121 testes passando.
+
 ## 18/12/2026
 - Memória reorganizada como palácio: portão (`CLAUDE.md`) e salas em `memoria/`.
 - 9 lojas descobertas nos anúncios e cadastradas (44 no total).
