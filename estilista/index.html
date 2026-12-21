@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meu estilista pessoal</title>
-<meta name="claude:search" content="Guia de estilo masculino com combinações de cores e vinte e nove looks ilustrados, filtráveis por ocasião e com favoritos. Tem um montador de look completo (peça de cima, de baixo, tênis ou mocassim, sobrecamisa ou blazer e boné) que avalia a combinação e um botão que sorteia looks que combinam. Inclui uma seção de peças old money e esporte fino da SHEIN com links, regras de cor, teste de subtom de pele e lista de compras. Parece um lookbook de loja masculina casual e streetwear.">
+<meta name="claude:search" content="Guia de estilo masculino com combinações de cores e ilustrações realistas de peças, com textura de tecido e sombra, em vinte e nove looks ilustrados, filtráveis por ocasião e com favoritos. Tem um montador de look completo (peça de cima, de baixo, tênis ou mocassim, sobrecamisa ou blazer e boné) que avalia a combinação e um botão que sorteia looks que combinam. Inclui uma seção de peças old money e esporte fino da SHEIN com links, regras de cor, teste de subtom de pele e lista de compras. Parece um lookbook de loja masculina casual e streetwear.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap">
 <style>
@@ -101,6 +101,21 @@ footer{font-size:14px;color:var(--mut)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gH" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity=".07"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
+<linearGradient id="gV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+<linearGradient id="gShoe" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>
+<radialGradient id="gBtn" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+<pattern id="pPique" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><circle cx="1.3" cy="1.3" r=".45" fill="#000" fill-opacity=".08"/></pattern>
+<pattern id="pRib" width="2.2" height="4" patternUnits="userSpaceOnUse"><rect width=".9" height="4" fill="#000" fill-opacity=".16"/></pattern>
+<pattern id="pJac" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M3 .6 L5.4 3 L3 5.4 L.6 3Z" fill="none" stroke="#000" stroke-opacity=".14" stroke-width=".6"/></pattern>
+<pattern id="pSeer" width="5" height="8" patternUnits="userSpaceOnUse"><rect width="2.5" height="8" fill="#000" fill-opacity=".07"/><path d="M0 2 Q1.2 3 2.5 2 M0 6 Q1.2 7 2.5 6" stroke="#000" stroke-opacity=".09" fill="none" stroke-width=".5"/></pattern>
+<pattern id="pStripe" width="6" height="10" patternUnits="userSpaceOnUse"><rect width="2" height="10" fill="#fff" fill-opacity=".72"/></pattern>
+<pattern id="pDenim" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="1" height="2.4" fill="#fff" fill-opacity=".1"/></pattern>
+<pattern id="pTwill" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width=".8" height="3" fill="#000" fill-opacity=".06"/></pattern>
+<pattern id="pCable" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M3.5 0 Q10.5 3.5 3.5 7 Q-3.5 10.5 3.5 14 M10.5 0 Q3.5 3.5 10.5 7 Q17.5 10.5 10.5 14" fill="none" stroke="#000" stroke-opacity=".17" stroke-width="1.4"/><path d="M0 0 V14" stroke="#000" stroke-opacity=".1"/></pattern>
+<filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="2"/></filter>
+</defs></svg>
 
 <header class="band hero">
   <div class="wrap">
@@ -239,31 +254,71 @@ const SH={
  mocassim:{c:'mocassim marrom',n:'Mocassim penny masculino',cor:'marrom',cat:'Calçado',info:'Há versões em marrom e cinza, algumas com couro legítimo e notas perto de 4,9. Avaliadores sugerem pedir um número menor.',u:'https://m.shein.tw/Men%20Loafers-p-18632246.html'}
 };
 
-/* desenho das peças */
-const S='stroke="#0003" stroke-width="1.5"';
-const body=c=>`<path d="M60 40 L80 30 Q100 42 120 30 L140 40 L160 62 L144 76 L136 68 L136 120 L64 120 L64 68 L56 76 L40 62 Z" fill="${c}" ${S}/><path d="M64 70 L64 120 L76 120 L74 72Z" fill="#00000012"/>`;
+/* desenho das peças: estilo foto de catálogo */
+const sh=(h,a)=>{const n=parseInt(h.slice(1),16),t=a<0?0:255,p=Math.abs(a),f=v=>Math.round(v+(t-v)*p);return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const ST='stroke="#000" stroke-opacity=".22" stroke-width=".8"';
+const ln=(d,o=.12,w=.9,extra='')=>`<path d="${d}" fill="none" stroke="#000" stroke-opacity="${o}" stroke-width="${w}" ${extra}/>`;
+const stitch=(d,o=.22)=>ln(d,o,.6,'stroke-dasharray="1.6 1.4"');
+const shade=d=>`<path d="${d}" fill="url(#gH)"/><path d="${d}" fill="url(#gV)"/>`;
+const btn=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="1.9" fill="${sh(c,.35)}" ${ST}/><circle cx="${x}" cy="${y}" r="1.9" fill="url(#gBtn)"/>`;
+const BODY='M78 30 Q100 37 122 30 L139 35 Q151 39 157 52 L163 71 L148 77 L139 64 L138 92 Q139 108 137 122 Q100 128 63 122 Q61 108 62 92 L61 64 L52 77 L37 71 L43 52 Q49 39 61 35 Z';
+const garment=(c,tex)=>`<path d="${BODY}" fill="${c}" ${ST}/>${tex?`<path d="${BODY}" fill="url(#${tex})"/>`:''}${shade(BODY)}<path d="M84 30.5 Q100 23 116 30.5 Q100 35 84 30.5Z" fill="${sh(c,-.4)}"/>${ln('M61 36 Q63 50 61 64 M139 36 Q137 50 139 64',.16)}${ln('M68 72 Q72 94 69 118 M132 72 Q128 94 131 118 M86 98 Q93 103 101 100 M108 84 Q114 88 120 86',.08,1.3)}${stitch('M64 119 Q100 125 136 119 M40.5 67.5 L53.5 73.5 M159.5 67.5 L146.5 73.5')}`;
+const COL='M99.5 39 L84 28.5 L79.5 32 L90 49 Z M100.5 39 L116 28.5 L120.5 32 L110 49 Z';
+const shirtTop=(c,tex)=>garment(c,tex)+`<path d="M84 29 Q100 22 116 29 L115 32 Q100 26 85 32Z" fill="${sh(c,-.12)}" ${ST}/>${ln('M100 38 L100 125',.25,.8)}${stitch('M97.5 38 L97.5 124')}${[46,62,78,94,110].map(y=>btn(100,y,c)).join('')}<path d="${COL}" fill="${c}" ${ST}/>${tex?`<path d="${COL}" fill="url(#${tex})"/>`:''}<path d="${COL}" fill="url(#gV)"/>${ln('M107 55 L121 55 L121 68 Q114 71 107 68 Z',.2,.7)}`;
+const PCOL='M99 35 L82.5 28.5 L79 31.5 L88.5 47 Z M101 35 L117.5 28.5 L121 31.5 L111.5 47 Z';
 const tops={
- tee:{n:'Camiseta',d:c=>body(c)+`<path d="M80 30 Q100 46 120 30" fill="none" stroke="#0004" stroke-width="2"/>`},
- polo:{n:'Polo',d:c=>body(c)+`<path d="M92 36 L100 60 L108 36" fill="none" stroke="#0004" stroke-width="1.5"/><path d="M80 30 L92 44 L100 36 L108 44 L120 30" fill="${c}" stroke="#0004" stroke-width="1.5"/><circle cx="100" cy="48" r="1.6" fill="#0005"/>`},
- camisa:{n:'Camisa',d:c=>body(c)+`<line x1="100" y1="42" x2="100" y2="120" stroke="#0003" stroke-width="1.5"/>${[58,78,98].map(y=>`<circle cx="100" cy="${y}" r="1.8" fill="#0005"/>`).join('')}<path d="M84 31 L100 46 L116 31 L110 28 L100 38 L90 28Z" fill="${c}" stroke="#0004" stroke-width="1.5"/>`},
- moletom:{n:'Moletom',d:c=>body(c)+`<path d="M78 32 Q100 10 122 32 Q100 50 78 32Z" fill="${c}" stroke="#0004" stroke-width="1.5"/><rect x="80" y="92" width="40" height="18" rx="4" fill="none" stroke="#0004" stroke-width="1.5"/><rect x="64" y="114" width="72" height="6" fill="#00000018"/>`}
+ tee:{n:'Camiseta',d:c=>garment(c)+`<path d="M83.5 30 Q100 41 116.5 30" fill="none" stroke="${sh(c,-.14)}" stroke-width="3.6"/>${stitch('M85 32.5 Q100 42 115 32.5')}`},
+ polo:{n:'Polo',d:(c,tx)=>{const t=tx||'pPique';return garment(c,t)+`<path d="M95.5 34 L104.5 34 L104.5 63 L95.5 63 Z" fill="${c}" ${ST}/><path d="M95.5 34 L104.5 34 L104.5 63 L95.5 63 Z" fill="url(#${t})"/>${btn(100,44,c)}${btn(100,55,c)}<path d="M84 29 Q100 22 116 29 L115 32 Q100 26 85 32Z" fill="${sh(c,-.12)}"/><path d="${PCOL}" fill="${sh(c,.06)}" ${ST}/><path d="${PCOL}" fill="url(#gV)"/><path d="M38.5 69 L52.5 75.5 L54 72.5 L40.5 66 Z M161.5 69 L147.5 75.5 L146 72.5 L159.5 66 Z" fill="url(#pRib)"/>`}},
+ camisa:{n:'Camisa',d:(c,tx)=>shirtTop(c,tx)},
+ moletom:{n:'Moletom',d:c=>`<path d="M79 33 Q100 4 121 33 Q100 44 79 33Z" fill="${sh(c,-.18)}" ${ST}/>`+garment(c)+`<path d="M82 31 Q100 12 118 31 Q100 40 82 31Z" fill="${sh(c,-.3)}"/><path d="M80.5 31.5 Q100 45 119.5 31.5" fill="none" stroke="${sh(c,-.1)}" stroke-width="3"/><path d="M95 37 L94 56 M105 37 L106 56" stroke="${sh(c,.45)}" stroke-width="1.4" stroke-linecap="round"/><path d="M78 95 L122 95 L128 117 L72 117 Z" fill="${sh(c,-.04)}" ${ST}/>${ln('M80 97 L74 116 M120 97 L126 116',.15,.8)}<path d="M63 114.5 Q100 121 137 114.5 L137 122 Q100 128 63 122Z" fill="url(#pRib)"/>`}
 };
+tops.listrada={n:'Listrada',d:c=>shirtTop(c,'pStripe')};
+const VEST='M67 40 L86 34 L100 70 L114 34 L133 40 Q135 56 136 70 L137 122 Q100 128 63 122 L64 70 Q65 56 67 40Z';
+const vest=c=>`<path d="${VEST}" fill="${c}" ${ST}/><path d="${VEST}" fill="url(#pCable)"/>${shade(VEST)}<path d="M86 34 L100 70 L114 34" fill="none" stroke="${sh(c,-.12)}" stroke-width="3.2"/><path d="M63.5 114 Q100 120 136.5 114 L137 122 Q100 128 63 122Z" fill="url(#pRib)"/>`;
+tops.colete={n:'Colete tricô',d:c=>shirtTop(C.branco)+vest(c)};
+
+const LL='M66 124 L100 124 L98.5 148 L95 219 L61 219 L63 168 Z',LR='M100 124 L134 124 L137 168 L139 219 L105 219 L101.5 148 Z';
+const SL='M66 124 L100 124 L98.5 148 L95 176 L62.5 176 Z',SR='M100 124 L134 124 L137.5 176 L105 176 L101.5 148 Z';
+const SKIN='M67 170 L93 170 L90 223 L72 223Z M107 170 L133 170 L128 223 L110 223Z';
+const pants=(c,o)=>{
+ const[l,r]=o.short?[SL,SR]:[LL,LR],tex=o.jeans?'pDenim':o.tailored?'pTwill':null;
+ let s=o.short?`<path d="${SKIN}" fill="#c69c7c"/><path d="${SKIN}" fill="url(#gH)"/>`:'';
+ s+=[l,r].map(d=>`<path d="${d}" fill="${c}" ${ST}/>${tex?`<path d="${d}" fill="url(#${tex})"/>`:''}<path d="${d}" fill="url(#gH)"/><path d="${d}" fill="url(#gV)"/>`).join('');
+ s+=`<path d="M66 124 L134 124 L134.4 131.5 L65.6 131.5Z" fill="${sh(c,-.1)}" ${ST}/>`;
+ if(o.belt)s+=`<rect x="65.7" y="125.6" width="68.6" height="4.8" fill="${o.belt}"/><rect x="65.7" y="125.6" width="68.6" height="4.8" fill="url(#gV)"/><rect x="95.5" y="124.6" width="9" height="6.8" rx="1" fill="none" stroke="#cdb57a" stroke-width="1.3"/>`;
+ s+=[72,89,111,128].map(x=>`<rect x="${x}" y="123.2" width="2.6" height="9" rx=".6" fill="${sh(c,-.06)}" ${ST}/>`).join('');
+ s+=ln('M100 131.5 L100 146 Q100 150 96.5 150.5',.28,.8);
+ if(o.jeans){const g='stroke="#c8893a" stroke-opacity=".8" stroke-width=".7" stroke-dasharray="1.6 1.2" fill="none"';s+=`<path d="M103 132 L103 145 Q103 151 98.5 151.5 M67.5 132 Q71.5 144 84 141 M132.5 132 Q128.5 144 116 141" ${g}/><circle cx="84" cy="141" r=".9" fill="#d9b26b"/><circle cx="116" cy="141" r=".9" fill="#d9b26b"/>${ln('M68 132 Q72 145 85 141 M132 132 Q128 145 115 141',.25,.7)}`}
+ else s+=ln('M69 132 L78 149 M131 132 L122 149',.28,.8);
+ if(o.tailored&&!o.short)s+=`<path d="M80.5 132 L78.5 219 M119.5 132 L121.5 219" stroke="#fff" stroke-opacity=".22" stroke-width="1"/>${ln('M82 132 L80 219 M118 132 L120 219',.08,1)}${ln('M76 133 L77 141 M124 133 L123 141',.14,.7)}`;
+ if(o.cargo)s+=`<path d="M59.5 156 L72 156 L72.5 182 L60.5 182 Z M140.5 156 L128 156 L127.5 182 L139.5 182 Z" fill="${sh(c,-.04)}" ${ST}/><path d="M59.3 154 L72.3 154 L72.4 161 L59.6 161 Z M140.7 154 L127.7 154 L127.6 161 L140.4 161 Z" fill="${sh(c,-.1)}" ${ST}/>`;
+ if(!o.short)s+=ln('M66 178 Q74 181 84 177 M116 177 Q126 181 134 178 M61 215.5 Q78 212 95 215.5 M105 215.5 Q122 212 139 215.5',.09,1.1);
+ return s};
 const bots={
- calca:{n:'Calça reta',d:c=>`<path d="M66 124 L134 124 L138 214 L108 214 L100 150 L92 214 L62 214 Z" fill="${c}" ${S}/><path d="M66 124 L134 124 L134 130 L66 130Z" fill="#00000018"/>`},
- cargo:{n:'Cargo',d:c=>bots.calca.d(c)+`<rect x="64" y="160" width="17" height="21" rx="2" fill="#00000010" stroke="#0004" stroke-width="1.5"/><rect x="119" y="160" width="17" height="21" rx="2" fill="#00000010" stroke="#0004" stroke-width="1.5"/>`},
- alfaiataria:{n:'Alfaiataria',d:c=>bots.calca.d(c)+`<path d="M80 132 L80 212 M120 132 L120 212" stroke="#ffffff30" stroke-width="1.5"/><path d="M68 130 L76 146 M132 130 L124 146" stroke="#0004" stroke-width="1.5"/>`},
- bermuda:{n:'Bermuda',d:c=>`<path d="M70 172 L90 172 L86 222 L72 222Z M110 172 L130 172 L128 222 L114 222Z" fill="#b98e6e" stroke="#0002"/><path d="M66 124 L134 124 L138 174 L106 174 L100 146 L94 174 L62 174 Z" fill="${c}" ${S}/><path d="M66 124 L134 124 L134 130 L66 130Z" fill="#00000018"/>`}
+ calca:{n:'Calça reta',d:(c,o)=>pants(c,o)},
+ alfaiataria:{n:'Alfaiataria',d:(c,o)=>pants(c,{...o,tailored:1,jeans:0})},
+ cargo:{n:'Cargo',d:(c,o)=>pants(c,{...o,cargo:1})},
+ bermuda:{n:'Bermuda',d:(c,o)=>pants(c,{...o,short:1})}
 };
-const one=(c,s,d)=>`<path d="M56 226 Q60 216 76 218 L94 224 Q98 232 94 236 L54 236 Q50 232 56 226Z" fill="${c}" stroke="#0003"/><rect x="52" y="234" width="44" height="5" rx="2" fill="${s}" stroke="#0003"/>${d?`<path d="M64 228 L86 226" stroke="${d}" stroke-width="3"/>`:''}`;
-const loafer=c=>`<path d="M54 230 Q58 222 74 223 L92 227 Q98 232 95 237 L54 237 Q51 234 54 230Z" fill="${c}" stroke="#0004"/><rect x="53" y="236" width="43" height="3" rx="1" fill="#2a1d14"/><path d="M68 225 L84 228" stroke="#00000055" stroke-width="2.5"/>`;
-const shoe=(c,d,t)=>{const s=c==='preto'?'#2a2a2a':'#fafafa',f=t==='mocassim'?()=>loafer(C[c]):()=>one(C[c],s,d&&C[d]);return `<g>${f()}</g><g transform="translate(52 0)">${f()}</g>`};
-const vest=c=>`<path d="M68 40 L88 34 L100 66 L112 34 L132 40 L134 72 L136 120 L64 120 L66 72Z" fill="${c}" ${S}/><path d="M64 112 L136 112" stroke="#0003" stroke-width="6"/><path d="M84 74 Q80 92 84 110 M116 74 Q120 92 116 110" fill="none" stroke="#0003" stroke-width="3"/>`;
-const blazer=c=>`<path d="M58 38 L80 28 L92 34 L100 86 L100 124 L62 124 L62 70 L54 78 L36 62 Z" fill="${c}" ${S}/><path d="M142 38 L120 28 L108 34 L100 86 L100 124 L138 124 L138 70 L146 78 L164 62 Z" fill="${c}" ${S}/><path d="M80 30 L92 58 L86 62 L100 86 M120 30 L108 58 L114 62 L100 86" fill="none" stroke="#0004" stroke-width="1.5"/><circle cx="100" cy="98" r="2.2" fill="#0006"/><path d="M114 70 L128 70" stroke="#0004" stroke-width="1.5"/>`;
-const jacket=c=>`<path d="M58 38 L80 28 L90 34 L90 124 L62 124 L62 70 L54 78 L36 62 Z" fill="${c}" ${S}/><path d="M142 38 L120 28 L110 34 L110 124 L138 124 L138 70 L146 78 L164 62 Z" fill="${c}" ${S}/><rect x="68" y="66" width="14" height="12" rx="2" fill="none" stroke="#0004" stroke-width="1.5"/><rect x="118" y="66" width="14" height="12" rx="2" fill="none" stroke="#0004" stroke-width="1.5"/>`;
-const cap=c=>`<path d="M146 22 Q164 2 182 22 L192 25 L146 25Z" fill="${C[c]}" stroke="#0003"/>`;
-tops.listrada={n:'Listrada',d:c=>tops.camisa.d(c)+`<g stroke="#ffffffb0" stroke-width="2">${[70,78,86,94,106,114,122,130].map(x=>`<line x1="${x}" y1="44" x2="${x}" y2="119"/>`).join('')}</g>`};
-tops.colete={n:'Colete tricô',d:c=>tops.camisa.d(C.branco)+vest(c)};
-const draw=L=>(bots[L.bt].d(C[L.bc]))+tops[L.tt].d(C[L.tc])+(L.jk?(L.jt==='blazer'?blazer:jacket)(C[L.jk]):'')+shoe(L.sc,L.det,L.ss)+(L.cap?cap(L.cap):'');
+
+const SNK='M-20 -6 Q-18 -15 -6 -15 L6 -12 Q16 -9 20 -3 Q22 1 20 3 L-21 3 Q-23 -2 -20 -6Z';
+const sneaker=(c,sole,det)=>`<path d="${SNK}" fill="${c}" ${ST}/><path d="${SNK}" fill="url(#gShoe)"/>${det?`<path d="M-13 -1 Q0 -10 12 -3" stroke="${det}" stroke-width="2.6" fill="none"/>`:''}${ln('M8 -10 Q16 -6 19 1',.18,.7)}${ln('M-5 -14 L1 -11.5 M-2 -14.5 L4 -12 M1 -14 L6 -11',.35,.8)}<path d="M-22.5 2 L21.5 2 Q23.5 4.6 20.5 7 L-21.5 7 Q-24.5 4.6 -22.5 2Z" fill="${sole}" ${ST}/>${ln('M-22 4.5 L21.5 4.5',.12,.5)}`;
+const LOF='M-21 -3 Q-20 -10 -8 -11 L8 -9 Q18 -7 21 -1 Q22 2 20 3 L-21 3 Q-23 0 -21 -3Z';
+const loafer=c=>`<path d="${LOF}" fill="${c}" ${ST}/><path d="${LOF}" fill="url(#gShoe)"/><path d="M-5 -9.6 Q4 -5.5 13 -7.6" stroke="${sh(c,-.35)}" stroke-width="2.2" fill="none"/><path d="M2 -7.4 Q4 -6.2 6 -7" stroke="#000" stroke-opacity=".5" stroke-width="1"/>${stitch('M-20 1.4 L20 1.4',.3)}<path d="M-22 3 L21 3 L21 5.2 L-22 5.2Z" fill="#2a1d14"/><path d="M-22 3 L-14 3 L-14 6.6 L-22 6.6Z" fill="#3b2a1e"/>`;
+const shoe=(c,d,t)=>{const s=c==='preto'?'#2b2b2b':'#f8f8f6',f=t==='mocassim'?loafer(C[c]):sneaker(C[c],s,d&&C[d]);return `<g transform="translate(78 232)">${f}</g><g transform="translate(123 232)">${f}</g>`};
+
+const LJ='M61 35 L80 28 L88.5 34 L89.5 126 Q74 128.5 61 124 Q60 108 61 92 L60 64 L51 88 L35 82 L42 52 Q48 39 61 35Z';
+const LB='M61 35 L80 28 L90 36 L100 93 L100 126 Q78 129.5 61 124 Q60 108 61 92 L60 64 L53 93 L38 91 L42 52 Q48 39 61 35Z';
+const mirror=s=>`<g>${s}</g><g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+const jacket=c=>mirror(`<path d="${LJ}" fill="${c}" ${ST}/>${shade(LJ)}<path d="M80 28 L88.5 34 L86 47 L75 38 Z" fill="${sh(c,-.1)}" ${ST}/><path d="M67 58 L83 58 L83 74 Q75 76 67 74 Z" fill="none" ${ST}/><path d="M66.6 56 L83.4 56 L83.4 62 L66.6 62 Z" fill="${sh(c,-.06)}" ${ST}/>${btn(75,59,c)}${btn(86.5,64,c)}${btn(86.5,84,c)}${btn(86.5,104,c)}${stitch('M87 35 L88 125')}${ln('M40 78 L52 84',.2,.8)}`);
+const blazer=c=>`<path d="M90 36 L100 93 L110 36 Z" fill="#00000022"/>`+mirror(`<path d="${LB}" fill="${c}" ${ST}/>${shade(LB)}<path d="M80 28 L90 36 L100 93 L92 66 L84 61.5 L86.5 50 Z" fill="${sh(c,-.09)}" ${ST}/>${ln('M86.5 50 L84 61.5',.3,.7)}${ln('M69 62.5 L81 61.5',.3,1)}<path d="M66 107.5 L84 107.5 L84 113 L66 113Z" fill="${sh(c,-.05)}" ${ST}/>${ln('M40 86 L53 90',.2,.8)}`)+btn(100,103,'#555555');
+const cap=c=>`<path d="M146 24 Q147 6 164 5 Q181 6 182 24 Z" fill="${C[c]}" ${ST}/><path d="M146 24 Q147 6 164 5 Q181 6 182 24 Z" fill="url(#gH)"/><path d="M146 24 L194 24 Q196 27 190 28 L146 27 Z" fill="${sh(C[c],-.12)}" ${ST}/><circle cx="164" cy="5.5" r="1.4" fill="${sh(C[c],-.2)}"/>${ln('M164 6 Q160 14 158 24 M164 6 Q170 14 172 24',.15,.6)}`;
+const draw=L=>{
+ const o={jeans:['jeansE','jeansC'].includes(L.bc),belt:L.ss==='mocassim'?C[L.sc]:null};
+ const top=tops[L.tt].d(C[L.tc],L.tx),bot=bots[L.bt].d(C[L.bc],o);
+ const tuck=(L.bt==='alfaiataria'||L.ss==='mocassim')&&L.tt!=='moletom';
+ return `<ellipse cx="100" cy="240" rx="58" ry="4" fill="#000" fill-opacity=".18" filter="url(#soft)"/>`+(tuck?top+bot:bot+top)+(L.jk?(L.jt==='blazer'?blazer:jacket)(C[L.jk]):'')+shoe(L.sc,L.det,L.ss)+(L.cap?cap(L.cap):'');
+};
 const svg=(inner,label)=>`<svg viewBox="0 0 200 250" role="img" aria-label="${label}">${inner}</svg>`;
 
 /* avaliação */
@@ -299,14 +354,14 @@ const judge=L=>{
 const looks=[
  {id:'hi1',n:'HIMLAND alfaiataria ajustada',tags:['padrao','old','himland','trabalho'],o:'Trabalho, igreja, evento',p:['Polo texturizada branca','Calça de alfaiataria reta HIMLAND chumbo','Mocassim preto e cinto preto'],L:{tt:'polo',tc:'branco',bt:'alfaiataria',bc:'chumbo',sc:'preto',ss:'mocassim'},why:'Exatamente o seu padrão: polo com textura, alfaiataria reta, sapato e cinto da mesma cor.',shein:['polo3','ip1']},
  {id:'hi2',n:'HIMLAND risca de giz',tags:['padrao','himland','noite','trabalho'],o:'Reunião, jantar',p:['Polo texturizada marinho','Calça risca de giz HIMLAND','Mocassim preto'],L:{tt:'polo',tc:'marinho',bt:'alfaiataria',bc:'chumbo',sc:'preto',ss:'mocassim'},why:'Calça com listra pede parte de cima lisa. Marinho com cinza é sóbrio e elegante.',shein:['polo2','ip2']},
- {id:'hi3',n:'HIMLAND seersucker',tags:['padrao','old','himland','calor'],o:'Casamento de dia, almoço de verão',p:['Camisa seersucker off-white HIMLAND','Calça HUEFORM marrom com pregas','Mocassim marrom'],L:{tt:'camisa',tc:'offwhite',bt:'alfaiataria',bc:'marrom',sc:'marrom',ss:'mocassim'},why:'Textura do seersucker com marrom: verão old money sem esforço.',shein:['ic1','hp1','mocassim']},
+ {id:'hi3',n:'HIMLAND seersucker',tags:['padrao','old','himland','calor'],o:'Casamento de dia, almoço de verão',p:['Camisa seersucker off-white HIMLAND','Calça HUEFORM marrom com pregas','Mocassim marrom'],L:{tx:'pSeer',tt:'camisa',tc:'offwhite',bt:'alfaiataria',bc:'marrom',sc:'marrom',ss:'mocassim'},why:'Textura do seersucker com marrom: verão old money sem esforço.',shein:['ic1','hp1','mocassim']},
  {id:'hi4',n:'HIMLAND fim de semana',tags:['himland','calor','dia'],o:'Praia, viagem',p:['Camisa listrada azul HIMLAND','Calça cáqui toque de linho HIMLAND','Tênis branco liso'],L:{tt:'listrada',tc:'azulC',bt:'calca',bc:'caqui',sc:'branco'},why:'Azul-claro com cáqui é complementar e fresco. Versão relaxada do seu estilo.',shein:['ic2','ip4']},
- {id:'hu1',n:'HUEFORM branco e marrom',tags:['padrao','old','hueform','trabalho'],o:'Almoço, igreja, esporte fino',p:['Camisa branca texturizada HUEFORM','Calça marrom com pregas HUEFORM','Mocassim marrom'],L:{tt:'camisa',tc:'branco',bt:'alfaiataria',bc:'marrom',sc:'marrom',ss:'mocassim'},why:'Branco com marrom é o par mais old money que existe. Camisa para dentro, cinto marrom.',shein:['hc1','hp1','mocassim']},
+ {id:'hu1',n:'HUEFORM branco e marrom',tags:['padrao','old','hueform','trabalho'],o:'Almoço, igreja, esporte fino',p:['Camisa branca texturizada HUEFORM','Calça marrom com pregas HUEFORM','Mocassim marrom'],L:{tx:'pJac',tt:'camisa',tc:'branco',bt:'alfaiataria',bc:'marrom',sc:'marrom',ss:'mocassim'},why:'Branco com marrom é o par mais old money que existe. Camisa para dentro, cinto marrom.',shein:['hc1','hp1','mocassim']},
  {id:'hu2',n:'HUEFORM resort azul',tags:['padrao','old','hueform','calor'],o:'Praia, casamento de dia, viagem',p:['Camisa listrada azul e branca HUEFORM','Calça branca reta HUEFORM','Mocassim marrom ou tênis branco'],L:{tt:'listrada',tc:'azulC',bt:'alfaiataria',bc:'branco',sc:'marrom',ss:'mocassim'},why:'Listra azul com branco: fresco e elegante. O marrom do sapato aquece o look.',shein:['hc3','hp4','mocassim']},
  {id:'hu3',n:'HUEFORM bege e preto',tags:['padrao','hueform','noite'],o:'Jantar, encontro',p:['Camisa listrada bege HUEFORM','Calça preta reta com pregas HUEFORM','Mocassim preto'],L:{tt:'listrada',tc:'bege',bt:'alfaiataria',bc:'preto',sc:'preto',ss:'mocassim'},why:'Bege claro em cima e preto embaixo: contraste suave, ótimo para a noite.',shein:['hc2','hp2']},
  {id:'hu4',n:'HUEFORM tonal cinza',tags:['padrao','hueform','dia','trabalho'],o:'Dia a dia, trabalho',p:['Camisa lisa off-white HUEFORM','Calça reta cinza-escuro HUEFORM','Tênis branco liso'],L:{tt:'camisa',tc:'offwhite',bt:'alfaiataria',bc:'chumbo',sc:'branco'},why:'Claro em cima, escuro embaixo, sem cor forte: fácil de repetir a semana toda.',shein:['hc4','hp3']},
  {id:'p1',n:'Polo texturizada e alfaiataria',tags:['padrao','old','trabalho'],o:'Trabalho, igreja, almoço',p:['Polo texturizada marinho, para dentro','Calça de alfaiataria chumbo','Mocassim marrom e cinto marrom'],L:{tt:'polo',tc:'marinho',bt:'alfaiataria',bc:'chumbo',sc:'marrom',ss:'mocassim'},why:'Seu padrão em uma peça só: textura em cima, alfaiataria embaixo, couro marrom.',shein:['polo2','alf1','mocassim']},
- {id:'p2',n:'Jacquard com jeans escuro',tags:['padrao','dia','noite'],o:'Encontro, rolê arrumado',p:['Camisa jacquard branca','Jeans escuro com elastano','Tênis branco liso'],L:{tt:'camisa',tc:'branco',bt:'calca',bc:'jeansE',sc:'branco'},why:'Branco texturizado com jeans escuro: contraste limpo e confortável.',shein:['camisa2','jeans1']},
+ {id:'p2',n:'Jacquard com jeans escuro',tags:['padrao','dia','noite'],o:'Encontro, rolê arrumado',p:['Camisa jacquard branca','Jeans escuro com elastano','Tênis branco liso'],L:{tx:'pJac',tt:'camisa',tc:'branco',bt:'calca',bc:'jeansE',sc:'branco'},why:'Branco texturizado com jeans escuro: contraste limpo e confortável.',shein:['camisa2','jeans1']},
  {id:'p3',n:'Cinza e preto alfaiataria',tags:['padrao','noite','trabalho'],o:'Jantar, aniversário',p:['Polo cinza de tricô','Calça social preta','Mocassim ou tênis preto'],L:{tt:'polo',tc:'cinza',bt:'alfaiataria',bc:'preto',sc:'preto',ss:'mocassim'},why:'Tons de cinza até o preto: sóbrio, alonga a silhueta e vai em qualquer evento.',shein:['polo4','alf3']},
  {id:'p4',n:'Polo branca e cáqui',tags:['padrao','old','calor'],o:'Esporte fino de dia',p:['Polo branca texturizada','Calça de alfaiataria cáqui com cinto','Mocassim marrom'],L:{tt:'polo',tc:'branco',bt:'alfaiataria',bc:'caqui',sc:'marrom',ss:'mocassim'},why:'Clássico de verão old money: branco, cáqui e marrom.',shein:['polo3','alf2','mocassim']},
  {id:'black',n:'Total black',tags:['dia','noite'],o:'Dia a dia, rolê à noite',p:['Camiseta oversized preta','Calça cargo preta','Tênis branco'],L:{tt:'tee',tc:'preto',bt:'cargo',bc:'preto',sc:'branco'},why:'Monocromático: sempre certo. O tênis branco dá o respiro.'},
@@ -361,7 +416,7 @@ const renderBuilder=()=>{
  $('verdict').innerHTML=`<div class="score"><span class="${j.cls}">${j.s}</span><strong class="${j.cls}">${j.h}</strong></div><div class="meter"><i style="width:${j.s*10}%;background:${col}"></i></div><ul>${j.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
  store.set('estilo-look',st);
 };
-$('builder').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;st={...st,[b.dataset.k]:b.dataset.v||null};if(b.dataset.k==='sc')st={...st,det:null};renderBuilder()});
+$('builder').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;st={...st,[b.dataset.k]:b.dataset.v||null};if(b.dataset.k==='sc')st={...st,det:null};if(b.dataset.k==='tt')st={...st,tx:null};renderBuilder()});
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 $('rand').addEventListener('click',()=>{
  for(let i=0;i<200;i++){
