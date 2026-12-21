@@ -47,3 +47,22 @@ def test_erro_definitivo_nao_repete_e_mostra_motivo_sem_token():
         cliente.get("https://graph.facebook.com/x?access_token=SEGREDO99")
     assert Sessao.chamadas == 1
     assert "Invalid OAuth" in str(erro.value) and "SEGREDO99" not in str(erro.value)
+
+
+def test_parar_em_encerra_sem_novas_tentativas():
+    import pytest
+    from buscador.http import Cliente, ErroHttp
+
+    class Resposta:
+        status_code, text = 403, "bloqueado"
+
+    class Sessao:
+        chamadas = 0
+
+        def get(self, *a, **k):
+            Sessao.chamadas += 1
+            return Resposta()
+
+    with pytest.raises(ErroHttp):
+        Cliente(sessao=Sessao(), pausa_s=0).get("https://www.olx.com.br/x", parar_em=frozenset({403}))
+    assert Sessao.chamadas == 1

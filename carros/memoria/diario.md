@@ -2,6 +2,7 @@
 
 ## 21/12/2026
 - Metas definidas com o dono (Quadro). Backup `claude/backup-site-2026-12-21b` antes de mudar.
+- OLX: 403 encerra sem novas tentativas (publicação mais rápida, sem insistir no bloqueio).
 - Carmo voltou a trazer carros: 50 no estoque, 5 até R$ 60 mil (Sandero e Kwid).
 - Embaixo do quadro azul: botão "ver mais" com a conta, tabela por prazo (parcela, juros, total)
   e aviso de IOF/CET. Pedido do dono, no lugar da linha miúda.

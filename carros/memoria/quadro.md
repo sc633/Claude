@@ -3,9 +3,11 @@
 ## Metas (definidas com o dono em 21/12/2026)
 
 ### Meta 1, a principal: mais carros novos
-- [ ] 1.1 OLX: bloqueia o robô (403) a partir da página 2 no GitHub Actions; no último run veio só
+- [~] 1.1 OLX: bloqueia o robô (403) a partir da página 2 no GitHub Actions; no último run veio só
       a página 1 de Sete Lagoas (50 anúncios). Ir mais devagar só na OLX e não disputar com a busca
       de imóveis. Não contornar bloqueio (sem proxy, sem trocar IP).
+      21/12: 403 da OLX agora encerra na hora (sem 3 novas tentativas). Falta confirmar o
+      parâmetro de ordenação "mais recentes" olhando a página salva (não chutar parâmetro).
 - [~] 1.2 Sites de lojas com 0 carros: Lagoa Chevrolet, Recreio VW, Via Mondo, Akka, Carmo, PA,
       MotorSete. Descobrir a plataforma de cada um e escrever o leitor onde a leitura é permitida.
       21/12: Carmo consertada (AutoCerto com pasta /setelagoas/: 50 carros). PA já vem pelo Mobiauto.
