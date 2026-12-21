@@ -57,7 +57,8 @@ class Cliente:
         self._sessao = sessao or _sessao()
         self._pausa_s = pausa_s
 
-    def get(self, url: str, **cabecalhos) -> str:
+    def get(self, url: str, parar_em: frozenset[int] = frozenset(), **cabecalhos) -> str:
+        """`parar_em`: códigos que, para este site, encerram sem novas tentativas (ex.: 403 da OLX)."""
         ultimo_erro = None
         for tentativa in range(1, TENTATIVAS + 1):
             try:
@@ -68,7 +69,7 @@ class Cliente:
                     self._pausar()
                     return resp.text
                 ultimo_erro = f"HTTP {resp.status_code}"
-                if resp.status_code in ERROS_DEFINITIVOS:
+                if resp.status_code in ERROS_DEFINITIVOS or resp.status_code in parar_em:
                     motivo = _segredo_fora(str(resp.text or "")[:TAMANHO_MOTIVO], url)
                     raise ErroHttp(f"{sem_segredos(url)}: {ultimo_erro} {motivo}".strip())
             except ErroHttp:

@@ -50,6 +50,14 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - Antes de publicar, seguir a regra do site: backup `claude/backup-site-AAAA-MM-DD[letra]`
   registrado em `carros/memoria/oficina.md`.
 
+- Imobiliárias (21/12/2026): ImobiBrasil (Lago, Inovae, Wanderlei Mendes, Recanto) lê a listagem
+  `?pag=N` (BuyAction em JSON-LD); Imobzi (Maria José) lê o bloco `ng-state`; Bemquerer abre cada
+  imóvel (modo `detalhes`, até 30 por listagem). No 1º teste: 366 lidos, 210 no filtro.
+  Exclusiva (timeout) e Portal 7 (401) bloqueiam robôs: fora. Site novo: `ferramentas/sondar.py`.
+- OLX: em 21/12/2026 bloqueou já na 1ª página numa rodada; o site mantém os anúncios por 3 dias.
+  Os carros passaram a parar no 1º 403 da OLX (`parar_em`); nos imóveis a OLX ainda tenta de novo
+  com pausa, porque nas rodadas de imóveis a 2ª tentativa recuperou várias páginas (20/12: 577).
+
 ## Situação (teste real no Actions em 16/12/2026)
 - OLX 663 coletados / 184 no filtro; ZAP 512 / 472; Viva Real 512 / 4 (resto repetido).
 - 660 imóveis no site: casa 343, lote 159, apartamento 158. Todas as fontes funcionaram.
