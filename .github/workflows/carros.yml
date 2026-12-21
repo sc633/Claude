@@ -148,6 +148,15 @@ jobs:
           for fonte in sorted({a["fonte"] for a in todos}):
               for a in [a for a in todos if a["fonte"] == fonte][:4]:
                   print("  ", fonte, a["tipo"], a["preco"], a["area"], a["quartos"], a["bairro"], "|", a["titulo"][:60])
+          # Abre de verdade 3 fotos de cada fonte: URL quebrada vira "Sem foto" no site.
+          import requests
+          for fonte in sorted({a["fonte"] for a in todos}):
+              for a in [a for a in todos if a["fonte"] == fonte and a.get("foto")][:3]:
+                  try:
+                      r = requests.get(a["foto"], timeout=20, headers={"User-Agent": "Mozilla/5.0"})
+                      print(f"== foto {fonte}: HTTP {r.status_code} {r.headers.get('content-type')} {len(r.content)}B {a['foto'][:110]}")
+                  except Exception as erro:
+                      print(f"== foto {fonte}: ERRO {erro} {a['foto'][:110]}")
           EOF
 
       - name: Páginas brutas dos imóveis (para ajustar os leitores)

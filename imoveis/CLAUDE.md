@@ -40,6 +40,13 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - OLX recebe a faixa de preço da busca na URL (`ps`/`pe`), para gastar menos páginas.
 - Branch padrão: `claude/github-mobile-setup-9owc69` (push nela publica o site).
 
+## Lições aprendidas
+- Fotos do ZAP/Viva Real vêm com marcadores (`{description}`, `{action}`, `{width}x{height}`);
+  marcador que sobra na URL quebra a imagem. Em 21/12/2026 o formato mudou e 61% dos cards
+  ficaram "Sem foto". O diagnóstico do Actions agora abre 3 fotos por fonte (`== foto`).
+- Antes de publicar, seguir a regra do site: backup `claude/backup-site-AAAA-MM-DD[letra]`
+  registrado em `carros/memoria/oficina.md`.
+
 ## Situação (teste real no Actions em 16/12/2026)
 - OLX 663 coletados / 184 no filtro; ZAP 512 / 472; Viva Real 512 / 4 (resto repetido).
 - 660 imóveis no site: casa 343, lote 159, apartamento 158. Todas as fontes funcionaram.

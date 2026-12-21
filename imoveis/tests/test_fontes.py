@@ -161,3 +161,21 @@ def test_zap_sem_titulo_ganha_titulo_montado_dos_dados():
     assert grupozap.converter(item, "zap").titulo == "Casa 1 quarto, 110 m² - Cidade de Deus"
     item["listing"].update(unitTypes=["ALLOTMENT_LAND"], bedrooms=[0], address={})
     assert grupozap.converter(item, "zap").titulo == "Lote 110 m²"
+
+
+def test_zap_foto_no_formato_novo_troca_todos_os_marcadores():
+    item = {"listing": {"id": "7", "title": "Casa com 3 Quartos à venda",
+                        "pricingInfos": [{"price": "300000"}]},
+            "link": {"href": "/imovel/7/"},
+            "medias": [{"type": "IMAGE", "url": "https://resizedimgs.zapimoveis.com.br/img/vr-listing/abc/"
+                        "{description}.jpg?action={action}&dimension={width}x{height}"}]}
+    foto = grupozap.converter(item, "zap").foto
+    assert foto == ("https://resizedimgs.zapimoveis.com.br/img/vr-listing/abc/"
+                    "casa-com-3-quartos-a-venda.jpg?action=fit-in&dimension=800x600")
+    assert "{" not in foto and "}" not in foto
+
+
+def test_zap_marcador_desconhecido_nao_fica_na_url():
+    item = {"listing": {"id": "8", "title": "", "pricingInfos": [{"price": "300000"}]}, "link": {"href": "/x/"},
+            "medias": [{"url": "https://img.example/{description}/{novo}.jpg?a={action}"}]}
+    assert grupozap.converter(item, "zap").foto == "https://img.example/imovel/foto.jpg?a=fit-in"

@@ -27,6 +27,8 @@
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
 
 ## Pontos de restauração (rollback)
+- 21/12/2026 (c): branch `claude/backup-site-2026-12-21c` (commit `b7fc54c`), com metas e
+  nota por carro. Guardada antes da correção das fotos do ZAP/Viva Real nos imóveis.
 - 21/12/2026 (b): branch `claude/backup-site-2026-12-21b` (commit `55d3e41`), com nota por
   carro e o botão "ver mais" do financiamento. Guardada antes do plano de mais carros.
 - 21/12/2026: branch `claude/backup-site-2026-12-21` (commit `af6016b`), versão estável com

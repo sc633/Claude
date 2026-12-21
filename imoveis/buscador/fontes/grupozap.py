@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from urllib.parse import urlencode, urljoin
 
 from ..modelos import Imovel
-from ..texto import area_de, para_int, tipo_de, titulo_montado
+from ..texto import area_de, para_int, slug, tipo_de, titulo_montado
 
 log = logging.getLogger(__name__)
 POR_PAGINA = 30
@@ -31,7 +32,10 @@ CODIGOS_TIPO = {
     "COMMERCIAL_PROPERTY": "comercial", "OFFICE": "comercial", "BUSINESS": "comercial",
     "SHED_DEPOSIT_WAREHOUSE": "comercial", "COMMERCIAL_BUILDING": "comercial", "STORE": "comercial",
 }
-TAMANHO_FOTO = {"{action}": "fit-in", "{width}": "800", "{height}": "600"}
+# A API devolve a URL da foto com marcadores que o site deles preenche. Marcador que sobrar
+# na URL quebra a imagem (o card fica "Sem foto"), então todo marcador é trocado.
+TAMANHO_FOTO = {"action": "fit-in", "width": "800", "height": "600"}
+_MARCADOR = re.compile(r"\{(\w+)\}")
 
 
 class RespostaInesperada(ValueError):
@@ -71,12 +75,10 @@ def cabecalhos(portal: str) -> dict:
 
 
 def _foto(item: dict, listing: dict) -> str:
+    valores = {**TAMANHO_FOTO, "description": slug(listing.get("title")) or "imovel"}
     for midia in item.get("medias") or listing.get("medias") or []:
         if isinstance(midia, dict) and midia.get("url") and midia.get("type", "IMAGE") == "IMAGE":
-            url = str(midia["url"])
-            for marcador, valor in TAMANHO_FOTO.items():
-                url = url.replace(marcador, valor)
-            return url
+            return _MARCADOR.sub(lambda m: valores.get(m.group(1), "foto"), str(midia["url"]))
     return ""
 
 
