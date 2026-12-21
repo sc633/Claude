@@ -27,6 +27,8 @@
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
 
 ## Pontos de restauração (rollback)
+- 21/12/2026 (d): branch `claude/backup-site-2026-12-21d` (commit `0b3f808`), com a correção
+  das fotos do ZAP. Guardada antes de os imóveis ficarem só em Sete Lagoas com bairros do centro.
 - 21/12/2026 (c): branch `claude/backup-site-2026-12-21c` (commit `b7fc54c`), com metas e
   nota por carro. Guardada antes da correção das fotos do ZAP/Viva Real nos imóveis.
 - 21/12/2026 (b): branch `claude/backup-site-2026-12-21b` (commit `55d3e41`), com nota por

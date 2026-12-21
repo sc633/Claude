@@ -104,3 +104,33 @@ def test_casa_com_escritura_nao_ganha_aviso():
 def test_custos_impossiveis_sao_descartados(cfg, campos, esperado):
     (im,) = filtros.aplicar([_im(**campos)], cfg)
     assert {k: getattr(im, k) for k in esperado} == esperado
+
+
+# ---------- favorito por bairro ----------
+
+def _cfg_bairros():
+    from buscador.config import de_dict
+    return de_dict({"busca": {"preco_max": 500000, "cidades": ["Sete Lagoas"]},
+                    "favoritos": [{"nome": "Perto do centro", "bairros": ["Centro", "Nossa Senhora do Carmo", "Canaã"]},
+                                  {"nome": "Casa", "tipos": ["casa"]}]})
+
+
+@pytest.mark.parametrize("bairro, titulo, esperado", [
+    ("Centro", "Casa 3 quartos", "Perto do centro"),
+    ("CANAA", "Casa", "Perto do centro"),
+    ("Nossa Senhora do Carmo II", "Casa", "Perto do centro"),
+    ("Progresso", "Casa perto do centro", "Casa"),  # o título não conta quando o bairro veio
+    ("Centro Industrial", "Casa", "Casa"),  # outro bairro que só começa igual
+    ("", "Vendo casa bairro Canaã", "Perto do centro"),  # sem bairro, procura no título
+])
+def test_favorito_por_bairro(bairro, titulo, esperado):
+    im = _im(bairro=bairro, titulo=titulo)
+    assert filtros.favorito_de(im, _cfg_bairros().favoritos) == esperado
+
+
+def test_config_bairros_normaliza_e_valida():
+    from buscador.config import ConfigInvalida, de_dict
+    cfg = _cfg_bairros()
+    assert cfg.favoritos[0].bairros == ("centro", "nossa senhora do carmo", "canaa")
+    with pytest.raises(ConfigInvalida, match="lista de textos"):
+        de_dict({"busca": {"preco_max": 1, "cidades": ["x"]}, "favoritos": [{"nome": "A", "bairros": 3}]})

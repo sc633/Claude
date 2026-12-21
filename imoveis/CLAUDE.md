@@ -17,8 +17,10 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - Testes: `python -m pytest -q` em `imoveis/` (117 passando em 20/12/2026).
 
 ## Regras e decisões
-- Preferências do usuário (19/12/2026): até R$ 500 mil, só casa e apartamento, 2+ quartos,
-  sem bairro preferido.
+- Preferências do usuário: até R$ 500 mil, só casa e apartamento, 2+ quartos (19/12/2026);
+  só Sete Lagoas e prioridade para bairros perto do centro (21/12/2026). Lista de bairros em
+  `config.yaml` (escolhida por conhecimento geral, sem mapa: o usuário pode corrigir). Ele
+  quer mais anúncios e variedade, mas sem mudar cidade, preço ou quartos.
 - Sempre responder em português (Brasil).
 - Não contornar proteção anti-robô: se um portal bloquear, desligar a fonte no config.
 - Falha nos imóveis nunca pode impedir a publicação dos carros.

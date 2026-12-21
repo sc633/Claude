@@ -13,6 +13,7 @@ from .texto import TIPOS, normalizar
 class Favorito:
     nome: str
     termos: tuple[str, ...] = ()  # palavras no título/bairro; vazio = qualquer
+    bairros: tuple[str, ...] = ()  # nomes de bairro; vazio = qualquer
     tipos: tuple[str, ...] = ()  # vazio = qualquer tipo
     quartos_min: int | None = None
     area_min: int | None = None
@@ -62,6 +63,7 @@ def _favorito(item: dict) -> Favorito:
     return Favorito(
         nome=nome,
         termos=tuple(normalizar(t) for t in _lista(item.get("termos"), f"termos de {nome}")),
+        bairros=tuple(normalizar(b) for b in _lista(item.get("bairros"), f"bairros de {nome}")),
         tipos=_tipos(item.get("tipos"), f"tipos de {nome}"),
         quartos_min=item.get("quartos_min"),
         area_min=item.get("area_min"),

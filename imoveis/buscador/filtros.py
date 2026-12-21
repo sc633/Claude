@@ -33,6 +33,19 @@ def passa_filtros(imovel: Imovel, cfg: Config) -> bool:
     return not any(_contem_palavra(titulo, p) for p in cfg.palavras_excluir)
 
 
+# "Nossa Senhora do Carmo II", "Bela Vista l": o mesmo bairro com número de etapa.
+_ETAPA = r"( (i{1,3}|l{1,3}|\d+))?"
+
+
+def _no_bairro(imovel: Imovel, bairros: tuple[str, ...]) -> bool:
+    """Bairro do anúncio é um dos da lista. Sem bairro informado, procura o nome no título."""
+    bairro = normalizar(imovel.bairro)
+    if bairro:
+        return any(re.fullmatch(re.escape(b) + _ETAPA, bairro) for b in bairros)
+    titulo = normalizar(imovel.titulo)
+    return any(_contem_palavra(titulo, b) for b in bairros)
+
+
 def _casa_favorito(imovel: Imovel, fav: Favorito) -> bool:
     """No favorito o critério é estrito: sem o dado, não casa."""
     if fav.tipos and imovel.tipo not in fav.tipos:
@@ -42,6 +55,8 @@ def _casa_favorito(imovel: Imovel, fav: Favorito) -> bool:
     if fav.area_min and (imovel.area or 0) < fav.area_min:
         return False
     if fav.preco_max and imovel.preco > fav.preco_max:
+        return False
+    if fav.bairros and not _no_bairro(imovel, fav.bairros):
         return False
     if not fav.termos:
         return True

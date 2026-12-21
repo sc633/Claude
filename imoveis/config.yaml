@@ -9,17 +9,9 @@ busca:
   quartos_min: 2          # só vale para casa/apartamento que informam quartos
   area_min:               # m²; em branco = qualquer
   # Só entram anúncios destas cidades (acentos e maiúsculas não importam).
+  # Só Sete Lagoas, a pedido do usuário (21/12/2026).
   cidades:
     - Sete Lagoas
-    - Prudente de Morais
-    - Paraopeba
-    - Capim Branco
-    - Matozinhos
-    - Funilândia
-    - Jequitibá
-    - Caetanópolis
-    - Inhaúma
-    - Cachoeira da Prata
   # Anúncios com estas palavras no título são descartados.
   palavras_excluir:
     - leilao
@@ -32,9 +24,32 @@ busca:
     - temporada
 
 # Imóveis preferidos: aparecem no topo do site com destaque, nesta ordem.
-# Cada um aceita: tipos, quartos_min, area_min, preco_max e termos
+# Cada um aceita: tipos, bairros, quartos_min, area_min, preco_max e termos
 # (palavras inteiras do título ou do bairro, ex.: nome de bairro ou "piscina").
 favoritos:
+  # Bairros perto do centro têm prioridade (pedido do usuário em 21/12/2026).
+  # "bairros" olha o bairro do anúncio; "Nossa Senhora do Carmo" também pega o "II".
+  - nome: Casa perto do centro
+    tipos: [casa]
+    bairros: &centro
+      - Centro
+      - Boa Vista
+      - Santo Antônio
+      - Vapabuçu
+      - Santa Luzia
+      - Nossa Senhora das Graças
+      - Funcionários
+      - Canaã
+      - Santa Helena
+      - Progresso
+      - São Geraldo
+      - Catarina
+      - Chácara do Paiva
+      - Jardim Cambuí
+      - Nossa Senhora do Carmo
+  - nome: Apto perto do centro
+    tipos: [apartamento]
+    bairros: *centro
   - nome: Casa 3+ quartos
     tipos: [casa]
     quartos_min: 3
@@ -60,17 +75,9 @@ financiamento:
 fontes:
   olx:
     ativo: true
-    paginas: 10
+    paginas: 15
     urls:
       - https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/7-lagoas
-      - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/prudente-de-morais
-        paginas: 3
-      - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/paraopeba
-        paginas: 3
-      - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/grande-belo-horizonte/capim-branco
-        paginas: 3
-      - url: https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/grande-belo-horizonte/matozinhos
-        paginas: 3
   # ZAP Imóveis e Viva Real usam a mesma API. "buscas" = cidades.
   # Cada página traz 30 imóveis. Muitos se repetem entre os dois portais:
   # o site mostra cada imóvel uma vez só.
