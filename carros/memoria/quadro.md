@@ -1,10 +1,29 @@
 # Quadro: o que fazer
 
-## Agora
-- [x] Nota e opinião por carro (21/12/2026).
+## Metas (definidas com o dono em 21/12/2026)
+
+### Meta 1, a principal: mais carros novos
+- [ ] 1.1 OLX: bloqueia o robô (403) a partir da página 2 no GitHub Actions; no último run veio só
+      a página 1 de Sete Lagoas (50 anúncios). Ir mais devagar só na OLX e não disputar com a busca
+      de imóveis. Não contornar bloqueio (sem proxy, sem trocar IP).
+- [ ] 1.2 Sites de lojas com 0 carros: Lagoa Chevrolet, Recreio VW, Via Mondo, Akka, Carmo, PA,
+      MotorSete. Descobrir a plataforma de cada um e escrever o leitor onde a leitura é permitida.
+- [ ] 1.3 Mobiauto: conferir se 12 páginas cobrem o estoque todo até R$ 60 mil.
+- [ ] 1.4 Webmotors: incluir as cidades vizinhas.
+- [ ] 1.5 Fontes novas: avaliar Seminovos BH, iCarros e UsadosBR (se a leitura é permitida).
+
+### Meta 2: Instagram como base das lojas
+- [ ] 2.1 Token Meta: o dono gera um token com `instagram_manage_insights` (passos no Cofre).
+      Destrava os posts e a leitura automática da bio (site da loja).
+- [ ] 2.2 Sem esperar o token: para cada loja, achar site, perfil OLX, Webmotors ou Mobiauto
+      (busca na web e bio) e cadastrar em `lojas.yaml`, para o robô ler o estoque.
+
+### Meta 3: site sempre em dia
+- [ ] 3.1 Depois de cada envio, conferir se o deploy terminou e se o site no ar tem a mudança.
+
+### Ainda abertos
 - [ ] Manter `modelos.yaml` em dia com os modelos que aparecerem nos anúncios.
-- [ ] Achar Instagram e site das 9 lojas descobertas (lista na Vitrine).
-- [ ] Instagram parado: esperando o dono gerar o token novo (passos no Cofre).
+- [ ] Achar Instagram e site das 9 lojas descobertas (lista na Vitrine). Faz parte da 2.2.
 
 ## Sempre (missão permanente)
 - [ ] Comparar os vendedores do `anuncios.json` publicado com `lojas.yaml` e cadastrar as lojas novas.

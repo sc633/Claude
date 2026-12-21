@@ -16,6 +16,8 @@
 - `.github/workflows/carros.yml` (na raiz): cron `41 10,15,21 * * *` e o job `manter-agenda`.
 
 ## Lições aprendidas
+- OLX no GitHub Actions: 403 a partir da página 2 (run de 21/12). Os carros da OLX no site
+  vêm em boa parte do histórico (mantidos por 3 dias), não da coleta do dia.
 - Anúncio individual do Mobiauto dá 403. As páginas de busca e de estoque funcionam.
 - Motos aparecem no estoque de lojas: filtrar por marca e por modelo (`autocerto._e_moto`).
 - O `km` 0 no AutoCerto quer dizer "não informado".
@@ -25,6 +27,8 @@
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
 
 ## Pontos de restauração (rollback)
+- 21/12/2026 (b): branch `claude/backup-site-2026-12-21b` (commit `55d3e41`), com nota por
+  carro e o botão "ver mais" do financiamento. Guardada antes do plano de mais carros.
 - 21/12/2026: branch `claude/backup-site-2026-12-21` (commit `af6016b`), versão estável com
   avisos de repasse nos carros e imóveis revisado. Esta sessão não consegue enviar tags.
 - Para voltar: na branch padrão, trazer as pastas `carros` e `imoveis` da branch de backup,

@@ -12,6 +12,9 @@ O resto mora nas salas, em `memoria/`. Abra só a sala do assunto da vez.
    Buscar novos pots, novos anuncios. Prucurar lojas de sete lagoas!"
 4. Segredos nunca no chat nem no código. Nunca contornar bloqueio anti-robô.
 5. Push na branch `claude/github-mobile-setup-9owc69` publica o site (autorizado pelo dono).
+6. Antes de QUALQUER atualização: pensar, planejar (escrever no Quadro) e guardar a última versão
+   numa branch `claude/backup-site-AAAA-MM-DD[letra]` (registre na Oficina). Só então mudar.
+   Depois de publicar, confirmar que o site no ar tem a mudança (o deploy leva alguns minutos).
 
 ## Mapa do palácio
 | Sala | Arquivo | Abra quando… |
