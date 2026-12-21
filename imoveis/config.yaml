@@ -96,7 +96,8 @@ fontes:
   # Sites de imobiliárias de Sete Lagoas (cadastrados em 21/12/2026).
   # "plataforma" diz como ler o site: imobibrasil, imobzi, detalhes ou jsonld (padrão).
   # Para estudar um site novo: python -m ferramentas.sondar URL (na pasta imoveis/).
-  # Fora: Exclusiva Imóveis e Portal 7 Imóveis bloqueiam robôs (não contornamos).
+  # Fora: Exclusiva Imóveis e Portal 7 Imóveis bloqueiam robôs (não contornamos);
+  # Wanderlei Mendes Imóveis não publica preço (sob consulta), nem na página do imóvel.
   imobiliarias:
     ativo: true
     urls:
@@ -106,9 +107,6 @@ fontes:
       - url: https://inovaeimoveis.com.br/imovel/venda/
         plataforma: imobibrasil
         vendedor: Inovae Imóveis
-      - url: https://wanderleimendesimoveis.com.br/imovel/venda/todos/sete-lagoas/
-        plataforma: imobibrasil
-        vendedor: Wanderlei Mendes Imóveis
       - url: https://www.recantoimoveis.com.br/imovel/venda/
         plataforma: imobibrasil
         vendedor: Recanto Imóveis
