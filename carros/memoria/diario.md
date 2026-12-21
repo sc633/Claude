@@ -1,6 +1,8 @@
 # Diário (mais recente em cima)
 
 ## 21/12/2026
+- Metas definidas com o dono (Quadro). Backup `claude/backup-site-2026-12-21b` antes de mudar.
+- Carmo voltou a trazer carros: 50 no estoque, 5 até R$ 60 mil (Sandero e Kwid).
 - Embaixo do quadro azul: botão "ver mais" com a conta, tabela por prazo (parcela, juros, total)
   e aviso de IOF/CET. Pedido do dono, no lugar da linha miúda.
 - Nota de 1 a 5, problemas comuns e opinião em cada carro; ordem "Melhor nota". 132 testes.
