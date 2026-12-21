@@ -27,6 +27,8 @@
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
 
 ## Pontos de restauração (rollback)
+- 21/12/2026 (h): branch `claude/backup-site-2026-12-21h` (commit `f9d235b`), imóveis com 5
+  imobiliárias. Guardada antes de pôr o Olinto Alvim no topo.
 - 21/12/2026 (g): branch `claude/backup-site-2026-12-21g` (commit `a19a22a`), imóveis com as
   imobiliárias. Guardada antes de tirar a Wanderlei Mendes (não publica preço).
 - 21/12/2026 (f): branch `claude/backup-site-2026-12-21f` (commit `3eda449`), com OLX parando no

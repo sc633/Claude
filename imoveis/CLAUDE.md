@@ -19,7 +19,8 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 ## Regras e decisões
 - Preferências do usuário: só casa e apartamento (19/12/2026); até R$ 600 mil e sem mínimo de
   quartos (21/12/2026);
-  só Sete Lagoas e prioridade para bairros perto do centro (21/12/2026). Lista de bairros em
+  só Sete Lagoas e prioridade para bairros perto do centro (21/12/2026); Olinto Alvim acima de
+  todos, nas duas grafias (os portais escrevem "Olinto Alvin"). Lista de bairros em
   `config.yaml` (escolhida por conhecimento geral, sem mapa: o usuário pode corrigir). Ele
   quer mais anúncios e variedade, mas sem mudar cidade, preço ou quartos.
 - Sempre responder em português (Brasil).

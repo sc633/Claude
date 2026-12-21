@@ -27,7 +27,11 @@ busca:
 # Cada um aceita: tipos, bairros, quartos_min, area_min, preco_max e termos
 # (palavras inteiras do título ou do bairro, ex.: nome de bairro ou "piscina").
 favoritos:
-  # Bairros perto do centro têm prioridade (pedido do usuário em 21/12/2026).
+  # Olinto Alvim em primeiro lugar (pedido do usuário em 21/12/2026).
+  # Os portais escrevem "Olinto Alvin": as duas grafias contam.
+  - nome: Olinto Alvim
+    bairros: [Olinto Alvim, Olinto Alvin]
+  # Depois, bairros perto do centro (pedido do usuário em 21/12/2026).
   # "bairros" olha o bairro do anúncio; "Nossa Senhora do Carmo" também pega o "II".
   - nome: Casa perto do centro
     tipos: [casa]

@@ -68,3 +68,13 @@ def test_config_aceita_texto_unico_e_normaliza():
                    "favoritos": [{"nome": "Centro", "termos": "Centro"}]})
     assert cfg.cidades == ("inhauma",) and cfg.tipos == ("casa",)
     assert cfg.favoritos[0].termos == ("centro",) and cfg.favoritos[0].tipos == ()
+
+
+def test_olinto_alvim_vem_antes_de_tudo_nas_duas_grafias():
+    from buscador import filtros
+    cfg = carregar(RAIZ / "config.yaml")
+    assert cfg.favoritos[0].nome == "Olinto Alvim"
+    for bairro, tipo in (("Olinto Alvin", "casa"), ("OLINTO ALVIM", "apartamento")):
+        imovel = Imovel(fonte="zap", id="1", titulo="x", preco=300000, url="u", tipo=tipo,
+                        cidade="Sete Lagoas", bairro=bairro, quartos=3)
+        assert filtros.favorito_de(imovel, cfg.favoritos) == "Olinto Alvim"
