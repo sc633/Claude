@@ -1,5 +1,8 @@
 # Diário (mais recente em cima)
 
+## 21/12/2026
+- Versão do site salva para rollback na branch `claude/backup-site-2026-12-21` (`af6016b`).
+
 ## 20/12/2026
 - Avisos de repasse/consórcio e de preço suspeito nos anúncios; CredH com alerta de loja.
 - 121 testes passando.

@@ -23,3 +23,9 @@
 
 ## Rede desta sessão (ambiente "Claude (busca carros)")
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
+
+## Pontos de restauração (rollback)
+- 21/12/2026: branch `claude/backup-site-2026-12-21` (commit `af6016b`), versão estável com
+  avisos de repasse nos carros e imóveis revisado. Esta sessão não consegue enviar tags.
+- Para voltar: na branch padrão, trazer as pastas `carros` e `imoveis` da branch de backup,
+  fazer commit e push. O site se republica sozinho.
