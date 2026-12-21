@@ -55,7 +55,8 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
   `?pag=N` (BuyAction em JSON-LD); Imobzi (Maria José) lê o bloco `ng-state`; Bemquerer abre cada
   imóvel (modo `detalhes`, até 30 por listagem). No 1º teste: 366 lidos, 210 no filtro.
   Exclusiva (timeout) e Portal 7 (401) bloqueiam robôs: fora. Wanderlei Mendes (ImobiBrasil)
-  não publica preço nem na página do imóvel: fora. Site novo: `ferramentas/sondar.py`.
+  não publica preço nem na página do imóvel: fora.
+- Imovelweb (21/12/2026): 403 em todas as tentativas, inclusive a página do Olinto Alvim: fora. Site novo: `ferramentas/sondar.py`.
 - OLX: em 21/12/2026 bloqueou já na 1ª página numa rodada; o site mantém os anúncios por 3 dias.
   Os carros passaram a parar no 1º 403 da OLX (`parar_em`); nos imóveis a OLX ainda tenta de novo
   com pausa, porque nas rodadas de imóveis a 2ª tentativa recuperou várias páginas (20/12: 577).
