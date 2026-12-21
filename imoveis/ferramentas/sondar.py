@@ -28,6 +28,7 @@ ASSINATURAS = {
     "midas": r"midas",
 }
 _HREF = re.compile(r'href="([^"#]+)"', re.I)
+_PRECO = re.compile(r"R\$\s*[0-9]{2,3}\.[0-9]{3}")
 _IMOVEL = re.compile(r"(imove|imovel|venda|comprar|detalhe|propriedade)", re.I)
 
 
@@ -56,14 +57,36 @@ def sondar(cliente, url: str) -> list[str]:
     links = _links(html, url)
     print(f"## {url}\n   {len(html)} bytes | plataforma: {plataforma} | generator: {gerador.group(1) if gerador else '-'}")
     print(f"   JSON-LD: {dict(tipos)} | imóveis lidos pelo leitor atual: {len(extrair(html, url))}")
-    print(f"   preços no HTML: {len(re.findall(r'R\\$ ?[0-9]{2,3}[.][0-9]{3}', html))}")
+    print(f"   preços no HTML: {len(_PRECO.findall(html))}")
     for link in links[:12]:
         print(f"   link: {link}")
     return links
 
 
+def bruto(cliente, url: str) -> None:
+    """Mostra os dados estruturados, a paginação e um trecho em volta do 1º preço."""
+    try:
+        html = cliente.get(url)
+    except Exception as erro:
+        print(f"## BRUTO {url}\n   ERRO: {erro}")
+        return
+    print(f"## BRUTO {url} ({len(html)} bytes)")
+    for n, bloco in enumerate(_LD_JSON.findall(html)[:4]):
+        print(f"   LD{n}: {re.sub(r'\\s+', ' ', bloco)[:2500]}")
+    pags = sorted({h for h in _HREF.findall(html) if re.search(r"pag|page|pg=|/p/", h, re.I)})
+    print(f"   paginação: {pags[:8]}")
+    preco = _PRECO.search(html)
+    if preco:
+        trecho = re.sub(r"\\s+", " ", html[max(0, preco.start() - 1500): preco.end() + 500])
+        print(f"   TRECHO: {trecho}")
+
+
 def main(urls: list[str]) -> None:
     cliente = Cliente(pausa_s=2)
+    if urls and urls[0] == "--bruto":
+        for url in urls[1:]:
+            bruto(cliente, url)
+        return
     for url in urls:
         links = sondar(cliente, url)
         venda = [l for l in links if re.search(r"venda|comprar", l, re.I)]

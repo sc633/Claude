@@ -20,12 +20,12 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: >
-          python -m ferramentas.sondar
-          https://www.bemquererimoveis.com.br/
-          https://www.exclusivaimoveis7l.com.br/
-          https://www.portal7imoveis.com.br/
-          https://www.lagoimoveismg.com.br/
-          https://inovaeimoveis.com.br/
-          https://wanderleimendesimoveis.com.br/imovel/venda/todos/sete-lagoas/
-          https://www.mariajoseimoveis.com/
-          https://www.recantoimoveis.com.br/
+          python -m ferramentas.sondar --bruto
+          "https://inovaeimoveis.com.br/imovel/?finalidade=venda"
+          https://inovaeimoveis.com.br/imovel/4556313/casa-venda-sete-lagoas-mg-iporanga
+          https://www.bemquererimoveis.com.br/secao/venda
+          https://www.bemquererimoveis.com.br/detalhes-imovel/365-casa-venda-carmo-sete-lagoas-mg.html
+          https://www.mariajoseimoveis.com/imoveis/venda/sete-lagoas
+          https://www.mariajoseimoveis.com/imovel/casa-3-quartos-boa-vista-sete-lagoas-5-vagas-code-1075
+          https://www.exclusivaimoveis7l.com.br/imoveis-a-venda
+          https://www.exclusivaimoveis7l.com.br/casa-com-3-quartos-a-venda-em-sete-lagoas-mg-cods-462810
