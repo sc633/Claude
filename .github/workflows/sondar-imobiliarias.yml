@@ -20,7 +20,6 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: >
-      - run: >
           python -m ferramentas.sondar --bruto
-          "https://wanderleimendesimoveis.com.br/imovel/venda/todos/sete-lagoas/?pag=1"
-          "https://wanderleimendesimoveis.com.br/imovel/?finalidade=venda&pag=1"
+          https://wanderleimendesimoveis.com.br/imovel/1192089/casa-venda-sete-lagoas-mg-cemig
+          https://wanderleimendesimoveis.com.br/imovel/1031562/lote-venda-sete-lagoas-mg-progresso
