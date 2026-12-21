@@ -135,7 +135,13 @@
   .parcela { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; background: var(--azul-bg); color: var(--azul); border-radius: 10px; padding: 8px 10px; font-weight: 600; font-size: 14px; }
   .parcela strong { font: 800 20px/1 var(--display); }
   .parcela span { font-weight: 500; font-size: 12px; opacity: .85; }
-  .parcela small { flex-basis: 100%; font-size: 10.5px; font-weight: 500; line-height: 1.35; opacity: .75; }
+  .conta { font-size: 12px; color: var(--cinza); margin-top: -4px; }
+  .conta summary { cursor: pointer; font-weight: 600; color: var(--azul); min-height: 28px; display: inline-flex; align-items: center; }
+  .conta p { margin: 4px 0; line-height: 1.45; }
+  .conta table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 6px 0; }
+  .conta th, .conta td { text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--risco); }
+  .conta th:first-child, .conta td:first-child { text-align: left; }
+  .conta tr.atual td { font-weight: 700; color: var(--azul); }
   .acoes { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
   .ver { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; background: var(--asfalto); color: var(--asfalto-txt); text-decoration: none; font-weight: 700; }
   @media (prefers-color-scheme: dark) { .ver { background: var(--adesivo); color: var(--adesivo-tinta); } }
@@ -275,21 +281,37 @@ function legivel(s) {
 }
 function mil(v) { return v >= 1000 && v % 1000 === 0 ? `R$ ${v / 1000} mil` : brl.format(v); }
 
-function parcela(preco) {
+let PRAZOS = [24, 36, 48, 60];
+
+function parcela(preco, prazo) {
   const entrada = Number($("entrada").value) || 0;
-  const n = Number($("prazo").value) || 48;
+  const n = prazo || Number($("prazo").value) || 48;
   const i = (Number($("taxa").value) || 0) / 100;
   const pv = Math.max(preco - entrada, 0);
   if (pv === 0) return { pv, valor: 0, n };
   return { pv, n, valor: i === 0 ? pv / n : pv * i / (1 - Math.pow(1 + i, -n)) };
 }
 
-// Linha miúda com a conta: entrada + parcelas = total, e quanto disso é juros.
+// "ver mais" embaixo do quadro azul: a conta, a tabela por prazo e o que não entra na simulação.
 function contaParcela(preco, sim) {
   const entrada = preco - sim.pv;
-  const parcelas = sim.n * sim.valor;
-  return `<small>${brl.format(entrada)} de entrada + ${sim.n} × ${brlCentavos.format(sim.valor)} = `
-    + `${brl.format(entrada + parcelas)} no total (${brl.format(parcelas - sim.pv)} de juros)</small>`;
+  const juros = (s) => s.n * s.valor - s.pv;
+  const linhas = PRAZOS.map((n) => {
+    const s = parcela(preco, n);
+    return `<tr class="${n === sim.n ? "atual" : ""}"><td>${n} meses</td><td>${brl.format(s.valor)}</td>`
+      + `<td>${brl.format(juros(s))}</td><td>${brl.format(entrada + s.n * s.valor)}</td></tr>`;
+  }).join("");
+  const taxa = num.format(Number($("taxa").value) || 0);
+  return `<details class="conta"><summary>ver mais</summary>
+    <p><strong>A conta:</strong> ${brl.format(preco)} − ${brl.format(entrada)} de entrada = ${brl.format(sim.pv)} financiados,
+      em ${sim.n} parcelas iguais de ${brlCentavos.format(sim.valor)} com juros de ${taxa}% ao mês.</p>
+    <p><strong>Total pago:</strong> ${brl.format(entrada)} + ${sim.n} × ${brlCentavos.format(sim.valor)} =
+      ${brl.format(entrada + sim.n * sim.valor)} (${brl.format(juros(sim))} só de juros).</p>
+    <table><thead><tr><th>Prazo</th><th>Parcela</th><th>Juros</th><th>Total</th></tr></thead><tbody>${linhas}</tbody></table>
+    <p>Prazo maior deixa a parcela menor, mas você paga mais juros no total.</p>
+    <p>É uma estimativa: o banco soma IOF, tarifa de cadastro e às vezes seguro, e carro mais velho costuma ter juros maiores.
+      Peça o <strong>CET</strong> (Custo Efetivo Total) e coloque essa taxa em Filtros → Juros ao mês.</p>
+  </details>`;
 }
 
 function filtrosAtivos() {
@@ -363,7 +385,7 @@ function card(a) {
   const sim = parcela(a.preco);
   const textoParcela = sim.pv === 0
     ? `<strong>Só a entrada</strong>`
-    : `<strong>${sim.n}x ${brl.format(sim.valor)}</strong><span>financiando ${brl.format(sim.pv)}</span>${contaParcela(a.preco, sim)}`;
+    : `<strong>${sim.n}x ${brl.format(sim.valor)}</strong><span>financiando ${brl.format(sim.pv)}</span>`;
   const url = urlSegura(a.url);
   return `<article class="card">
     <div class="foto">
@@ -377,6 +399,7 @@ function card(a) {
       ${a.aviso ? `<div class="aviso-carro">⚠️ ${esc(a.aviso)}</div>` : ""}
       ${avaliacao(a)}
       <div class="parcela">${textoParcela}</div>
+      ${sim.pv === 0 ? "" : contaParcela(a.preco, sim)}
       <div class="acoes">
         ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anúncio no ${esc(NOME_FONTE[a.fonte] || "site da loja")} ${ICONES.externo}</a>` : ""}
       </div>
@@ -477,6 +500,7 @@ function iniciar(json) {
   dados = json;
   const fin = json.financiamento || {};
   const prazos = fin.prazos || [24, 36, 48, 60];
+  PRAZOS = prazos.map(Number);
   const prefs = guardado("prefs", {});
   $("prazo").innerHTML = prazos.map((n) => `<option value="${n}">${n} meses</option>`).join("");
   $("entrada").value = prefs.entrada ?? fin.entrada ?? 20000;
