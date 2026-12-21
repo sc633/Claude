@@ -1,7 +1,8 @@
 # Quadro: o que fazer
 
 ## Agora
-- [ ] Nota e opinião por carro (detalhes na Garagem).
+- [x] Nota e opinião por carro (21/12/2026).
+- [ ] Manter `modelos.yaml` em dia com os modelos que aparecerem nos anúncios.
 - [ ] Achar Instagram e site das 9 lojas descobertas (lista na Vitrine).
 - [ ] Instagram parado: esperando o dono gerar o token novo (passos no Cofre).
 

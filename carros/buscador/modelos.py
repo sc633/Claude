@@ -26,6 +26,9 @@ class Anuncio:
     ultimo_visto: str = ""
     preco_anterior: int | None = None
     aviso: str = ""  # repasse, preço suspeito ou alerta da loja
+    nota: int | None = None  # 1 a 5 (avaliacao.py)
+    problemas: str = ""  # problemas comuns do modelo
+    opiniao: str = ""  # idade, km, preço e fama do modelo
 
     @property
     def chave(self) -> str:

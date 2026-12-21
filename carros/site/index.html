@@ -118,6 +118,12 @@
   .selo.fav { color: #8a3f00; }
   .selo.novo { background: var(--novo); color: #fff; }
   .selo.baixa { background: #c4311e; color: #fff; }
+  .estrelas { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--cinza); }
+  .estrelas b { color: #e0a100; font-size: 16px; letter-spacing: 1px; }
+  .estrelas b span { color: #d5d8de; }
+  .opiniao { font-size: 13px; line-height: 1.45; }
+  .opiniao summary { cursor: pointer; font-weight: 600; color: var(--azul); min-height: 28px; display: flex; align-items: center; }
+  .opiniao p { margin: 6px 0 0; }
   .aviso-carro { background: #fff1d6; color: #7a3d00; border-left: 4px solid #e08a00; font-size: 13px; font-weight: 600; padding: 7px 9px; border-radius: 6px; line-height: 1.35; }
   .adesivo { position: absolute; left: 12px; bottom: 12px; background: var(--adesivo); color: var(--adesivo-tinta); font: 800 30px/1 var(--display); padding: 6px 12px 5px; border-radius: 6px; transform: rotate(-2.5deg); box-shadow: 0 3px 10px rgb(0 0 0 / .3); letter-spacing: .3px; }
   .adesivo small { display: block; font-size: 12px; font-weight: 700; text-decoration: line-through; opacity: .7; margin-bottom: 2px; }
@@ -213,6 +219,7 @@
     <label><span class="sr">Ordenar por</span>
       <select class="ordem" id="ordem">
         <option value="prioridade">Favoritos primeiro</option>
+        <option value="nota">Melhor nota</option>
         <option value="preco">Menor preço</option>
         <option value="parcela">Menor parcela</option>
         <option value="ano">Mais novo</option>
@@ -306,6 +313,7 @@ function ordenar(lista) {
   const p = (a) => prio.has(a.favorito) ? prio.get(a.favorito) : prio.size;
   const criterios = {
     prioridade: (a, b) => p(a) - p(b) || a.preco - b.preco,
+    nota: (a, b) => (b.nota || 0) - (a.nota || 0) || p(a) - p(b) || a.preco - b.preco,
     preco: (a, b) => a.preco - b.preco,
     parcela: (a, b) => a.preco - b.preco,
     ano: (a, b) => (b.ano || 0) - (a.ano || 0) || a.preco - b.preco,
@@ -313,6 +321,19 @@ function ordenar(lista) {
     recentes: (a, b) => String(b.primeiro_visto).localeCompare(String(a.primeiro_visto)) || a.preco - b.preco,
   };
   return [...lista].sort(criterios[$("ordem").value] || criterios.prioridade);
+}
+
+const ROTULO_NOTA = ["", "Evite", "Arriscado", "Razoável", "Boa compra", "Ótima compra"];
+function avaliacao(a) {
+  const n = Number(a.nota);
+  if (!(n >= 1 && n <= 5)) return "";
+  const estrelas = `<b aria-hidden="true">${"★".repeat(n)}<span>${"★".repeat(5 - n)}</span></b>`;
+  const textos = [
+    a.problemas ? `<p><strong>Problemas comuns:</strong> ${esc(a.problemas)}</p>` : "",
+    a.opiniao ? `<p><strong>Opinião:</strong> ${esc(a.opiniao)}</p>` : "",
+  ].join("");
+  return `<div class="estrelas" title="Nota ${n} de 5">${estrelas}<span>${n}/5 · ${ROTULO_NOTA[n]}</span></div>`
+    + (textos ? `<details class="opiniao"><summary>Problemas comuns e opinião</summary>${textos}</details>` : "");
 }
 
 function card(a) {
@@ -344,6 +365,7 @@ function card(a) {
       <h3 class="titulo">${esc(legivel(a.titulo))}</h3>
       <div class="specs">${specs}</div>
       ${a.aviso ? `<div class="aviso-carro">⚠️ ${esc(a.aviso)}</div>` : ""}
+      ${avaliacao(a)}
       <div class="parcela">${textoParcela}</div>
       <div class="acoes">
         ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anúncio no ${esc(NOME_FONTE[a.fonte] || "site da loja")} ${ICONES.externo}</a>` : ""}
@@ -438,7 +460,7 @@ function desenharAvisos() {
   const fontes = (dados.fontes || []).map((f) => f.ok
     ? `${esc(nome(f.fonte))} (${Number(f.no_filtro) || 0} ${f.no_filtro === 1 ? "carro" : "carros"})`
     : `${esc(nome(f.fonte))} (fora do ar)`);
-  $("rodape").innerHTML = `Fontes: ${fontes.join(", ") || "nenhuma"}.<br>Preço e disponibilidade são do momento da coleta. Confirme sempre com o vendedor.<br><a href="imoveis/" style="color:inherit">Procurando casa ou apartamento? Veja o 7L Imóveis</a>`;
+  $("rodape").innerHTML = `Fontes: ${fontes.join(", ") || "nenhuma"}.<br>Preço e disponibilidade são do momento da coleta. Confirme sempre com o vendedor.<br>A nota (1 a 5) e a opinião são automáticas: fama do modelo, idade, km e preço. Não substituem vistoria nem consulta de recall pelo chassi.<br><a href="imoveis/" style="color:inherit">Procurando casa ou apartamento? Veja o 7L Imóveis</a>`;
 }
 
 function iniciar(json) {

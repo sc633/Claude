@@ -23,7 +23,12 @@
   de 55% da mediana de carros iguais (marca + modelo + ano, mínimo 4) e loja com `alerta`.
 - Repasse: o preço anunciado costuma ser só a entrada. Ex.: Onix 2018 com 14.900 + 42x1.390 = R$ 73 mil.
 
-## Pedido em aberto: nota e opinião por carro
-- Nota de 0 a 10 com: comparação com a FIPE, km por ano, problemas crônicos do modelo,
-  descrição do anúncio e experiência dos donos. Pedido em 15/12/2026, ainda não feito.
-- Regra: fato sem fonte não entra.
+## Nota de 1 a 5 e opinião (feito em 21/12/2026)
+- `buscador/avaliacao.py` + `modelos.yaml` (confiabilidade 1-5 e problemas comuns por modelo).
+- Nota = confiabilidade do modelo, ajustada por km/ano (8-18 mil normal), mais de 200 mil km,
+  idade (>10 e >15 anos), preço x mediana de iguais (<70% é suspeito e tira ponto) e aviso
+  (nota no máximo 2). Meio ponto arredonda para baixo: 5 estrelas é raro de propósito.
+- Site: estrelas no cartão, "Problemas comuns e opinião" em detalhe, ordem "Melhor nota".
+- É opinião de relatos comuns, não laudo: o rodapé avisa para fazer vistoria e consultar recall.
+- Modelo novo nos anúncios sem entrada no `modelos.yaml` fica com nota base 3 e sem problemas:
+  acrescente o modelo lá.

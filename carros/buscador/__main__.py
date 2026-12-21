@@ -13,7 +13,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import avisos, catalogo_lojas, filtros, historico
+from . import avaliacao, avisos, catalogo_lojas, filtros, historico
 from .config import Config, carregar
 from .fontes import FONTES, instagram
 from .http import Cliente
@@ -90,7 +90,7 @@ def montar_dados(cfg: Config, anuncios: list[Anuncio], status: list[dict], agora
 
 
 def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, debug, agora: datetime,
-             catalogo: list[dict] | None = None) -> dict:
+             catalogo: list[dict] | None = None, base_modelos: dict | None = None) -> dict:
     anterior = historico.carregar_anterior(anterior_origem)
     brutos, status, catalogo = coletar_tudo(cfg, cliente, debug, catalogo)
     if not brutos and anterior.get("anuncios"):
@@ -102,7 +102,9 @@ def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, deb
         vistos_agora = {a.chave for a in brutos}  # vieram agora, mesmo que fora do filtro
         mantidos = filtros.aplicar(historico.recentes_nao_vistos(mesclados, anterior, hoje, vistos_agora), cfg)
         mesclados = mesclados + mantidos
-        dados = montar_dados(cfg, avisos.marcar(filtros.ordenar(mesclados, cfg), catalogo), status, agora, catalogo)
+        marcados = avisos.marcar(filtros.ordenar(mesclados, cfg), catalogo)
+        avaliados = avaliacao.avaliar_todos(marcados, base_modelos or {}, agora.year)
+        dados = montar_dados(cfg, avaliados, status, agora, catalogo)
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "anuncios.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     shutil.copytree(PASTA_SITE, saida, dirs_exist_ok=True)
@@ -116,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--anterior", help="URL ou caminho do anuncios.json anterior")
     parser.add_argument("--debug", help="pasta para salvar páginas brutas")
     parser.add_argument("--lojas", default="lojas.yaml", help="cadastro de lojas")
+    parser.add_argument("--modelos", default="modelos.yaml", help="confiabilidade e problemas por modelo")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
@@ -123,7 +126,8 @@ def main(argv: list[str] | None = None) -> int:
     debug = _gravador_debug(Path(args.debug) if args.debug else None)
     catalogo = catalogo_lojas.carregar(args.lojas)
     try:
-        dados = executar(cfg, Path(args.saida), args.anterior, Cliente(), debug, datetime.now(FUSO), catalogo)
+        dados = executar(cfg, Path(args.saida), args.anterior, Cliente(), debug, datetime.now(FUSO), catalogo,
+                         avaliacao.carregar(args.modelos))
     except historico.HistoricoIndisponivel as erro:
         log.error("Site publicado fora do ar (%s); nada foi publicado para não apagar o histórico", erro)
         return 2

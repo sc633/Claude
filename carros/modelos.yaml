@@ -1,0 +1,147 @@
+# Conhecimento por modelo, usado na nota (1 a 5) e na opinião de cada carro.
+# confiabilidade: 1 (dor de cabeça) a 5 (muito durável). É opinião baseada em relatos comuns de
+# donos e oficinas no Brasil, não laudo. Vistoria e consulta de recall pelo chassi continuam valendo.
+# nomes: como o modelo aparece no início do campo "modelo" dos anúncios (sem acento, minúsculo).
+
+modelos:
+  # Chevrolet
+  - nomes: [onix, joy, "onix plus"]
+    confiabilidade: 4
+    problemas: "Barulho na suspensão dianteira, cilindro da embreagem que vaza. Versões 1.0 turbo de 2020 em diante tiveram recall; consulte pelo chassi."
+  - nomes: [prisma, cobalt, spin]
+    confiabilidade: 4
+    problemas: "Motor Econo.Flex robusto. Ruídos de acabamento, coxins e embreagem; no automático, troca de óleo do câmbio esquecida."
+  - nomes: [celta, classic, corsa, agile, sonic]
+    confiabilidade: 3
+    problemas: "Projeto antigo e simples, peça barata. Muitos sem airbag e ABS; ruídos internos, junta do cabeçote e radiador nos mais velhos."
+  - nomes: [cruze]
+    confiabilidade: 3
+    problemas: "1.8 (até 2016) com vazamento de óleo, termostato e bomba d'água; câmbio automático sensível a óleo velho. O 1.4 turbo (2017+) é melhor."
+  - nomes: [vectra, astra, zafira]
+    confiabilidade: 3
+    problemas: "Motor 2.0 forte e barato de mexer. Coxins, suspensão, ar-condicionado e parte elétrica cansada pela idade."
+  - nomes: [tracker]
+    confiabilidade: 4
+    problemas: "Turbo exige óleo certo e no prazo. Ruído de suspensão; nas 2017-2019, sensor e vazamentos no motor 1.4 turbo."
+  - nomes: [montana, s10]
+    confiabilidade: 3
+    problemas: "Uso de trabalho pesa: confira suspensão traseira, embreagem e caçamba."
+  - nomes: [captiva]
+    confiabilidade: 2
+    problemas: "Manutenção cara, consumo alto, câmbio automático e eletrônica que dão trabalho com a idade."
+  - nomes: [opala]
+    confiabilidade: 2
+    problemas: "Carro de coleção: ferrugem, parte elétrica e peças de acabamento. Não é carro para o dia a dia."
+
+  # Fiat
+  - nomes: [mobi]
+    confiabilidade: 4
+    problemas: "Mecânica simples e barata. Firefly 1.0 vibra mais; coxins e ruídos de acabamento. Porta-malas pequeno."
+  - nomes: [argo, cronos]
+    confiabilidade: 4
+    problemas: "Firefly econômico. Ruídos internos, bomba de combustível e central multimídia em alguns."
+  - nomes: [uno, palio, siena, "grand siena", fiorino]
+    confiabilidade: 3
+    problemas: "Motor Fire robusto e peça barata. Acabamento com ruídos, sensor de temperatura e bomba de combustível. Evite câmbio Dualogic."
+  - nomes: [strada, doblo]
+    confiabilidade: 4
+    problemas: "Robustos. Confira suspensão traseira e embreagem (uso de carga); E.torQ pode consumir óleo."
+  - nomes: [punto, idea, bravo, stilo, linea]
+    confiabilidade: 3
+    problemas: "E.torQ com consumo de óleo e corrente de comando; câmbio Dualogic caro de consertar; peças de acabamento difíceis."
+  - nomes: ["500"]
+    confiabilidade: 3
+    problemas: "Divertido, mas apertado. Dualogic, suspensão dianteira e peças importadas mais caras."
+  - nomes: [freemont]
+    confiabilidade: 2
+    problemas: "Câmbio automático e consumo alto; manutenção cara para a faixa de preço."
+
+  # Volkswagen
+  - nomes: [gol, voyage, saveiro, parati]
+    confiabilidade: 4
+    problemas: "Peça barata em todo lugar. Bomba d'água e coxins; evite o câmbio automatizado I-Motion. Nos antigos, ferrugem e parte elétrica."
+  - nomes: [fox, crossfox, spacefox]
+    confiabilidade: 4
+    problemas: "Robusto. Ruídos de suspensão, bomba d'água; evite I-Motion. Confira o recall do banco traseiro nos mais antigos."
+  - nomes: ["up!", up]
+    confiabilidade: 4
+    problemas: "Econômico. Evite I-Motion; o TSI precisa de óleo certo. Vibração do 3 cilindros é normal."
+  - nomes: [polo, virtus, "t-cross", nivus, golf, jetta, bora]
+    confiabilidade: 4
+    problemas: "Motores TSI precisam de óleo certo e no prazo; bobinas e bomba d'água. Câmbio DSG (Golf e Jetta antigos) exige cuidado."
+  - nomes: [fusca, kombi]
+    confiabilidade: 2
+    problemas: "Projeto muito antigo: ferrugem, freios fracos e nada de segurança moderna. Bom como hobby, ruim para o dia a dia."
+
+  # Ford (saiu do Brasil em 2021: peças de lataria e revenda ficaram piores)
+  - nomes: [ka, "ka+"]
+    confiabilidade: 4
+    problemas: "Mecânica boa. Câmbio com engates duros ou ruído, embreagem; peças de lataria podem demorar desde a saída da Ford."
+  - nomes: [fiesta, focus, ecosport, fusion]
+    confiabilidade: 3
+    problemas: "Câmbio automático Powershift (2013+) com trepidação e falha de embreagem: prefira manual. Suspensão traseira e peças pós-saída da Ford."
+  - nomes: [ranger]
+    confiabilidade: 3
+    problemas: "Diesel forte, mas injeção e turbo caros. Confira se não foi muito judiada em serviço pesado."
+
+  # Renault
+  - nomes: [sandero, logan, stepway]
+    confiabilidade: 4
+    problemas: "Motores robustos (o 1.6 é o mais durável). Coxins, bieletas, ar-condicionado. Evite o automatizado Easy'R."
+  - nomes: [kwid]
+    confiabilidade: 3
+    problemas: "Muito econômico, mas leve e frágil em batida. Ruídos internos e embreagem."
+  - nomes: [duster, oroch, captur]
+    confiabilidade: 4
+    problemas: "Robusto. Câmbio automático antigo de 4 marchas bebe mais; ruídos de suspensão."
+  - nomes: [clio, symbol, megane, scenic]
+    confiabilidade: 3
+    problemas: "Antigos e simples; suspensão, parte elétrica e vazamentos pela idade."
+  - nomes: [fluence]
+    confiabilidade: 2
+    problemas: "Câmbio CVT com histórico de defeito caro; desvaloriza rápido."
+
+  # Hyundai e Kia
+  - nomes: [hb20, hb20s, hb20x, creta]
+    confiabilidade: 4
+    problemas: "Confiável. Bomba de combustível, ruído no câmbio; o 1.0 pode consumir um pouco de óleo."
+  - nomes: [i30, i30cw, elantra, cerato, soul]
+    confiabilidade: 3
+    problemas: "Bons, mas peças mais caras; câmbio automático antigo e suspensão traseira."
+  - nomes: [santa, tucson, "santa fe"]
+    confiabilidade: 2
+    problemas: "Motores grandes: consumo alto e manutenção cara. Câmbio automático com a idade."
+
+  # Japoneses
+  - nomes: [civic, city, fit, "hr-v"]
+    confiabilidade: 5
+    problemas: "Muito duráveis. Coxins do motor, compressor do ar-condicionado; no CVT (2015+), troca de óleo no prazo."
+  - nomes: [corolla, etios, yaris]
+    confiabilidade: 5
+    problemas: "Referência em durabilidade. Acabamento simples no Etios; coxins e ar-condicionado nos mais antigos."
+  - nomes: [march, versa, kicks, livina, tiida]
+    confiabilidade: 4
+    problemas: "Bons de mecânica. Câmbio CVT pede óleo no prazo; acabamento simples."
+  - nomes: [asx, lancer, "pajero tr4"]
+    confiabilidade: 3
+    problemas: "Mecânica boa, mas peças caras e CVT sensível."
+  - nomes: [sx4]
+    confiabilidade: 3
+    problemas: "Raro: peças demoram e revenda é difícil."
+
+  # Franceses, chineses e outros
+  - nomes: [c3, c4, "c4 pallas", "aircross", xsara]
+    confiabilidade: 2
+    problemas: "Câmbio automático AL4 problemático, eletrônica e peças caras; desvaloriza rápido."
+  - nomes: ["208", "2008", "207", hoggar, "307", "308", "206"]
+    confiabilidade: 3
+    problemas: "Bons de dirigir, mas eletrônica, coxins e câmbio automático antigo dão trabalho; revenda mais difícil."
+  - nomes: [face, qq, celer, tiggo]
+    confiabilidade: 1
+    problemas: "Chineses antigos: peças difíceis, desvalorização forte e rede pequena."
+  - nomes: [renegade, compass]
+    confiabilidade: 3
+    problemas: "Gasta muito (1.8); problemas elétricos e de multimídia; câmbio automático com trancos."
+  - nomes: [a1, a3, s60, fortwo, "classe a"]
+    confiabilidade: 2
+    problemas: "Importado de luxo barato: manutenção, câmbio de dupla embreagem e peças muito caras."

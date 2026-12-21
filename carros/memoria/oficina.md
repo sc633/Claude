@@ -19,7 +19,7 @@
 - Anúncio individual do Mobiauto dá 403. As páginas de busca e de estoque funcionam.
 - Motos aparecem no estoque de lojas: filtrar por marca e por modelo (`autocerto._e_moto`).
 - O `km` 0 no AutoCerto quer dizer "não informado".
-- Testes: 121 passando em 20/12/2026.
+- Testes: 132 passando em 21/12/2026.
 
 ## Rede desta sessão (ambiente "Claude (busca carros)")
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
