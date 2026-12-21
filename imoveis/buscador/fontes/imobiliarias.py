@@ -1,4 +1,9 @@
-"""Sites de imobiliárias: lê dados estruturados schema.org (JSON-LD) dos imóveis."""
+"""Sites de imobiliárias. Cada site do config diz a plataforma ("plataforma"):
+
+- jsonld (padrão): a página tem os imóveis em dados estruturados schema.org;
+- detalhes: a página só lista links; os dados ficam em JSON-LD na página de cada imóvel;
+- imobibrasil e imobzi: leitores próprios dessas plataformas (fontes/plataformas/).
+"""
 from __future__ import annotations
 
 import hashlib
@@ -9,10 +14,13 @@ from urllib.parse import urljoin, urlsplit
 
 from ..modelos import Imovel
 from ..texto import area_de, para_int, tipo_de
+from .plataformas import bairro_do_texto, imobibrasil, imobzi
 
 NOME = "imobiliarias"
 log = logging.getLogger(__name__)
 CIDADE_PADRAO = "Sete Lagoas"
+MAX_DETALHES = 30  # páginas de imóvel abertas por listagem no modo "detalhes" (cada uma é uma requisição)
+_HREF = re.compile(r'href="([^"#]+)"', re.I)
 TIPOS_LD = {
     "house": "casa", "singlefamilyresidence": "casa",
     "apartment": "apartamento", "apartmentcomplex": "apartamento",
@@ -102,7 +110,7 @@ def converter(obj: dict, url_pagina: str, vendedor: str, cidade_padrao: str) -> 
         tipo=_tipo(tipos, nome),
         cidade=str(endereco.get("addressLocality") or cidade_padrao),
         estado=str(endereco.get("addressRegion") or ""),
-        bairro=str(endereco.get("addressNeighborhood") or ""),
+        bairro=str(endereco.get("addressNeighborhood") or bairro_do_texto(nome)),
         area=area_de(_valor(dados.get("floorSize"))),
         quartos=para_int(_valor(dados.get("numberOfBedrooms") or dados.get("numberOfRooms"))),
         banheiros=para_int(_valor(dados.get("numberOfBathroomsTotal") or dados.get("numberOfFullBathrooms"))),
@@ -124,23 +132,57 @@ def extrair(html: str, url_pagina: str, cidade_padrao: str = CIDADE_PADRAO, vend
     return list({i.chave: i for i in imoveis}.values())
 
 
+def _jsonld(cliente, entrada: dict, debug) -> list[Imovel]:
+    url = entrada["url"]
+    html = cliente.get(url)
+    debug(f"{NOME}-{urlsplit(url).netloc}.html", html)
+    return extrair(html, url, entrada.get("cidade", CIDADE_PADRAO), entrada.get("vendedor", ""))
+
+
+def _detalhes(cliente, entrada: dict, debug) -> list[Imovel]:
+    """Abre a listagem, pega os links de imóvel (padrão em "detalhes") e lê o JSON-LD de cada um."""
+    url = entrada["url"]
+    html = cliente.get(url)
+    debug(f"{NOME}-{urlsplit(url).netloc}-lista.html", html)
+    padrao = re.compile(entrada["detalhes"])
+    links = list(dict.fromkeys(urljoin(url, h) for h in _HREF.findall(html) if padrao.search(h)))
+    resultado = []
+    for link in links[: int(entrada.get("max_detalhes") or MAX_DETALHES)]:
+        try:
+            resultado.extend(extrair(cliente.get(link), link, entrada.get("cidade", CIDADE_PADRAO),
+                                     entrada.get("vendedor", "")))
+        except Exception as erro:  # um imóvel fora do ar não derruba a listagem
+            log.warning("Imóvel %s ignorado: %s", link, erro)
+    return resultado
+
+
+LEITORES = {
+    "jsonld": _jsonld,
+    "detalhes": _detalhes,
+    "imobibrasil": imobibrasil.coletar,
+    "imobzi": imobzi.coletar,
+}
+
+
 def coletar(cliente, opcoes: dict, debug) -> list[Imovel]:
     resultado: list[Imovel] = []
     entradas = opcoes.get("urls") or []
     falhas = []
     for entrada in entradas:
         dados = entrada if isinstance(entrada, dict) else {"url": entrada}
-        url = dados["url"]
+        url, plataforma = dados["url"], dados.get("plataforma", "jsonld")
         try:
-            html = cliente.get(url)
+            leitor = LEITORES.get(plataforma)
+            if not leitor:
+                raise ValueError(f"plataforma desconhecida {plataforma!r}; use {', '.join(LEITORES)}")
+            achados = leitor(cliente, dados, debug)
         except Exception as erro:  # um site fora do ar não derruba os outros
             log.warning("Site %s ignorado: %s", url, erro)
             falhas.append(str(erro))
             continue
-        debug(f"{NOME}-{urlsplit(url).netloc}.html", html)
-        achados = extrair(html, url, dados.get("cidade", CIDADE_PADRAO), dados.get("vendedor", ""))
+        log.info("Site %s (%s): %d imóveis", url, plataforma, len(achados))
         if not achados:
-            log.warning("Site %s não tem dados estruturados (JSON-LD) de imóveis", url)
+            log.warning("Site %s não trouxe nenhum imóvel: confira a URL ou a plataforma", url)
         resultado.extend(achados)
     if entradas and len(falhas) == len(entradas):
         raise RuntimeError(f"nenhum site de imobiliária respondeu: {falhas[0]}")

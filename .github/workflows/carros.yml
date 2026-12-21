@@ -23,7 +23,7 @@ concurrency:
 jobs:
   buscar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45  # carros + imóveis (com os sites das imobiliárias)
     defaults:
       run:
         working-directory: carros

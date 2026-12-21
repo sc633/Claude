@@ -93,11 +93,34 @@ fontes:
     buscas:
       - cidade: Sete Lagoas
         estado: Minas Gerais
-  # Sites de imobiliárias que publicam dados estruturados (schema.org/JSON-LD).
-  # Cada item é a página de imóveis à venda; "cidade" é usada quando o site não informa.
+  # Sites de imobiliárias de Sete Lagoas (cadastrados em 21/12/2026).
+  # "plataforma" diz como ler o site: imobibrasil, imobzi, detalhes ou jsonld (padrão).
+  # Para estudar um site novo: python -m ferramentas.sondar URL (na pasta imoveis/).
+  # Fora: Exclusiva Imóveis e Portal 7 Imóveis bloqueiam robôs (não contornamos).
   imobiliarias:
-    ativo: false
-    urls: []
-    #  - url: https://www.imobiliaria-exemplo.com.br/venda
-    #    cidade: Sete Lagoas
-    #    vendedor: Imobiliária Exemplo
+    ativo: true
+    urls:
+      - url: https://www.lagoimoveismg.com.br/imovel/venda/
+        plataforma: imobibrasil
+        vendedor: Lago Imóveis
+      - url: https://inovaeimoveis.com.br/imovel/venda/
+        plataforma: imobibrasil
+        vendedor: Inovae Imóveis
+      - url: https://wanderleimendesimoveis.com.br/imovel/venda/
+        plataforma: imobibrasil
+        vendedor: Wanderlei Mendes Imóveis
+      - url: https://www.recantoimoveis.com.br/imovel/venda/
+        plataforma: imobibrasil
+        vendedor: Recanto Imóveis
+      - url: https://www.mariajoseimoveis.com/imoveis/venda/sete-lagoas
+        plataforma: imobzi
+        vendedor: Maria José Imóveis
+      # Bemquerer: a listagem só tem links; os dados estão na página de cada imóvel.
+      - url: https://www.bemquererimoveis.com.br/secao/venda/casa
+        plataforma: detalhes
+        detalhes: /detalhes-imovel/
+        vendedor: Bemquerer Imóveis
+      - url: https://www.bemquererimoveis.com.br/secao/venda/apartamento
+        plataforma: detalhes
+        detalhes: /detalhes-imovel/
+        vendedor: Bemquerer Imóveis
