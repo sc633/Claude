@@ -27,6 +27,8 @@
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
 
 ## Pontos de restauração (rollback)
+- 21/12/2026 (j): branch `claude/backup-site-2026-12-21j` (commit `c46df1e`). Guardada antes
+  de corrigir o "?" nos títulos da Bemquerer.
 - 21/12/2026 (i): branch `claude/backup-site-2026-12-21i` (commit `16f64c9`), com o Olinto Alvim
   no topo. Guardada antes de só atualizar a memória dos imóveis (Imovelweb e consórcio).
 - 21/12/2026 (h): branch `claude/backup-site-2026-12-21h` (commit `f9d235b`), imóveis com 5

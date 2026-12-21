@@ -96,7 +96,8 @@ def converter(obj: dict, url_pagina: str, vendedor: str, cidade_padrao: str) -> 
     tipos = _tipos(dados)
     if not any(t in TIPOS_LD for t in tipos):
         return None
-    preco, nome = _preco(dados), _texto(dados.get("name"))
+    # Alguns sites perdem o travessão na codificação e mandam "Venda de casa ? Sete Lagoas".
+    preco, nome = _preco(dados), " ".join(re.sub(r"\s\?\s", " - ", _texto(dados.get("name"))).split())
     if not preco or not nome:
         return None
     url = urljoin(url_pagina, str(dados.get("url") or url_pagina))

@@ -72,3 +72,10 @@ def test_detalhes_respeita_o_limite_de_paginas():
 def test_plataforma_desconhecida_explica_o_erro():
     with pytest.raises(RuntimeError, match="nenhum site"):
         imobiliarias.coletar(ClienteFalso(["<html/>"]), {"urls": [{"url": "https://x/", "plataforma": "xyz"}]}, _nada)
+
+
+def test_titulo_com_caractere_perdido_fica_legivel():
+    html = ('<script type="application/ld+json">{"@type": "House", "name": "Venda de casa ? Sete Lagoas ? bairro Interlagos",'
+            '"offers": {"price": "320000"}}</script>')
+    (casa,) = imobiliarias.extrair(html, "https://www.bemquererimoveis.com.br/detalhes-imovel/545-x.html")
+    assert casa.titulo == "Venda de casa - Sete Lagoas - bairro Interlagos" and casa.bairro == "Interlagos"
