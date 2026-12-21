@@ -1,0 +1,25 @@
+# Lista de desejos de compra. O robô procura o menor preço de cada item 3x por dia.
+#
+# Campos de cada desejo:
+#   nome:        como aparece no site
+#   categoria:   agrupa no site (ex.: Casa e cozinha, Eletrônicos, Moda)
+#   link:        o link do produto que você mandou (abre no botão "Meu link")
+#   busca:       palavras usadas no comparador de preços
+#   precisa:     palavras que o nome da oferta TEM que ter
+#   sem:         palavras que descartam a oferta (outro produto parecido)
+#   quantidade, prioridade (alta, media, baixa), preco_alvo (R$), nota
+#   preco_min / preco_max: descartam ofertas fora da faixa
+#   comprado: true quando já comprou (sai da busca e vai para "Já comprados")
+
+fontes: [buscape, zoom]   # o Zoom só é usado se o Buscapé falhar
+ofertas_por_desejo: 8
+
+desejos:
+  - nome: Kit 5 formas de silicone para picolé com 250 palitos e tampa
+    categoria: Casa e cozinha
+    link: https://www.mercadolivre.com.br/kit-5-formas-silicone-picole-com-250-palitos-madeira-e-tampa/up/MLBU5408270056
+    busca: forma silicone picole palitos
+    precisa: [picole, silicone]
+    sem: [air fryer, airfryer, gelo]
+    quantidade: 1
+    prioridade: media

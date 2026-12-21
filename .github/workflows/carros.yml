@@ -1,4 +1,4 @@
-name: Buscar carros e imóveis
+name: Buscar carros, imóveis e desejos
 
 on:
   schedule:
@@ -11,6 +11,7 @@ on:
     paths:
       - "carros/**"
       - "imoveis/**"
+      - "desejos/**"
       - ".github/workflows/carros.yml"
 
 permissions:
@@ -37,6 +38,7 @@ jobs:
           cache-dependency-path: |
             carros/requirements-dev.txt
             imoveis/requirements-dev.txt
+            desejos/requirements-dev.txt
 
       - name: Instalar dependências
         run: pip install -r requirements-dev.txt
@@ -157,6 +159,52 @@ jobs:
         with:
           name: debug-imoveis
           path: imoveis/_debug
+          retention-days: 7
+          if-no-files-found: ignore
+
+      # Lista de desejos: publicada em /desejos/. Se falhar, não derruba carros nem imóveis.
+      - name: Buscar preços dos desejos
+        id: desejos
+        continue-on-error: true
+        working-directory: desejos
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q
+          python -m buscador --config desejos.yaml --saida ../carros/_site/desejos --debug _debug \
+            --anterior "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/desejos/desejos.json"
+
+      - name: Desejos falhou, mantém a página anterior
+        if: steps.desejos.outcome == 'failure'
+        run: |
+          mkdir -p _site/desejos
+          cp -r ../desejos/site/. _site/desejos/
+          curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/desejos/desejos.json" \
+            -o _site/desejos/desejos.json || echo "Sem lista anterior de desejos"
+
+      - name: Resumo dos desejos
+        if: always()
+        continue-on-error: true
+        run: |
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import json, pathlib
+          p = pathlib.Path("_site/desejos/desejos.json")
+          if not p.exists():
+              print("### Desejos: nenhum site gerado."); raise SystemExit
+          d = json.loads(p.read_text())
+          print(f"### {len(d['desejos'])} desejos\n")
+          for x in d["desejos"]:
+              m = x.get("melhor")
+              preco = f"R$ {m['preco']:.2f} em {m['loja']}" if m else "sem oferta"
+              print(f"- {x['nome']}: {preco}, {len(x.get('ofertas') or [])} ofertas")
+          EOF
+
+      - name: Páginas brutas dos desejos
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-desejos
+          path: desejos/_debug
           retention-days: 7
           if-no-files-found: ignore
 
