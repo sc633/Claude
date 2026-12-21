@@ -61,6 +61,9 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
   Os carros passaram a parar no 1º 403 da OLX (`parar_em`); nos imóveis a OLX ainda tenta de novo
   com pausa, porque nas rodadas de imóveis a 2ª tentativa recuperou várias páginas (20/12: 577).
 
+- Consórcio (21/12/2026): o usuário decidiu CONTINUAR ESCONDENDO anúncios com "consórcio"/"carta de
+  crédito" (`palavras_excluir`), mesmo com aviso. Não propor de novo.
+
 ## Situação (teste real no Actions em 16/12/2026)
 - OLX 663 coletados / 184 no filtro; ZAP 512 / 472; Viva Real 512 / 4 (resto repetido).
 - 660 imóveis no site: casa 343, lote 159, apartamento 158. Todas as fontes funcionaram.
