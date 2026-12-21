@@ -72,12 +72,16 @@ def bruto(cliente, url: str) -> None:
         return
     print(f"## BRUTO {url} ({len(html)} bytes)")
     for n, bloco in enumerate(_LD_JSON.findall(html)[:4]):
-        print(f"   LD{n}: {re.sub(r'\\s+', ' ', bloco)[:2500]}")
+        print(f"   LD{n}: {' '.join(bloco.split())[:3000]}")
+    scripts = re.findall(r'<script([^>]*type="application/json"[^>]*)>', html, re.I)
+    print(f"   scripts JSON: {scripts[:5]} | sale_value: {html.count('sale_value')}")
+    detalhes = {h for h in _HREF.findall(html) if re.search(r"/imovel/\\d+/|detalhes-imovel/|/imovel/[a-z0-9-]+-code-\\d+", h)}
+    print(f"   links de imóvel: {len(detalhes)} ex.: {sorted(detalhes)[:3]}")
     pags = sorted({h for h in _HREF.findall(html) if re.search(r"pag|page|pg=|/p/", h, re.I)})
     print(f"   paginação: {pags[:8]}")
     preco = _PRECO.search(html)
     if preco:
-        trecho = re.sub(r"\\s+", " ", html[max(0, preco.start() - 1500): preco.end() + 500])
+        trecho = " ".join(html[max(0, preco.start() - 1500): preco.end() + 500].split())
         print(f"   TRECHO: {trecho}")
 
 
