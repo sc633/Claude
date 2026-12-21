@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meu estilista pessoal</title>
-<meta name="claude:search" content="Guia de estilo masculino com combinações de cores e dezessete looks ilustrados, filtráveis por ocasião e com favoritos. Tem um montador de look completo (peça de cima, de baixo, tênis ou mocassim, sobrecamisa ou blazer e boné) que avalia a combinação e um botão que sorteia looks que combinam. Inclui uma seção de peças old money e esporte fino da SHEIN com links, regras de cor, teste de subtom de pele e lista de compras. Parece um lookbook de loja masculina casual e streetwear.">
+<meta name="claude:search" content="Guia de estilo masculino com combinações de cores e vinte e um looks ilustrados, filtráveis por ocasião e com favoritos. Tem um montador de look completo (peça de cima, de baixo, tênis ou mocassim, sobrecamisa ou blazer e boné) que avalia a combinação e um botão que sorteia looks que combinam. Inclui uma seção de peças old money e esporte fino da SHEIN com links, regras de cor, teste de subtom de pele e lista de compras. Parece um lookbook de loja masculina casual e streetwear.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap">
 <style>
@@ -84,7 +84,9 @@ nav a:hover,nav a:focus-visible{border-color:var(--acc);outline:none}
 .buy b{font-family:Archivo,sans-serif;font-size:22px;min-width:28px}
 #shein a{color:#1c1a16}
 .warn{font-size:14px;background:#fff8;border-radius:10px;padding:10px 14px;max-width:80ch}
-.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.cat{font-size:20px;margin:24px 0 10px}
+.pad{background:#1c1a16;color:#f4efe4;border-radius:14px;padding:16px 18px;margin:0 0 18px;max-width:80ch}.pad b{display:block;font-family:Archivo,sans-serif;font-size:18px;margin-bottom:4px}
 .item{display:flex;gap:14px;background:#fff;border-radius:14px;padding:14px;text-decoration:none;border:1px solid #0001}
 .item:hover,.item:focus-visible{outline:3px solid #1f4bd8;outline-offset:2px}
 .item i{flex:none;width:46px;height:46px;border-radius:10px;border:1px solid #0002}
@@ -104,7 +106,7 @@ footer{font-size:14px;color:var(--mut)}
   <div class="wrap">
     <div>
       <h1>Seu guarda-roupa, combinado por cor</h1>
-      <p>Dezessete looks prontos, incluindo old money com peças reais da SHEIN, um montador que dá nota para a sua combinação e regras simples para nunca mais errar no tom.</p>
+      <p>Looks no seu padrão com peças reais da SHEIN, um montador que dá nota para a sua combinação e regras simples para nunca mais errar no tom.</p>
       <p class="note">Ainda não consegui abrir a loja offs.store daqui. Os looks usam peças típicas de moda masculina casual e streetwear. Mande prints das peças que eu troco pelos itens reais.</p>
       <a class="cta" href="#combinador">Montar meu look</a>
     </div>
@@ -115,7 +117,7 @@ footer{font-size:14px;color:var(--mut)}
 <nav class="scroll" aria-label="Seções">
   <a href="#looks">Looks</a>
   <a href="#combinador">Montador</a>
-  <a href="#shein">Old money na SHEIN</a>
+  <a href="#shein">Peças na SHEIN</a>
   <a href="#regras">Regras de cor</a>
   <a href="#subtom">Seu subtom</a>
   <a href="#compras">Lista de compras</a>
@@ -123,7 +125,7 @@ footer{font-size:14px;color:var(--mut)}
 
 <section class="band" id="looks" style="background:var(--soft)">
   <div class="wrap">
-    <h2>Dezessete looks para copiar</h2>
+    <h2>Vinte e um looks para copiar</h2>
     <p>Filtre pela ocasião, salve seus favoritos e abra qualquer look no montador para trocar uma peça.</p>
     <div class="chips" id="filters" role="group" aria-label="Filtrar por ocasião"></div>
     <div class="looks" id="looksgrid"></div>
@@ -150,8 +152,9 @@ footer{font-size:14px;color:var(--mut)}
 
 <section class="band" id="shein" style="background:#efe9dc;color:#1c1a16">
   <div class="wrap">
-    <h2>Old money e esporte fino na SHEIN</h2>
-    <p>Peças reais encontradas na SHEIN para montar os looks old money desta página. Toque em uma peça para abrir o anúncio.</p>
+    <h2>Peças reais na SHEIN</h2>
+    <div class="pad"><b>Seu padrão até agora</b><span>Old money e esporte fino · polos e camisas retas e texturizadas · calça de alfaiataria · jeans com elastano, sem rasgos. Vamos refinando a cada conversa.</span></div>
+    <p>Toque em uma peça para abrir o anúncio. Os looks com o filtro "Seu padrão" usam estas peças.</p>
     <p class="warn">Os links vêm dos sites da SHEIN dos EUA e de Taiwan, por isso preços aparecem em dólar ou NT$. Ao abrir, o app costuma levar para a SHEIN Brasil; se não levar, busque pelo nome da peça. A maioria é poliéster: confira a composição e a tabela de medidas antes de comprar.</p>
     <div class="shop" id="shop"></div>
     <h3 style="font-size:22px;margin-top:32px">Como o old money funciona</h3>
@@ -210,6 +213,14 @@ const SH={
  reta:{c:'calça reta',n:'Manfinity Roghcode Calça reta lisa',cor:'marinho',cat:'Calça',info:'Caimento regular, sem elastano, comprimento longo. Cerca de US$ 16,69 no site dos EUA. Escolha marinho, bege ou chumbo.',u:'https://m.shein.com/us/Manfinity%20Roghcode%20Men%20Solid%20Straight%20Leg%20Pants-p-14980685.html'},
  colete:{c:'colete tricô trançado',n:'Manfinity VCAY Colete de tricô trançado',cor:'offwhite',cat:'Tricô',info:'Tricô trançado (cable knit), sem mangas. Cerca de NT$ 298 no site de Taiwan.',u:'https://m.shein.tw/Manfinity%20VCAY%20Men%20Cable%20Knit%20Sweater%20Vest-p-20024818.html'},
  blazer:{c:'blazer bege',n:'Manfinity Mode Blazer bege de verão, abotoamento simples',cor:'bege',cat:'Blazer',info:'A própria SHEIN descreve como "Old Money Style, semi formal". Lapela entalhada.',u:'https://m.shein.tw/Manfinity%20Mode%20Men%20s%20Beige%20Summmer%20Casual%20Business%20Suit%20Blazer%20Solid%20Notched%20Collar%20Single%20Breasted%20Fashion%20Wedding%20Blazer%20For%20Men%20Old%20Money%20Style%20Semi%20Formal%20Suit-p-373686943.html'},
+ polo2:{c:'polo texturizada lisa',n:'Manfinity CasualCool Polo texturizada lisa',cor:'marinho',cat:'Polo',info:'Caimento regular (reto), leve elasticidade, lavar à mão. Escolha uma cor sóbria: marinho, branco ou cinza.',u:'https://m.shein.tw/Manfinity%20CasualCool%20Men%20s%20Casual%20Solid%20Color%20Textured%20Short%20Sleeve%20Polo%20Shirt%20Summer-p-349339777.html'},
+ polo3:{c:'polo branca texturizada',n:'Manfinity Homme Polo branca com textura, "Old Money Style"',cor:'branco',cat:'Polo',info:'95% poliéster. Um avaliador achou quente para o calor; outro achou leve e confortável.',u:'https://m.shein.tw/Manfinity%20Homme%20Men%20s%20White%20Polo%20Shirt%20Casual%20Solid%20Cashew%20Texture%20Short%20Sleeve%20Summer%20Golf%20Shirt%20Old%20Money%20Style%20For%20Vacation%20Beach%20Cruise%20Yacht%20Outdoor%20Activities-p-410416860.html'},
+ polo4:{c:'polo cinza de tricô',n:'Manfinity Homme Polo cinza de tricô',cor:'cinza',cat:'Polo',info:'97% poliéster, tricô com botões. Estilo trabalho casual.',u:'https://m.shein.tw/Manfinity%20Homme%20Men%20s%20Contrast%20Color%20Casual%20Short%20Sleeve%20Polo%20Shirt%20Grey%20Knit%20Mens%20Textured%20Men-p-170510250.html'},
+ camisa2:{c:'camisa jacquard branca',n:'Manfinity CasualCool Camisa jacquard texturizada branca',cor:'branco',cat:'Camisa',info:'Manga curta, gola clássica, caimento regular, 100% poliéster. Textura geométrica discreta em relevo.',u:'https://m.shein.tw/Manfinity%20CasualCool%20Men%20s%20Solid%20Color%20Jacquard%20Knit%20Short%20Sleeve%20Shirt%20Men%20s%20Polo%20Collar%20Short%20Sleeve%20Shirt%20Casual%20Solid%20Color%20Textured%20Top%20With%203D%20Geometric%20Subtle%20Pattern%20Men%20s%20Textured%20Shirt%20White%20Short%20Sleeve%20Button%20Up%20Men%20s%20Fashion%20Geometric%20Pattern%20Polo%20Shirt%20Short%20Sleeve%20Breathable%20Fabric%20Button%20Down%20Summer%20Tee%20Men%20s%20Bright%20White%203D%20Jacquard%20Shirt%20Textured%20Embossed%20Fabric%20With%20Classic%20Collar%20White%20Jacquard%20Casual%20Shirt%20Slim%20Fit-p-365593531.html'},
+ alf1:{c:'calça de alfaiataria',n:'Manfinity Mode Calça de alfaiataria com bolso faca',cor:'chumbo',cat:'Alfaiataria',info:'98% poliéster, caimento regular, leve elasticidade, barra levemente curta. Um comprador achou folgada e mandou ajustar.',u:'https://m.shein.tw/Manfinity%20Mode%20Men%20s%20Minimalist%20Casual%20Commuter%20Solid%20Color%20Slant%20Pocket%20Dress%20Suit%20Pants%20Formal%20Formal%20Ceremony-p-408330803.html'},
+ alf2:{c:'calça de alfaiataria cáqui com cinto',n:'Manfinity Mode Calça de alfaiataria cáqui com cinto',cor:'caqui',cat:'Alfaiataria',info:'100% poliéster, cintura alta, caimento regular. Pegada trabalho casual.',u:'https://m.shein.tw/Manfinity%20Mode%20Men%20s%20Solid%20Color%20Slant%20Pocket%20Belted%20Casual%20Trousers%20Formal-p-429754174.html'},
+ alf3:{c:'calça social preta',n:'Manfinity AFTRDRK Calça social com bolso faca',cor:'preto',cat:'Alfaiataria',info:'100% poliéster, tamanhos P ao GG. Avaliadores elogiam o caimento; um sugere pedir um número menor.',u:'https://us.shein.com/Manfinity-AFTRDRK-Men-Slant-Pocket-Suit-Formal-Pants-Without-Belt-Formal-Ceremony-p-24061300.html'},
+ jeans1:{c:'jeans escuro com elastano',n:'Manfinity Homme Jeans skinny azul-escuro com elastano',cor:'jeansE',cat:'Jeans',info:'Lavagem escura, alta elasticidade, maior parte algodão. O anúncio cita um detalhe de letras: confira nas fotos se é discreto.',u:'https://us.shein.com/Manfinity-Homme-Men-s-Dark-Blue-Washed-Elastic-Denim-Skinny-Jeans-p-41675973.html'},
  mocassim:{c:'mocassim marrom',n:'Mocassim penny masculino',cor:'marrom',cat:'Calçado',info:'Há versões em marrom e cinza, algumas com couro legítimo e notas perto de 4,9. Avaliadores sugerem pedir um número menor.',u:'https://m.shein.tw/Men%20Loafers-p-18632246.html'}
 };
 
@@ -225,6 +236,7 @@ const tops={
 const bots={
  calca:{n:'Calça reta',d:c=>`<path d="M66 124 L134 124 L138 214 L108 214 L100 150 L92 214 L62 214 Z" fill="${c}" ${S}/><path d="M66 124 L134 124 L134 130 L66 130Z" fill="#00000018"/>`},
  cargo:{n:'Cargo',d:c=>bots.calca.d(c)+`<rect x="64" y="160" width="17" height="21" rx="2" fill="#00000010" stroke="#0004" stroke-width="1.5"/><rect x="119" y="160" width="17" height="21" rx="2" fill="#00000010" stroke="#0004" stroke-width="1.5"/>`},
+ alfaiataria:{n:'Alfaiataria',d:c=>bots.calca.d(c)+`<path d="M80 132 L80 212 M120 132 L120 212" stroke="#ffffff30" stroke-width="1.5"/><path d="M68 130 L76 146 M132 130 L124 146" stroke="#0004" stroke-width="1.5"/>`},
  bermuda:{n:'Bermuda',d:c=>`<path d="M70 172 L90 172 L86 222 L72 222Z M110 172 L130 172 L128 222 L114 222Z" fill="#b98e6e" stroke="#0002"/><path d="M66 124 L134 124 L138 174 L106 174 L100 146 L94 174 L62 174 Z" fill="${c}" ${S}/><path d="M66 124 L134 124 L134 130 L66 130Z" fill="#00000018"/>`}
 };
 const one=(c,s,d)=>`<path d="M56 226 Q60 216 76 218 L94 224 Q98 232 94 236 L54 236 Q50 232 56 226Z" fill="${c}" stroke="#0003"/><rect x="52" y="234" width="44" height="5" rx="2" fill="${s}" stroke="#0003"/>${d?`<path d="M64 228 L86 226" stroke="${d}" stroke-width="3"/>`:''}`;
@@ -269,6 +281,10 @@ const judge=L=>{
 
 /* looks prontos */
 const looks=[
+ {id:'p1',n:'Polo texturizada e alfaiataria',tags:['padrao','old','trabalho'],o:'Trabalho, igreja, almoço',p:['Polo texturizada marinho, para dentro','Calça de alfaiataria chumbo','Mocassim marrom e cinto marrom'],L:{tt:'polo',tc:'marinho',bt:'alfaiataria',bc:'chumbo',sc:'marrom',ss:'mocassim'},why:'Seu padrão em uma peça só: textura em cima, alfaiataria embaixo, couro marrom.',shein:['polo2','alf1','mocassim']},
+ {id:'p2',n:'Jacquard com jeans escuro',tags:['padrao','dia','noite'],o:'Encontro, rolê arrumado',p:['Camisa jacquard branca','Jeans escuro com elastano','Tênis branco liso'],L:{tt:'camisa',tc:'branco',bt:'calca',bc:'jeansE',sc:'branco'},why:'Branco texturizado com jeans escuro: contraste limpo e confortável.',shein:['camisa2','jeans1']},
+ {id:'p3',n:'Cinza e preto alfaiataria',tags:['padrao','noite','trabalho'],o:'Jantar, aniversário',p:['Polo cinza de tricô','Calça social preta','Mocassim ou tênis preto'],L:{tt:'polo',tc:'cinza',bt:'alfaiataria',bc:'preto',sc:'preto',ss:'mocassim'},why:'Tons de cinza até o preto: sóbrio, alonga a silhueta e vai em qualquer evento.',shein:['polo4','alf3']},
+ {id:'p4',n:'Polo branca e cáqui',tags:['padrao','old','calor'],o:'Esporte fino de dia',p:['Polo branca texturizada','Calça de alfaiataria cáqui com cinto','Mocassim marrom'],L:{tt:'polo',tc:'branco',bt:'alfaiataria',bc:'caqui',sc:'marrom',ss:'mocassim'},why:'Clássico de verão old money: branco, cáqui e marrom.',shein:['polo3','alf2','mocassim']},
  {id:'black',n:'Total black',tags:['dia','noite'],o:'Dia a dia, rolê à noite',p:['Camiseta oversized preta','Calça cargo preta','Tênis branco'],L:{tt:'tee',tc:'preto',bt:'cargo',bc:'preto',sc:'branco'},why:'Monocromático: sempre certo. O tênis branco dá o respiro.'},
  {id:'terra',n:'Terroso limpo',tags:['dia','trabalho'],o:'Faculdade, trabalho casual',p:['Camiseta off-white','Calça cargo cáqui','Tênis marrom'],L:{tt:'tee',tc:'offwhite',bt:'cargo',bc:'caqui',sc:'marrom'},why:'Mesma família de cor, do claro para o escuro.'},
  {id:'militar',n:'Militar de verão',tags:['calor','dia'],o:'Calor, fim de semana',p:['Camiseta verde-oliva','Bermuda bege','Tênis branco'],L:{tt:'tee',tc:'oliva',bt:'bermuda',bc:'bege',sc:'branco'},why:'Oliva é o neutro com cor: vai com bege, preto e jeans.'},
@@ -287,9 +303,10 @@ const looks=[
  {id:'om5',n:'Conjunto textura cáqui',tags:['old','calor','dia'],o:'Fim de semana, viagem',p:['Conjunto polo e calça texturizada cáqui','Tênis branco liso'],L:{tt:'polo',tc:'caqui',bt:'calca',bc:'caqui',sc:'branco'},why:'Conjunto do mesmo tom parece caro. Tênis branco sem logo deixa leve.',shein:['conjunto']},
  {id:'vinho',n:'Vinho com bege',tags:['dia','trabalho'],o:'Outono, reunião casual',p:['Polo vinho','Calça bege','Tênis off-white'],L:{tt:'polo',tc:'vinho',bt:'calca',bc:'bege',sc:'offwhite'},why:'Vinho é cor forte, mas fica sofisticada perto de terrosos claros.'}
 ];
-const filters=[['todos','Todos'],['fav','Favoritos'],['dia','Dia a dia'],['noite','Noite'],['trabalho','Trabalho'],['calor','Calor'],['frio','Frio'],['old','Old money']];
+let filtDefault='padrao';
+const filters=[['todos','Todos'],['fav','Favoritos'],['dia','Dia a dia'],['noite','Noite'],['trabalho','Trabalho'],['calor','Calor'],['frio','Frio'],['padrao','Seu padrão'],['old','Old money']];
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let favs=store.get('estilo-favs',[]),custom=store.get('estilo-custom',[]),filt=store.get('estilo-filtro','todos');
+let favs=store.get('estilo-favs',[]),custom=store.get('estilo-custom',[]),filt=store.get('estilo-filtro','padrao');
 const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.3 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5 20.7 5 23 8.3 21.5 11.8 19.5 16.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 const all=()=>[...custom,...looks];
 const renderFilters=()=>{$('filters').innerHTML=filters.map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}${k==='fav'?` (${favs.length})`:''}</button>`).join('')};
@@ -355,8 +372,9 @@ const tones=[
 $('tones').innerHTML=tones.map(t=>`<div class="rule" style="background:var(--bg)"><div class="sw">${t.c.map(k=>`<i style="background:${C[k]}"></i>`).join('')}</div><h3>${t.n}</h3><p style="margin:0">${t.d}</p></div>`).join('');
 const buy=['Camisetas básicas preta e branca','Calça jeans escura','Calça cargo preta ou cáqui','Tênis branco de couro ou lona','Camiseta verde-oliva ou marrom','Bermuda bege','Camisa de botão marinho ou preta','Moletom cinza mescla','Sobrecamisa oliva ou jaqueta jeans'];
 $('buy').innerHTML=buy.map((b,i)=>`<li><b>${i+1}</b><span>${b}</span></li>`).join('');
-$('shop').innerHTML=Object.values(SH).map(x=>`<a class="item" href="${x.u}" target="_blank" rel="noopener"><i style="background:${C[x.cor]}"></i><div><small>${x.cat}</small><b>${x.n}</b><span>${x.info}</span><em>Ver na SHEIN</em></div></a>`).join('');
-$('heroart').innerHTML=['om4','om3','om1'].map(id=>{const l=looks.find(x=>x.id===id);return svg(draw(l.L),l.n)}).join('');
+const cats=['Polo','Camisa','Alfaiataria','Jeans','Calça','Tricô','Blazer','Conjunto','Calçado'];
+$('shop').innerHTML=cats.map(c=>{const it=Object.values(SH).filter(x=>x.cat===c);return it.length?`<h3 class="cat">${c}</h3><div class="shopg">${it.map(x=>`<a class="item" href="${x.u}" target="_blank" rel="noopener"><i style="background:${C[x.cor]}"></i><div><small>${x.cat}</small><b>${x.n}</b><span>${x.info}</span><em>Ver na SHEIN</em></div></a>`).join('')}</div>`:''}).join('');
+$('heroart').innerHTML=['p1','p4','p3'].map(id=>{const l=looks.find(x=>x.id===id);return svg(draw(l.L),l.n)}).join('');
 
 renderFilters();renderLooks();renderBuilder();
 }
