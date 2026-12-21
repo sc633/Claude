@@ -1,6 +1,7 @@
 # Diário (mais recente em cima)
 
 ## 21/12/2026
+- Quadro azul ganhou a conta em letra miúda (entrada + parcelas = total, juros). Aprovado pelo dono.
 - Nota de 1 a 5, problemas comuns e opinião em cada carro; ordem "Melhor nota". 132 testes.
 - O Onix repasse (R$ 28 mil, 44% abaixo) agora leva aviso e nota 2.
 - Versão do site salva para rollback na branch `claude/backup-site-2026-12-21` (`af6016b`).
