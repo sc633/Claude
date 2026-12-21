@@ -110,7 +110,6 @@ footer{font-size:14px;color:var(--mut)}
 <pattern id="pRib" width="2.2" height="4" patternUnits="userSpaceOnUse"><rect width=".9" height="4" fill="#000" fill-opacity=".16"/></pattern>
 <pattern id="pJac" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M3 .6 L5.4 3 L3 5.4 L.6 3Z" fill="none" stroke="#000" stroke-opacity=".14" stroke-width=".6"/></pattern>
 <pattern id="pSeer" width="5" height="8" patternUnits="userSpaceOnUse"><rect width="2.5" height="8" fill="#000" fill-opacity=".07"/><path d="M0 2 Q1.2 3 2.5 2 M0 6 Q1.2 7 2.5 6" stroke="#000" stroke-opacity=".09" fill="none" stroke-width=".5"/></pattern>
-<pattern id="pStripe" width="6" height="10" patternUnits="userSpaceOnUse"><rect width="2" height="10" fill="#fff" fill-opacity=".72"/></pattern>
 <pattern id="pDenim" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="1" height="2.4" fill="#fff" fill-opacity=".1"/></pattern>
 <pattern id="pTwill" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width=".8" height="3" fill="#000" fill-opacity=".06"/></pattern>
 <pattern id="pCable" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M3.5 0 Q10.5 3.5 3.5 7 Q-3.5 10.5 3.5 14 M10.5 0 Q3.5 3.5 10.5 7 Q17.5 10.5 10.5 14" fill="none" stroke="#000" stroke-opacity=".17" stroke-width="1.4"/><path d="M0 0 V14" stroke="#000" stroke-opacity=".1"/></pattern>
@@ -121,8 +120,8 @@ footer{font-size:14px;color:var(--mut)}
   <div class="wrap">
     <div>
       <h1>Seu guarda-roupa, combinado por cor</h1>
-      <p>Looks no seu padrão com peças reais da SHEIN, um montador que dá nota para a sua combinação e regras simples para nunca mais errar no tom.</p>
-      <p class="note">Ainda não consegui abrir a loja offs.store daqui. Os looks usam peças típicas de moda masculina casual e streetwear. Mande prints das peças que eu troco pelos itens reais.</p>
+      <p>Looks lisos no estilo old money, com cores escolhidas para pele negra, peças reais da SHEIN e um montador que dá nota para a sua combinação.</p>
+      <p class="note">Só peças lisas: sem listras e sem estampas. Mande prints das peças que você gosta que eu troco os desenhos pelas fotos reais.</p>
       <a class="cta" href="#combinador">Montar meu look</a>
     </div>
     <div class="heroart" id="heroart"></div>
@@ -133,14 +132,14 @@ footer{font-size:14px;color:var(--mut)}
   <a href="#looks">Looks</a>
   <a href="#combinador">Montador</a>
   <a href="#shein">Peças na SHEIN</a>
-  <a href="#regras">Regras de cor</a>
-  <a href="#subtom">Seu subtom</a>
+  <a href="#regras">Sua paleta</a>
+  <a href="#subtom">Metais</a>
   <a href="#compras">Lista de compras</a>
 </nav>
 
 <section class="band" id="looks" style="background:var(--soft)">
   <div class="wrap">
-    <h2>Vinte e nove looks para copiar</h2>
+    <h2 id="lookt">Looks para copiar</h2>
     <p>Filtre pela ocasião, salve seus favoritos e abra qualquer look no montador para trocar uma peça.</p>
     <div class="chips" id="filters" role="group" aria-label="Filtrar por ocasião"></div>
     <div class="looks" id="looksgrid"></div>
@@ -168,7 +167,7 @@ footer{font-size:14px;color:var(--mut)}
 <section class="band" id="shein" style="background:#efe9dc;color:#1c1a16">
   <div class="wrap">
     <h2>Peças reais na SHEIN</h2>
-    <div class="pad"><b>Seu padrão até agora</b><span>Old money e esporte fino · polos e camisas retas e texturizadas · calça de alfaiataria · jeans com elastano, sem rasgos · marcas favoritas na SHEIN: HUEFORM e HIMLAND. Vamos refinando a cada conversa.</span></div>
+    <div class="pad"><b>Seu padrão até agora</b><span>Old money e esporte fino · polos e camisas lisas, retas e com textura discreta · sem listras e sem estampas · calça de alfaiataria · jeans com elastano, sem rasgos · marcas favoritas na SHEIN: HUEFORM e HIMLAND. Vamos refinando a cada conversa.</span></div>
     <p>Toque em uma peça para abrir o anúncio. Os looks com o filtro "Seu padrão" usam estas peças. A HUEFORM é uma linha da SHEIN ligada à Manfinity (algumas páginas mostram Manfinity como marca), com foco em camisas texturizadas e calças com pregas. A HIMLAND também aparece ligada à Manfinity e é mais forte em calças de alfaiataria.</p>
     <p class="warn">Os links vêm dos sites da SHEIN dos EUA e de Taiwan, por isso preços aparecem em dólar ou NT$. Ao abrir, o app costuma levar para a SHEIN Brasil; se não levar, busque pelo nome da peça. A maioria é poliéster: confira a composição e a tabela de medidas antes de comprar.</p>
     <div class="shop" id="shop"></div>
@@ -185,16 +184,16 @@ footer{font-size:14px;color:var(--mut)}
 
 <section class="band" id="regras">
   <div class="wrap">
-    <h2>Cinco regras que resolvem 90% dos looks</h2>
-    <p>Comece pelos neutros e acrescente no máximo uma cor forte por look.</p>
+    <h2>Sua paleta de cores</h2>
+    <p>Ajustada para pele negra e para o estilo old money: peças lisas, contraste entre claro e escuro, couro marrom ou conhaque.</p>
     <div class="rules" id="rules"></div>
   </div>
 </section>
 
 <section class="band" id="subtom" style="background:var(--soft)">
   <div class="wrap">
-    <h2>Descubra seu subtom de pele</h2>
-    <p>Olhe as veias do pulso na luz do dia. Verdes indicam subtom quente, azuis ou roxas indicam frio, e se não der para decidir, é neutro. Outro teste: se prata te favorece mais que dourado, você puxa para frio.</p>
+    <h2>Dourado ou prateado?</h2>
+    <p>O metal do relógio, da fivela e dos acessórios também conta. Teste os dois perto do rosto na luz do dia: o certo ilumina a pele.</p>
     <div class="tone" id="tones"></div>
   </div>
 </section>
@@ -212,31 +211,26 @@ footer{font-size:14px;color:var(--mut)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const C={preto:'#161616',branco:'#f7f7f5',offwhite:'#ece6d8',cinza:'#9a9a98',chumbo:'#4a4b4d',marinho:'#1f2a44',jeansE:'#2f4a6e',jeansC:'#7d9bbd',bege:'#c9b48f',caqui:'#a89268',oliva:'#5d6440',marrom:'#5a3e2b',vinho:'#6b1f2a',vermelho:'#c62828',azulC:'#9cc3e6',verdeA:'#7fb8a8',mostarda:'#c9a227'};
+const C={preto:'#161616',branco:'#f7f7f5',offwhite:'#ece6d8',cinza:'#9a9a98',chumbo:'#4a4b4d',marinho:'#1f2a44',jeansE:'#2f4a6e',jeansC:'#7d9bbd',bege:'#c9b48f',caqui:'#a89268',oliva:'#5d6440',marrom:'#5a3e2b',vinho:'#6b1f2a',vermelho:'#c62828',azulC:'#9cc3e6',verdeA:'#7fb8a8',mostarda:'#c9a227',creme:'#efe4cc',cinzaC:'#c9c9c6',camel:'#b8875a',conhaque:'#8a4b2a',musgo:'#4f5a37',garrafa:'#1f4a36',dourado:'#c9a44c',prata:'#b9bcc0'};
 const P=[
- {k:'preto',n:'Preto',g:'neutro'},{k:'branco',n:'Branco',g:'neutro'},{k:'offwhite',n:'Off-white',g:'neutro'},{k:'cinza',n:'Cinza',g:'neutro'},{k:'chumbo',n:'Chumbo',g:'neutro'},{k:'marinho',n:'Marinho',g:'neutro'},{k:'jeansE',n:'Jeans escuro',g:'neutro'},{k:'jeansC',n:'Jeans claro',g:'neutro'},
- {k:'bege',n:'Bege',g:'terra'},{k:'caqui',n:'Cáqui',g:'terra'},{k:'oliva',n:'Verde-oliva',g:'terra'},{k:'marrom',n:'Marrom',g:'terra'},
- {k:'vinho',n:'Vinho',g:'cor'},{k:'vermelho',n:'Vermelho',g:'cor'},{k:'azulC',n:'Azul-claro',g:'cor'},{k:'verdeA',n:'Verde-água',g:'cor'},{k:'mostarda',n:'Mostarda',g:'cor'}
+ {k:'preto',n:'Preto',g:'neutro'},{k:'branco',n:'Branco',g:'neutro'},{k:'offwhite',n:'Off-white',g:'neutro'},{k:'creme',n:'Creme',g:'neutro'},{k:'cinzaC',n:'Cinza-claro',g:'neutro'},{k:'chumbo',n:'Chumbo',g:'neutro'},{k:'marinho',n:'Marinho',g:'neutro'},{k:'jeansE',n:'Jeans escuro',g:'neutro'},{k:'jeansC',n:'Jeans claro',g:'neutro'},
+ {k:'bege',n:'Bege',g:'terra'},{k:'caqui',n:'Cáqui',g:'terra'},{k:'camel',n:'Camel',g:'terra'},{k:'conhaque',n:'Conhaque',g:'terra'},{k:'marrom',n:'Marrom',g:'terra'},{k:'musgo',n:'Verde-musgo',g:'terra'},
+ {k:'vinho',n:'Vinho',g:'cor'},{k:'garrafa',n:'Verde-garrafa',g:'cor'},{k:'azulC',n:'Azul-claro',g:'cor'}
 ];
 const PK=Object.fromEntries(P.map(p=>[p.k,p]));
 const SH={
  polo:{c:'polo tricô branca',n:'Manfinity VCAY Polo de tricô texturizado',cor:'branco',cat:'Polo',info:'Anunciada pela própria SHEIN como "Old Money". 98% poliéster, caimento regular. Cerca de US$ 7 no site de Taiwan.',u:'https://m.shein.tw/Manfinity%20VCAY%20Men%20s%20Woven%20Fashion%20Casual%20Young%20Loose%20Short%20Sleeve%20Polo%20Shirt%20Men%20Knit%20Polo%20Shirt%20Textured%20Knit%20Shirt%20Men%20Summer%20Shirt%20White%20Knit%20Polo%20Resort%20Wear%20For%20Men%20Old%20Money-p-85147552.html'},
  conjunto:{c:'conjunto cáqui',n:'Manfinity CasualCool Conjunto polo e calça texturizados',cor:'caqui',cat:'Conjunto',info:'95% poliéster e 5% elastano, cós com cordão, caimento folgado. Um avaliador disse que veste largo.',u:'https://us.shein.com/Manfinity-CasualCool-Men-s-Textured-Fabric-Short-Sleeve-Casual-Polo-Shirt-Set-p-365214938.html'},
- camisa:{c:'camisa estilo linho',n:'Manfinity CasualCool Camisa de manga longa estilo linho',cor:'cinza',cat:'Camisa',info:'Cinza claro, botões na frente. A composição não aparece no resumo da busca: confira antes de comprar.',u:'https://m.shein.tw/Manfinity%20CasualCool%20Men%20s%20Casual%20Everyday%20Linen%20Front%20Button%20Long%20Sleeve%20Shirt-p-327678724.html'},
  linho:{c:'calça de linho branca',n:'Manfinity Homme Calça de linho branca com elástico',cor:'branco',cat:'Calça',info:'Visual de linho, cintura elástica. Há também versão com cordão (código 138485621).',u:'https://m.shein.tw/Manfinity%20Homme%20Men%20s%20Elastic%20Waist%20Linen%20White%20Pants-p-61557972.html'},
  algodao:{c:'calça bege de algodão',n:'Manfinity RSRT Calça de algodão jacquard com cordão',cor:'bege',cat:'Calça',info:'100% algodão, perna reta e folgada. Um avaliador avisou que pode encolher na lavagem.',u:'https://us.shein.com/Manfinity-RSRT-Men-s-100-Cotton-Jacquard-Casual-Loose-Drawstring-Pants-Men-Cotton-Linen-Pants-Men-Cotton-Pants-p-94181934.html'},
  reta:{c:'calça reta',n:'Manfinity Roghcode Calça reta lisa',cor:'marinho',cat:'Calça',info:'Caimento regular, sem elastano, comprimento longo. Cerca de US$ 16,69 no site dos EUA. Escolha marinho, bege ou chumbo.',u:'https://m.shein.com/us/Manfinity%20Roghcode%20Men%20Solid%20Straight%20Leg%20Pants-p-14980685.html'},
  colete:{c:'colete tricô trançado',n:'Manfinity VCAY Colete de tricô trançado',cor:'offwhite',cat:'Tricô',info:'Tricô trançado (cable knit), sem mangas. Cerca de NT$ 298 no site de Taiwan.',u:'https://m.shein.tw/Manfinity%20VCAY%20Men%20Cable%20Knit%20Sweater%20Vest-p-20024818.html'},
  blazer:{c:'blazer bege',n:'Manfinity Mode Blazer bege de verão, abotoamento simples',cor:'bege',cat:'Blazer',info:'A própria SHEIN descreve como "Old Money Style, semi formal". Lapela entalhada.',u:'https://m.shein.tw/Manfinity%20Mode%20Men%20s%20Beige%20Summmer%20Casual%20Business%20Suit%20Blazer%20Solid%20Notched%20Collar%20Single%20Breasted%20Fashion%20Wedding%20Blazer%20For%20Men%20Old%20Money%20Style%20Semi%20Formal%20Suit-p-373686943.html'},
  ip1:{c:'calça de alfaiataria reta HIMLAND',n:'HIMLAND Calça de alfaiataria reta e ajustada',cor:'chumbo',cat:'HIMLAND · Calça',info:'Tecido plano, cintura média, perna reta, caimento ajustado. A que mais combina com o seu padrão. Escolha chumbo, preto ou marinho.',u:'https://m.shein.tw/HIMLAND%20Men%20s%20Woven%20Fitted%20Casual%20Long%20Mid%20Waist%20Straight%20Leg%20Suit%20Pants%20Suitable%20For%20Spring%20And%20Summer%20Seasons-p-484442419.html'},
- ip2:{c:'calça listrada HIMLAND',n:'HIMLAND Calça de alfaiataria risca de giz, bolso faca',cor:'chumbo',cat:'HIMLAND · Calça',info:'Listras finas verticais, bolso faca, pegada trabalho. Use com polo ou camisa lisa.',u:'https://m.shein.tw/HIMLAND%20Men%20s%20Casual%20Commuter%20Striped%20Slant%20Pocket%20Suit%20Pants-p-443803473.html'},
  ip3:{c:'calça social lisa HIMLAND',n:'HIMLAND Calça social lisa de tecido plano',cor:'preto',cat:'HIMLAND · Calça',info:'Calça lisa "business" para o dia a dia. Confira caimento e composição no anúncio.',u:'https://m.shein.tw/HIMLAND%20Men%20s%20Woven%20Casual%20Daily%20Young%20Business%20Solid%20Color%20Pants-p-461488858.html'},
  ip4:{c:'calça toque de linho HIMLAND',n:'HIMLAND Calça cáqui toque de linho com cordão',cor:'caqui',cat:'HIMLAND · Calça',info:'100% algodão, perna reta e solta. Para praia e fim de semana, não para ocasião formal.',u:'https://m.shein.tw/HIMLAND%20Men%20s%20Linen%20Feel%20Drawstring%20Beach%20Pants%20Khaki%20Autumn%20Casual%20Vacation%20Holiday%20Relaxed%20Fit%20Straight%20Leg%20Summer%20Resort%20Trousers%20Minimalist%20Yoga%20Bottom-p-433746827.html'},
  ic1:{c:'camisa seersucker HIMLAND',n:'HIMLAND Camisa seersucker gola padre, manga 3/4',cor:'offwhite',cat:'HIMLAND · Camisa',info:'Tecido seersucker em camada dupla: texturizado de verdade. Gola padre e bolso frontal.',u:'https://m.shein.tw/HIMLAND%20Men%20s%20Casual%20Woven%20Double%20Layer%20Seersucker%20Mandarin%20Collar%20Front%20Pocket%203%204%20Sleeve%20Shirt-p-434545632.html'},
- ic2:{c:'camisa listrada HIMLAND',n:'HIMLAND Camisa listrada de manga curta',cor:'azulC',cat:'HIMLAND · Camisa',info:'98% poliéster, caimento solto. Cerca de NT$ 403. A página mostra Manfinity como marca.',u:'https://m.shein.tw/HIMLAND%20Men%20s%20Casual%20Striped%20Front%20Button%20Short%20Sleeve%20Shirt%20Summer-p-446844956.html'},
  hc1:{c:'camisa branca texturizada HUEFORM',n:'HUEFORM Camisa branca texturizada "Old Money"',cor:'branco',cat:'HUEFORM · Camisa',info:'Malha com textura, botões na frente, manga curta. 98% poliéster. Cerca de NT$ 338.',u:'https://m.shein.tw/HUEFORM%20Men%20s%20Old%20Money%20White%20Casual%20Elegant%20Textured%20Short%20Sleeve%20Single%20Breasted%20Shirt%20Suitable%20For%20Both%20Outings%20And%20Home%20Environments%20For%20Summer%20Vacation%20White-p-433767569.html'},
- hc2:{c:'camisa listrada bege HUEFORM',n:'HUEFORM Camisa listrada texturizada bege "Old Money"',cor:'bege',cat:'HUEFORM · Camisa',info:'Listras finas, tecido com textura, 99% poliéster, estilo minimalista.',u:'https://m.shein.tw/HUEFORM%20Men%20s%20Old%20Money%20Summer%20Casual%20Striped%20Textured%20Shirt%20Beige%20Shirt%20For%20Men%20Striped%20Shirt%20For%20Men%20Summer%20Wear%20For%20Men-p-396323180.html'},
- hc3:{c:'camisa listrada azul HUEFORM',n:'HUEFORM Camisa listrada azul e branca texturizada',cor:'azulC',cat:'HUEFORM · Camisa',info:'Manga curta, tecido texturizado, pegada resort. Combina com calça branca ou bege.',u:'https://m.shein.tw/HUEFORM%20Men%20s%20Striped%20Short%20Sleeve%20Button%20Front%20Casual%20Shirt%20Textured%20Fabric%20Summer%20Blue%20And%20White%20Striped%20Shirt%20Men%20Men%20S%20Resort%20Wear%20Men%20S%20Baby%20Blue%20Shirt-p-346659266.html'},
  hc4:{c:'camisa lisa HUEFORM',n:'HUEFORM Camisa lisa de manga curta',cor:'offwhite',cat:'HUEFORM · Camisa',info:'Cerca de NT$ 278. Avaliadores elogiam o tecido grosso e a qualidade.',u:'https://m.shein.tw/HUEFORM%20Men%20s%20Casual%20Solid%20Color%20Short%20Sleeve%20Shirt%20Summer-p-411353420.html'},
  hp1:{c:'calça marrom HUEFORM',n:'HUEFORM Calça marrom "Old Money" com pregas',cor:'marrom',cat:'HUEFORM · Calça',info:'Caimento regular, cintura alta com ajuste, pregas na frente. Serve para trabalho e ocasiões formais.',u:'https://m.shein.tw/HUEFORM%20Men%20s%20Old%20Money%20Casual%20Brown%20Regular%20Fit%20Pants%20The%20Waistband%20Design%20Allows%20For%20Waist%20Circumference%20Adjustment%20Suitable%20For%20Both%20Commuting%20And%20Formal%20Occasions%20For%20Men%20Men%20High%20Waisted%20Pants%20Brown%20Pants%20Men%20Pleated%20Pants%20Men%20Men%20Wide%20Leg%20Pants-p-363242615.html'},
  hp2:{c:'calça preta reta HUEFORM',n:'HUEFORM Calça preta reta com pregas "Old Money"',cor:'preto',cat:'HUEFORM · Calça',info:'Cerca de NT$ 385. Caimento solto com caimento fluido. Um comprador achou comprida e mandou fazer a barra.',u:'https://m.shein.tw/HUEFORM%20Men%20s%20Black%20Straight%20Leg%20Casual%20Trousers%20Autumn%20Streetwear%20City%20Break%20Old%20Money%20Style%20Pleated%20Relaxed%20Fit%20Draped%20Baggy%20Wide%20Leg%20Minimalist%20Loose%20Pants-p-327324170.html'},
@@ -245,7 +239,7 @@ const SH={
  hp5:{c:'calça reta com pregas HUEFORM',n:'HUEFORM Calça reta com pregas',cor:'caqui',cat:'HUEFORM · Calça',info:'Cerca de NT$ 418. Caimento solto, cintura média, maior parte poliéster.',u:'https://m.shein.tw/HUEFORM%20Men%20s%20Casual%20Solid%20Color%20Folded%20Pleated%20Loose%20Straight%20Pants-p-464436527.html'},
  polo2:{c:'polo texturizada lisa',n:'Manfinity CasualCool Polo texturizada lisa',cor:'marinho',cat:'Polo',info:'Caimento regular (reto), leve elasticidade, lavar à mão. Escolha uma cor sóbria: marinho, branco ou cinza.',u:'https://m.shein.tw/Manfinity%20CasualCool%20Men%20s%20Casual%20Solid%20Color%20Textured%20Short%20Sleeve%20Polo%20Shirt%20Summer-p-349339777.html'},
  polo3:{c:'polo branca texturizada',n:'Manfinity Homme Polo branca com textura, "Old Money Style"',cor:'branco',cat:'Polo',info:'95% poliéster. Um avaliador achou quente para o calor; outro achou leve e confortável.',u:'https://m.shein.tw/Manfinity%20Homme%20Men%20s%20White%20Polo%20Shirt%20Casual%20Solid%20Cashew%20Texture%20Short%20Sleeve%20Summer%20Golf%20Shirt%20Old%20Money%20Style%20For%20Vacation%20Beach%20Cruise%20Yacht%20Outdoor%20Activities-p-410416860.html'},
- polo4:{c:'polo cinza de tricô',n:'Manfinity Homme Polo cinza de tricô',cor:'cinza',cat:'Polo',info:'97% poliéster, tricô com botões. Estilo trabalho casual.',u:'https://m.shein.tw/Manfinity%20Homme%20Men%20s%20Contrast%20Color%20Casual%20Short%20Sleeve%20Polo%20Shirt%20Grey%20Knit%20Mens%20Textured%20Men-p-170510250.html'},
+ polo4:{c:'polo cinza de tricô',n:'Manfinity Homme Polo cinza de tricô',cor:'cinzaC',cat:'Polo',info:'97% poliéster, tricô com botões. Estilo trabalho casual.',u:'https://m.shein.tw/Manfinity%20Homme%20Men%20s%20Contrast%20Color%20Casual%20Short%20Sleeve%20Polo%20Shirt%20Grey%20Knit%20Mens%20Textured%20Men-p-170510250.html'},
  camisa2:{c:'camisa jacquard branca',n:'Manfinity CasualCool Camisa jacquard texturizada branca',cor:'branco',cat:'Camisa',info:'Manga curta, gola clássica, caimento regular, 100% poliéster. Textura geométrica discreta em relevo.',u:'https://m.shein.tw/Manfinity%20CasualCool%20Men%20s%20Solid%20Color%20Jacquard%20Knit%20Short%20Sleeve%20Shirt%20Men%20s%20Polo%20Collar%20Short%20Sleeve%20Shirt%20Casual%20Solid%20Color%20Textured%20Top%20With%203D%20Geometric%20Subtle%20Pattern%20Men%20s%20Textured%20Shirt%20White%20Short%20Sleeve%20Button%20Up%20Men%20s%20Fashion%20Geometric%20Pattern%20Polo%20Shirt%20Short%20Sleeve%20Breathable%20Fabric%20Button%20Down%20Summer%20Tee%20Men%20s%20Bright%20White%203D%20Jacquard%20Shirt%20Textured%20Embossed%20Fabric%20With%20Classic%20Collar%20White%20Jacquard%20Casual%20Shirt%20Slim%20Fit-p-365593531.html'},
  alf1:{c:'calça de alfaiataria',n:'Manfinity Mode Calça de alfaiataria com bolso faca',cor:'chumbo',cat:'Alfaiataria',info:'98% poliéster, caimento regular, leve elasticidade, barra levemente curta. Um comprador achou folgada e mandou ajustar.',u:'https://m.shein.tw/Manfinity%20Mode%20Men%20s%20Minimalist%20Casual%20Commuter%20Solid%20Color%20Slant%20Pocket%20Dress%20Suit%20Pants%20Formal%20Formal%20Ceremony-p-408330803.html'},
  alf2:{c:'calça de alfaiataria cáqui com cinto',n:'Manfinity Mode Calça de alfaiataria cáqui com cinto',cor:'caqui',cat:'Alfaiataria',info:'100% poliéster, cintura alta, caimento regular. Pegada trabalho casual.',u:'https://m.shein.tw/Manfinity%20Mode%20Men%20s%20Solid%20Color%20Slant%20Pocket%20Belted%20Casual%20Trousers%20Formal-p-429754174.html'},
@@ -272,7 +266,6 @@ const tops={
  camisa:{n:'Camisa',d:(c,tx)=>shirtTop(c,tx)},
  moletom:{n:'Moletom',d:c=>`<path d="M79 33 Q100 4 121 33 Q100 44 79 33Z" fill="${sh(c,-.18)}" ${ST}/>`+garment(c)+`<path d="M82 31 Q100 12 118 31 Q100 40 82 31Z" fill="${sh(c,-.3)}"/><path d="M80.5 31.5 Q100 45 119.5 31.5" fill="none" stroke="${sh(c,-.1)}" stroke-width="3"/><path d="M95 37 L94 56 M105 37 L106 56" stroke="${sh(c,.45)}" stroke-width="1.4" stroke-linecap="round"/><path d="M78 95 L122 95 L128 117 L72 117 Z" fill="${sh(c,-.04)}" ${ST}/>${ln('M80 97 L74 116 M120 97 L126 116',.15,.8)}<path d="M63 114.5 Q100 121 137 114.5 L137 122 Q100 128 63 122Z" fill="url(#pRib)"/>`}
 };
-tops.listrada={n:'Listrada',d:c=>shirtTop(c,'pStripe')};
 const VEST='M67 40 L86 34 L100 70 L114 34 L133 40 Q135 56 136 70 L137 122 Q100 128 63 122 L64 70 Q65 56 67 40Z';
 const vest=c=>`<path d="${VEST}" fill="${c}" ${ST}/><path d="${VEST}" fill="url(#pCable)"/>${shade(VEST)}<path d="M86 34 L100 70 L114 34" fill="none" stroke="${sh(c,-.12)}" stroke-width="3.2"/><path d="M63.5 114 Q100 120 136.5 114 L137 122 Q100 128 63 122Z" fill="url(#pRib)"/>`;
 tops.colete={n:'Colete tricô',d:c=>shirtTop(C.branco)+vest(c)};
@@ -328,7 +321,7 @@ const judge=L=>{
  const cols=parts.map(p=>PK[p[1]]);
  const strong=[...new Set(cols.filter(c=>c.g==='cor').map(c=>c.k))];
  const tips=[];let s=9;
- const good={vinho:['oliva','bege','caqui'],mostarda:['oliva','marrom'],azulC:['bege','caqui','marrom'],verdeA:['bege'],vermelho:[]};
+ const T=['bege','caqui','camel','conhaque','marrom','musgo'],good={vinho:T,garrafa:T,azulC:T};
  if(strong.length>1){s=3;tips.push(`Duas cores fortes (${strong.map(k=>PK[k].n.toLowerCase()).join(' e ')}) disputam atenção. Troque uma por um neutro.`)}
  else if(strong.length===1){
   const k=strong[0],n=cols.filter(c=>c.k===k).length,terras=cols.filter(c=>c.g==='terra'&&!good[k].includes(c.k));
@@ -339,53 +332,56 @@ const judge=L=>{
  const pair=[L.tc,L.bc].sort().join();
  if(pair==='marinho,preto'){s=Math.min(s,6);tips.push('Preto e marinho são escuros parecidos e podem parecer erro. Funciona só com tecidos bem diferentes.')}
  if(L.tc===L.bc&&PK[L.tc].g!=='cor'){tips.push('Monocromático: quebre com tênis ou jaqueta de outro tom.');if(L.sc===L.tc&&!L.jk)s=Math.min(s,7)}
- const dark=['preto','chumbo','marinho','jeansE','marrom'];
+ const dark=['preto','chumbo','marinho','jeansE','marrom','garrafa','vinho','musgo'],light=['branco','offwhite','creme','bege','azulC','cinzaC'];
+ if(light.includes(L.tc))tips.unshift('Cor clara em cima: contraste com a pele negra, ilumina o rosto.');
+ if(['marrom','conhaque'].includes(L.tc)){s=Math.min(s,7);tips.push('Marrom escuro perto do rosto pode se misturar com a pele. Use esse tom na calça, no sapato e no cinto, e deixe a parte de cima clara.')}
+ if(dark.includes(L.tc)&&dark.includes(L.bc)&&![L.sc,L.jk,L.cap].some(k=>light.includes(k)||k==='branco')){s=Math.min(s,8);tips.push('Look todo escuro some em foto. Coloque um detalhe claro: tênis branco, relógio ou camada off-white.')}
  if(L.bt==='bermuda'&&L.sc==='preto'&&!dark.includes(L.bc)){s=Math.min(s,7);tips.push('Com bermuda clara, tênis claro fica mais leve que o preto.')}
  if(L.tt==='camisa'&&L.bt==='cargo'&&!L.jk){tips.push('Camisa com cargo é casual chique: deixe a camisa por fora e as mangas dobradas.')}
  if(L.ss==='mocassim'&&L.bt==='cargo'){s=Math.min(s,6);tips.push('Mocassim pede calça reta ou de alfaiataria. Com cargo, prefira tênis.')}
  if(L.ss==='mocassim'&&L.cap){s=Math.min(s,7);tips.push('Boné briga com mocassim: o visual old money pede cabeça limpa.')}
  if(L.jk&&L.jk===L.tc){s=Math.min(s,7);tips.push('Jaqueta da mesma cor da camiseta some. Escolha um tom mais escuro ou mais claro.')}
- if(cols.every(c=>c.g!=='cor')&&s>=9&&!tips.length)tips.push('Combinação segura e equilibrada. Um boné ou meia colorida dá personalidade.');
+ if(cols.every(c=>c.g!=='cor')&&s>=9&&!tips.length)tips.push('Combinação segura e equilibrada.');
  const cls=s>=8?'ok':s>=5?'mid':'no',h=s>=8?'Combina':s>=5?'Dá para usar':'Evite';
  return{s,cls,h,tips};
 };
 
 /* looks prontos */
 const looks=[
+ {id:'n1',n:'Off-white e marinho',tags:['padrao','old','trabalho'],o:'Trabalho, igreja, evento de dia',p:['Polo off-white texturizada','Calça de alfaiataria marinho','Mocassim conhaque e cinto conhaque'],L:{tt:'polo',tc:'offwhite',bt:'alfaiataria',bc:'marinho',sc:'conhaque',ss:'mocassim'},why:'Claro perto do rosto e escuro embaixo: o contraste que mais valoriza a sua pele.',shein:['polo','ip1','mocassim']},
+ {id:'n2',n:'Creme e marrom',tags:['padrao','old','trabalho'],o:'Almoço, esporte fino',p:['Polo creme de tricô','Calça marrom com pregas HUEFORM','Mocassim marrom'],L:{tt:'polo',tc:'creme',bt:'alfaiataria',bc:'marrom',sc:'marrom',ss:'mocassim'},why:'Marrom embaixo, creme em cima: aquece a pele sem apagar o rosto.',shein:['hp1','mocassim']},
+ {id:'n4',n:'Musgo e off-white',tags:['padrao','old','calor'],o:'Fim de semana arrumado, almoço',p:['Polo verde-musgo','Calça de alfaiataria off-white','Mocassim conhaque'],L:{tt:'polo',tc:'musgo',bt:'alfaiataria',bc:'offwhite',sc:'conhaque',ss:'mocassim'},why:'Cor profunda em cima, calça clara: elegante e diferente do básico.',shein:['linho','mocassim']},
+ {id:'n5',n:'Azul-claro e cáqui',tags:['padrao','old','calor','dia'],o:'Evento de dia, casamento no campo',p:['Polo azul-claro lisa','Calça de alfaiataria cáqui com cinto','Tênis branco liso'],L:{tt:'polo',tc:'azulC',bt:'alfaiataria',bc:'caqui',sc:'branco'},why:'Pastel com terroso: fresco, contrasta muito bem com a pele.',shein:['alf2']},
+ {id:'n6',n:'Preto com respiro',tags:['padrao','noite'],o:'Jantar, aniversário à noite',p:['Polo preta texturizada','Calça de alfaiataria chumbo','Tênis branco liso'],L:{tt:'polo',tc:'preto',bt:'alfaiataria',bc:'chumbo',sc:'branco'},why:'Escuro elegante com um ponto claro no pé para não sumir na foto.',shein:['alf1']},
  {id:'hi1',n:'HIMLAND alfaiataria ajustada',tags:['padrao','old','himland','trabalho'],o:'Trabalho, igreja, evento',p:['Polo texturizada branca','Calça de alfaiataria reta HIMLAND chumbo','Mocassim preto e cinto preto'],L:{tt:'polo',tc:'branco',bt:'alfaiataria',bc:'chumbo',sc:'preto',ss:'mocassim'},why:'Exatamente o seu padrão: polo com textura, alfaiataria reta, sapato e cinto da mesma cor.',shein:['polo3','ip1']},
- {id:'hi2',n:'HIMLAND risca de giz',tags:['padrao','himland','noite','trabalho'],o:'Reunião, jantar',p:['Polo texturizada marinho','Calça risca de giz HIMLAND','Mocassim preto'],L:{tt:'polo',tc:'marinho',bt:'alfaiataria',bc:'chumbo',sc:'preto',ss:'mocassim'},why:'Calça com listra pede parte de cima lisa. Marinho com cinza é sóbrio e elegante.',shein:['polo2','ip2']},
  {id:'hi3',n:'HIMLAND seersucker',tags:['padrao','old','himland','calor'],o:'Casamento de dia, almoço de verão',p:['Camisa seersucker off-white HIMLAND','Calça HUEFORM marrom com pregas','Mocassim marrom'],L:{tx:'pSeer',tt:'camisa',tc:'offwhite',bt:'alfaiataria',bc:'marrom',sc:'marrom',ss:'mocassim'},why:'Textura do seersucker com marrom: verão old money sem esforço.',shein:['ic1','hp1','mocassim']},
- {id:'hi4',n:'HIMLAND fim de semana',tags:['himland','calor','dia'],o:'Praia, viagem',p:['Camisa listrada azul HIMLAND','Calça cáqui toque de linho HIMLAND','Tênis branco liso'],L:{tt:'listrada',tc:'azulC',bt:'calca',bc:'caqui',sc:'branco'},why:'Azul-claro com cáqui é complementar e fresco. Versão relaxada do seu estilo.',shein:['ic2','ip4']},
  {id:'hu1',n:'HUEFORM branco e marrom',tags:['padrao','old','hueform','trabalho'],o:'Almoço, igreja, esporte fino',p:['Camisa branca texturizada HUEFORM','Calça marrom com pregas HUEFORM','Mocassim marrom'],L:{tx:'pJac',tt:'camisa',tc:'branco',bt:'alfaiataria',bc:'marrom',sc:'marrom',ss:'mocassim'},why:'Branco com marrom é o par mais old money que existe. Camisa para dentro, cinto marrom.',shein:['hc1','hp1','mocassim']},
- {id:'hu2',n:'HUEFORM resort azul',tags:['padrao','old','hueform','calor'],o:'Praia, casamento de dia, viagem',p:['Camisa listrada azul e branca HUEFORM','Calça branca reta HUEFORM','Mocassim marrom ou tênis branco'],L:{tt:'listrada',tc:'azulC',bt:'alfaiataria',bc:'branco',sc:'marrom',ss:'mocassim'},why:'Listra azul com branco: fresco e elegante. O marrom do sapato aquece o look.',shein:['hc3','hp4','mocassim']},
- {id:'hu3',n:'HUEFORM bege e preto',tags:['padrao','hueform','noite'],o:'Jantar, encontro',p:['Camisa listrada bege HUEFORM','Calça preta reta com pregas HUEFORM','Mocassim preto'],L:{tt:'listrada',tc:'bege',bt:'alfaiataria',bc:'preto',sc:'preto',ss:'mocassim'},why:'Bege claro em cima e preto embaixo: contraste suave, ótimo para a noite.',shein:['hc2','hp2']},
  {id:'hu4',n:'HUEFORM tonal cinza',tags:['padrao','hueform','dia','trabalho'],o:'Dia a dia, trabalho',p:['Camisa lisa off-white HUEFORM','Calça reta cinza-escuro HUEFORM','Tênis branco liso'],L:{tt:'camisa',tc:'offwhite',bt:'alfaiataria',bc:'chumbo',sc:'branco'},why:'Claro em cima, escuro embaixo, sem cor forte: fácil de repetir a semana toda.',shein:['hc4','hp3']},
  {id:'p1',n:'Polo texturizada e alfaiataria',tags:['padrao','old','trabalho'],o:'Trabalho, igreja, almoço',p:['Polo texturizada marinho, para dentro','Calça de alfaiataria chumbo','Mocassim marrom e cinto marrom'],L:{tt:'polo',tc:'marinho',bt:'alfaiataria',bc:'chumbo',sc:'marrom',ss:'mocassim'},why:'Seu padrão em uma peça só: textura em cima, alfaiataria embaixo, couro marrom.',shein:['polo2','alf1','mocassim']},
  {id:'p2',n:'Jacquard com jeans escuro',tags:['padrao','dia','noite'],o:'Encontro, rolê arrumado',p:['Camisa jacquard branca','Jeans escuro com elastano','Tênis branco liso'],L:{tx:'pJac',tt:'camisa',tc:'branco',bt:'calca',bc:'jeansE',sc:'branco'},why:'Branco texturizado com jeans escuro: contraste limpo e confortável.',shein:['camisa2','jeans1']},
- {id:'p3',n:'Cinza e preto alfaiataria',tags:['padrao','noite','trabalho'],o:'Jantar, aniversário',p:['Polo cinza de tricô','Calça social preta','Mocassim ou tênis preto'],L:{tt:'polo',tc:'cinza',bt:'alfaiataria',bc:'preto',sc:'preto',ss:'mocassim'},why:'Tons de cinza até o preto: sóbrio, alonga a silhueta e vai em qualquer evento.',shein:['polo4','alf3']},
+ {id:'p3',n:'Cinza e preto alfaiataria',tags:['padrao','noite','trabalho'],o:'Jantar, aniversário',p:['Polo cinza-claro de tricô','Calça social preta','Mocassim ou tênis preto'],L:{tt:'polo',tc:'cinzaC',bt:'alfaiataria',bc:'preto',sc:'preto',ss:'mocassim'},why:'Tons de cinza até o preto: sóbrio, alonga a silhueta e vai em qualquer evento.',shein:['polo4','alf3']},
  {id:'p4',n:'Polo branca e cáqui',tags:['padrao','old','calor'],o:'Esporte fino de dia',p:['Polo branca texturizada','Calça de alfaiataria cáqui com cinto','Mocassim marrom'],L:{tt:'polo',tc:'branco',bt:'alfaiataria',bc:'caqui',sc:'marrom',ss:'mocassim'},why:'Clássico de verão old money: branco, cáqui e marrom.',shein:['polo3','alf2','mocassim']},
  {id:'black',n:'Total black',tags:['dia','noite'],o:'Dia a dia, rolê à noite',p:['Camiseta oversized preta','Calça cargo preta','Tênis branco'],L:{tt:'tee',tc:'preto',bt:'cargo',bc:'preto',sc:'branco'},why:'Monocromático: sempre certo. O tênis branco dá o respiro.'},
  {id:'terra',n:'Terroso limpo',tags:['dia','trabalho'],o:'Faculdade, trabalho casual',p:['Camiseta off-white','Calça cargo cáqui','Tênis marrom'],L:{tt:'tee',tc:'offwhite',bt:'cargo',bc:'caqui',sc:'marrom'},why:'Mesma família de cor, do claro para o escuro.'},
- {id:'militar',n:'Militar de verão',tags:['calor','dia'],o:'Calor, fim de semana',p:['Camiseta verde-oliva','Bermuda bege','Tênis branco'],L:{tt:'tee',tc:'oliva',bt:'bermuda',bc:'bege',sc:'branco'},why:'Oliva é o neutro com cor: vai com bege, preto e jeans.'},
+ {id:'militar',n:'Musgo de verão',tags:['calor','dia'],o:'Calor, fim de semana',p:['Camiseta verde-musgo','Bermuda bege','Tênis branco'],L:{tt:'tee',tc:'musgo',bt:'bermuda',bc:'bege',sc:'branco'},why:'Verde-musgo é o neutro com cor: profundo, valoriza a pele e vai com bege e jeans.'},
  {id:'azul',n:'Azul clássico',tags:['trabalho','noite'],o:'Encontro, almoço de família',p:['Camisa marinho','Jeans claro','Tênis branco'],L:{tt:'camisa',tc:'marinho',bt:'calca',bc:'jeansC',sc:'branco'},why:'Tom sobre tom de azul, escuro em cima e claro embaixo.'},
- {id:'cinza',n:'Cinza tonal',tags:['frio','dia'],o:'Frio, conforto',p:['Moletom cinza mescla','Calça chumbo','Tênis preto'],L:{tt:'moletom',tc:'cinza',bt:'calca',bc:'chumbo',sc:'preto'},why:'Degradê do claro ao escuro de cima para baixo.'},
- {id:'marrom',n:'Marrom com jeans',tags:['dia'],o:'Passeio, shopping',p:['Camiseta marrom café','Jeans escuro','Tênis off-white'],L:{tt:'tee',tc:'marrom',bt:'calca',bc:'jeansE',sc:'offwhite'},why:'Complementares: azul e marrom se valorizam.'},
- {id:'pb',n:'P&B com destaque',tags:['noite'],o:'Show, festa',p:['Camiseta branca','Calça cargo preta','Boné vermelho','Tênis branco com detalhe vermelho'],L:{tt:'tee',tc:'branco',bt:'cargo',bc:'preto',sc:'branco',det:'vermelho',cap:'vermelho'},why:'60-30-10: o vermelho aparece pouco e chama atenção.'},
+ {id:'cinza',n:'Cinza tonal',tags:['frio','dia'],o:'Frio, conforto',p:['Moletom cinza-claro','Calça chumbo','Tênis preto'],L:{tt:'moletom',tc:'cinzaC',bt:'calca',bc:'chumbo',sc:'preto'},why:'Degradê do claro ao escuro de cima para baixo.'},
+ {id:'camel',n:'Camel com jeans',tags:['dia'],o:'Passeio, shopping',p:['Polo camel','Jeans escuro com elastano','Tênis branco liso'],L:{tt:'polo',tc:'camel',bt:'calca',bc:'jeansE',sc:'branco'},why:'Camel aquece a pele e combina com azul do jeans. Mais bonito que marrom-escuro perto do rosto.',shein:['jeans1']},
  {id:'praia',n:'Praia leve',tags:['calor'],o:'Praia, viagem',p:['Polo azul-claro','Bermuda branca','Tênis branco'],L:{tt:'polo',tc:'azulC',bt:'bermuda',bc:'branco',sc:'branco'},why:'Cores claras refletem o sol e ficam bem com pele bronzeada.'},
  {id:'noite',n:'Noite arrumada',tags:['noite','trabalho'],o:'Aniversário, jantar',p:['Camisa preta','Calça de alfaiataria chumbo','Tênis preto'],L:{tt:'camisa',tc:'preto',bt:'calca',bc:'chumbo',sc:'preto'},why:'Escuros sóbrios, sem estampa: elegante sem ser social demais.'},
- {id:'over',n:'Sobrecamisa oliva',tags:['frio','dia'],o:'Fim de tarde, frio leve',p:['Sobrecamisa verde-oliva aberta','Camiseta branca','Jeans escuro','Tênis branco'],L:{tt:'tee',tc:'branco',bt:'calca',bc:'jeansE',sc:'branco',jk:'oliva'},why:'Camadas dão profundidade. Camiseta clara por baixo ilumina o rosto.'},
+ {id:'over',n:'Sobrecamisa musgo',tags:['frio','dia'],o:'Fim de tarde, frio leve',p:['Sobrecamisa verde-musgo aberta','Camiseta branca','Jeans escuro','Tênis branco'],L:{tt:'tee',tc:'branco',bt:'calca',bc:'jeansE',sc:'branco',jk:'musgo'},why:'Camadas dão profundidade. Camiseta clara por baixo ilumina o rosto.'},
  {id:'jeans',n:'Jaqueta jeans',tags:['frio','noite'],o:'Rolê, cinema',p:['Jaqueta jeans clara','Moletom preto','Calça cargo preta','Tênis branco'],L:{tt:'moletom',tc:'preto',bt:'cargo',bc:'preto',sc:'branco',jk:'jeansC'},why:'Base toda preta com uma camada clara: contraste forte e moderno.'},
  {id:'om1',n:'Polo tricô de verão',tags:['old','calor','trabalho'],o:'Almoço, esporte fino de dia',p:['Polo tricô branca','Calça reta bege','Mocassim marrom','Cinto marrom'],L:{tt:'polo',tc:'branco',bt:'calca',bc:'bege',sc:'marrom',ss:'mocassim'},why:'O look old money mais fácil: tricô claro, calça clara, couro marrom.',shein:['polo','reta','mocassim']},
- {id:'om2',n:'Linho resort',tags:['old','calor'],o:'Casamento na praia, viagem',p:['Camisa de manga longa estilo linho, cinza claro','Calça de linho branca','Mocassim marrom'],L:{tt:'camisa',tc:'cinza',bt:'calca',bc:'branco',sc:'marrom',ss:'mocassim'},why:'Tudo claro e leve. Mangas dobradas duas vezes, camisa para dentro.',shein:['camisa','linho','mocassim']},
+ {id:'om2',n:'Branco resort',tags:['old','calor'],o:'Casamento na praia, viagem',p:['Camisa branca texturizada HUEFORM','Calça de linho branca','Mocassim conhaque'],L:{tt:'camisa',tc:'branco',bt:'alfaiataria',bc:'offwhite',sc:'conhaque',ss:'mocassim',tx:'pJac'},why:'Tudo claro: contraste máximo com a pele. Mangas dobradas, camisa para dentro.',shein:['hc1','linho','mocassim']},
  {id:'om3',n:'Colete de outono',tags:['old','frio','trabalho'],o:'Escritório, jantar de família',p:['Colete tricô trançado creme','Camisa branca por baixo','Calça reta marinho','Mocassim marrom'],L:{tt:'colete',tc:'offwhite',bt:'calca',bc:'marinho',sc:'marrom',ss:'mocassim'},why:'Camadas de textura em cores sóbrias: a cara do estilo college clássico.',shein:['colete','reta','mocassim']},
  {id:'om4',n:'Blazer bege esporte fino',tags:['old','noite','trabalho'],o:'Formatura, evento esporte fino',p:['Blazer bege','Polo tricô branca','Calça reta marinho','Mocassim marrom'],L:{tt:'polo',tc:'branco',bt:'calca',bc:'marinho',sc:'marrom',ss:'mocassim',jk:'bege',jt:'blazer'},why:'Blazer claro com calça escura: elegante sem precisar de gravata.',shein:['blazer','polo','reta','mocassim']},
  {id:'om5',n:'Conjunto textura cáqui',tags:['old','calor','dia'],o:'Fim de semana, viagem',p:['Conjunto polo e calça texturizada cáqui','Tênis branco liso'],L:{tt:'polo',tc:'caqui',bt:'calca',bc:'caqui',sc:'branco'},why:'Conjunto do mesmo tom parece caro. Tênis branco sem logo deixa leve.',shein:['conjunto']},
- {id:'vinho',n:'Vinho com bege',tags:['dia','trabalho'],o:'Outono, reunião casual',p:['Polo vinho','Calça bege','Tênis off-white'],L:{tt:'polo',tc:'vinho',bt:'calca',bc:'bege',sc:'offwhite'},why:'Vinho é cor forte, mas fica sofisticada perto de terrosos claros.'}
+ {id:'vinho',n:'Vinho com bege',tags:['padrao','old','trabalho'],o:'Outono, reunião, jantar',p:['Polo vinho de tricô','Calça de alfaiataria bege','Mocassim marrom e cinto marrom'],L:{tt:'polo',tc:'vinho',bt:'alfaiataria',bc:'bege',sc:'marrom',ss:'mocassim'},why:'Vinho é profundo e fica elegante na pele negra. Bege embaixo deixa leve.',shein:['mocassim']},
 ];
 let filtDefault='padrao';
 const filters=[['todos','Todos'],['fav','Favoritos'],['dia','Dia a dia'],['noite','Noite'],['trabalho','Trabalho'],['calor','Calor'],['frio','Frio'],['padrao','Seu padrão'],['hueform','HUEFORM'],['himland','HIMLAND'],['old','Old money']];
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let favs=store.get('estilo-favs',[]),custom=store.get('estilo-custom',[]),filt=store.get('estilo-filtro','padrao');
+let favs=store.get('estilo-favs',[]),custom=store.get('estilo-custom',[]).filter(l=>l&&l.L&&tops[l.L.tt]&&bots[l.L.bt]&&[l.L.tc,l.L.bc,l.L.sc].every(k=>PK[k])&&[l.L.jk,l.L.cap].every(k=>!k||PK[k])),filt=store.get('estilo-filtro','padrao');
 const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3.3 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5 20.7 5 23 8.3 21.5 11.8 19.5 16.4 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 const all=()=>[...custom,...looks];
 const renderFilters=()=>{$('filters').innerHTML=filters.map(([k,n])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${filt===k}">${n}${k==='fav'?` (${favs.length})`:''}</button>`).join('')};
@@ -402,15 +398,16 @@ $('looksgrid').addEventListener('click',e=>{
 });
 
 /* montador */
-const neutralShoes=['branco','offwhite','preto','bege','marrom'];
+const neutralShoes=['branco','offwhite','preto','conhaque','marrom','bege'];
 let st=store.get('estilo-look',null);
 if(st&&!st.ss)st={...st,ss:'tenis',jt:'over'};
-if(!st||!tops[st.tt]||!bots[st.bt]||!C[st.tc]||!C[st.bc]||!C[st.sc])st={tt:'tee',tc:'marrom',bt:'calca',bc:'jeansE',sc:'offwhite',jk:null,cap:null,det:null,ss:'tenis',jt:'over'};
+if(st&&((st.jk&&!PK[st.jk])||(st.cap&&!PK[st.cap])))st={...st,jk:null,cap:null};
+if(!st||!tops[st.tt]||!bots[st.bt]||!PK[st.tc]||!PK[st.bc]||!PK[st.sc])st={tt:'polo',tc:'offwhite',bt:'alfaiataria',bc:'marinho',sc:'conhaque',jk:null,cap:null,det:null,ss:'mocassim',jt:'over'};
 const seg=(key,opts)=>`<div class="seg" role="group">${Object.entries(opts).map(([k,o])=>`<button type="button" data-k="${key}" data-v="${k}" aria-pressed="${st[key]===k}">${o.n}</button>`).join('')}</div>`;
 const pal=(key,keys,none)=>`<div class="pick" role="group">${none?`<button type="button" class="none" data-k="${key}" data-v="" aria-label="Sem" title="Sem" aria-pressed="${!st[key]}"></button>`:''}${keys.map(k=>`<button type="button" data-k="${key}" data-v="${k}" aria-label="${PK[k].n}" title="${PK[k].n}" aria-pressed="${st[key]===k}" style="background:${C[k]}"></button>`).join('')}</div>`;
 const allK=P.map(p=>p.k);
 const renderBuilder=()=>{
- $('builder').innerHTML=`<h3>Peça de cima</h3>${seg('tt',tops)}${pal('tc',allK)}<h3>Peça de baixo</h3>${seg('bt',bots)}${pal('bc',allK)}<h3>Calçado</h3>${seg('ss',{tenis:{n:'Tênis'},mocassim:{n:'Mocassim'}})}${pal('sc',neutralShoes)}<h3>Camada por cima</h3>${seg('jt',{over:{n:'Sobrecamisa'},blazer:{n:'Blazer'}})}${pal('jk',['preto','offwhite','cinza','marinho','jeansC','jeansE','bege','caqui','oliva','marrom'],1)}<h3>Boné</h3>${pal('cap',allK,1)}`;
+ $('builder').innerHTML=`<h3>Peça de cima</h3>${seg('tt',tops)}${pal('tc',allK)}<h3>Peça de baixo</h3>${seg('bt',bots)}${pal('bc',allK)}<h3>Calçado</h3>${seg('ss',{tenis:{n:'Tênis'},mocassim:{n:'Mocassim'}})}${pal('sc',neutralShoes)}<h3>Camada por cima</h3>${seg('jt',{over:{n:'Sobrecamisa'},blazer:{n:'Blazer'}})}${pal('jk',['preto','offwhite','creme','marinho','jeansC','jeansE','bege','caqui','camel','musgo','marrom'],1)}<h3>Boné</h3>${pal('cap',allK,1)}`;
  $('mixart').innerHTML=draw(st);
  const j=judge(st),col=j.cls==='ok'?'#2e9e5b':j.cls==='mid'?'#d49a1a':'#d0453a';
  $('verdict').innerHTML=`<div class="score"><span class="${j.cls}">${j.s}</span><strong class="${j.cls}">${j.h}</strong></div><div class="meter"><i style="width:${j.s*10}%;background:${col}"></i></div><ul>${j.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
@@ -420,7 +417,7 @@ $('builder').addEventListener('click',e=>{const b=e.target.closest('button[data-
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 $('rand').addEventListener('click',()=>{
  for(let i=0;i<200;i++){
-  const c={tt:pickR(Object.keys(tops)),bt:pickR(Object.keys(bots)),tc:pickR(allK),bc:pickR(allK.filter(k=>PK[k].g!=='cor')),sc:pickR(neutralShoes),ss:pickR(['tenis','mocassim']),jt:pickR(['over','blazer']),jk:Math.random()<.3?pickR(['oliva','jeansC','preto','bege','marinho']):null,cap:Math.random()<.25?pickR(allK):null,det:null};
+  const c={tt:pickR(Object.keys(tops)),bt:pickR(Object.keys(bots)),tc:pickR(allK),bc:pickR(allK.filter(k=>PK[k].g!=='cor')),sc:pickR(neutralShoes),ss:pickR(['tenis','mocassim']),jt:pickR(['over','blazer']),jk:Math.random()<.3?pickR(['musgo','jeansC','preto','bege','marinho','camel']):null,cap:Math.random()<.25?pickR(allK):null,det:null};
   if(judge(c).s>=9&&!(c.tc===st.tc&&c.bc===st.bc)){st=c;break}
  }
  renderBuilder();
@@ -436,25 +433,29 @@ $('save').addEventListener('click',()=>{
 
 /* demais seções */
 const rules=[
- {t:'Neutros são a base',d:'Preto, branco, off-white, cinza, marinho e jeans combinam entre si. Monte 70% do guarda-roupa com eles.',c:['preto','branco','cinza','marinho','jeansE']},
- {t:'Regra 60-30-10',d:'60% de uma cor dominante, 30% de uma secundária e 10% de destaque: boné, meia, detalhe do tênis.',c:['preto','preto','preto','branco','branco','vermelho']},
- {t:'Tom sobre tom',d:'A mesma cor em tons diferentes, como cinza claro em cima e chumbo embaixo. Parece caro e alonga a silhueta.',c:['cinza','chumbo','preto']},
- {t:'Terrosos juntos',d:'Bege, cáqui, oliva, marrom e off-white formam uma família. Qualquer par entre eles funciona.',c:['offwhite','bege','caqui','oliva','marrom']},
- {t:'Contraste complementar',d:'Azul com marrom, verde-oliva com vinho. Uma peça de cada, o resto neutro.',c:['jeansE','marrom','bege','oliva','vinho']}
+ {t:'Claro perto do rosto',d:'Branco, off-white, creme e bege-claro dão o maior contraste com a pele negra e iluminam o rosto. São as melhores cores para polos e camisas.',c:['branco','offwhite','creme','bege']},
+ {t:'Terrosos ricos',d:'Camel, conhaque, cáqui e bege aquecem a pele e têm cara de roupa cara. Ótimos em calças, sapatos e cintos.',c:['camel','conhaque','caqui','bege']},
+ {t:'Cores profundas',d:'Vinho, verde-musgo, verde-garrafa e marinho são elegantes na pele negra. Use uma por look, com o resto neutro.',c:['vinho','musgo','garrafa','marinho']},
+ {t:'Pastel no verão',d:'Azul-claro com cáqui ou branco é fresco e contrasta muito bem com a pele. Ideal para eventos de dia.',c:['azulC','caqui','branco']},
+ {t:'Marrom escuro embaixo',d:'Marrom-chocolate perto do rosto pode se misturar com a pele. Use na calça, no sapato e no cinto, e deixe a parte de cima clara.',c:['offwhite','marrom','marrom','conhaque']},
+ {t:'Preto com respiro',d:'Look todo preto é elegante, mas some em foto. Quebre com um detalhe claro: tênis branco, relógio ou polo off-white.',c:['preto','preto','chumbo','branco']},
+ {t:'Três cores no máximo',d:'Contando o sapato. Sapato e cinto sempre da mesma cor e do mesmo couro.',c:['marinho','offwhite','conhaque']},
+ {t:'Evite',d:'Estampas, listras, neon, vermelho vivo, laranja e cinza médio perto do rosto. Peça lisa ganha vida com textura, não com desenho.',c:['vermelho','mostarda','cinza']}
 ];
 $('rules').innerHTML=rules.map(r=>`<div class="rule"><div class="sw">${r.c.map(k=>`<i style="background:${C[k]}"></i>`).join('')}</div><h3>${r.t}</h3><p style="margin:0">${r.d}</p></div>`).join('');
 const tones=[
- {n:'Subtom quente',d:'Veias esverdeadas, dourado favorece. Aposte em terrosos, oliva, mostarda, off-white e marrom. Use branco puro e preto com moderação perto do rosto.',c:['offwhite','bege','oliva','mostarda','marrom']},
- {n:'Subtom frio',d:'Veias azuis ou roxas, prata favorece. Aposte em marinho, cinza, branco puro, preto, vinho e azul-claro. Evite bege amarelado perto do rosto.',c:['branco','cinza','marinho','vinho','azulC']},
- {n:'Subtom neutro',d:'Não dá para decidir pelas veias. Quase tudo funciona. Prefira tons médios e use o rosto como guia: a cor certa ilumina, a errada deixa abatido.',c:['jeansE','caqui','verdeA','chumbo','offwhite']}
+ {n:'Dourado',d:'Costuma ficar ótimo na pele negra, principalmente se as veias do pulso puxam para o verde. Combina com camel, conhaque, creme e verde-musgo.',c:['dourado','camel','conhaque','creme']},
+ {n:'Prateado',d:'Melhor se as veias puxam para o azul ou roxo. Combina com marinho, cinza-claro, preto e branco.',c:['prata','marinho','cinzaC','branco']},
+ {n:'Na dúvida',d:'Fique com dourado discreto e couro marrom ou conhaque: o combo mais seguro do old money.',c:['dourado','conhaque','offwhite']}
 ];
 $('tones').innerHTML=tones.map(t=>`<div class="rule" style="background:var(--bg)"><div class="sw">${t.c.map(k=>`<i style="background:${C[k]}"></i>`).join('')}</div><h3>${t.n}</h3><p style="margin:0">${t.d}</p></div>`).join('');
-const buy=['Camisetas básicas preta e branca','Calça jeans escura','Calça cargo preta ou cáqui','Tênis branco de couro ou lona','Camiseta verde-oliva ou marrom','Bermuda bege','Camisa de botão marinho ou preta','Moletom cinza mescla','Sobrecamisa oliva ou jaqueta jeans'];
+const buy=['Polos lisas texturizadas off-white e creme','Polo lisa marinho','Polo de tricô vinho ou verde-musgo','Camisa branca lisa com textura discreta','Calça de alfaiataria marinho','Calça de alfaiataria bege ou cáqui','Calça de alfaiataria chumbo','Jeans escuro com elastano, sem rasgos','Mocassim conhaque, cinto da mesma cor e tênis branco liso'];
 $('buy').innerHTML=buy.map((b,i)=>`<li><b>${i+1}</b><span>${b}</span></li>`).join('');
 const cats=['HUEFORM · Camisa','HUEFORM · Calça','HIMLAND · Calça','HIMLAND · Camisa','Polo','Camisa','Alfaiataria','Jeans','Calça','Tricô','Blazer','Conjunto','Calçado'];
 $('shop').innerHTML=cats.map(c=>{const it=Object.values(SH).filter(x=>x.cat===c);return it.length?`<h3 class="cat">${c}</h3><div class="shopg">${it.map(x=>`<a class="item" href="${x.u}" target="_blank" rel="noopener"><i style="background:${C[x.cor]}"></i><div><small>${x.cat}</small><b>${x.n}</b><span>${x.info}</span><em>Ver na SHEIN</em></div></a>`).join('')}</div>`:''}).join('');
 $('heroart').innerHTML=['hi1','hu1','hi3'].map(id=>{const l=looks.find(x=>x.id===id);return svg(draw(l.L),l.n)}).join('');
 
+$('lookt').textContent=`${looks.length} looks para copiar`;
 renderFilters();renderLooks();renderBuilder();
 }
 </script>
