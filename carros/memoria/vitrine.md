@@ -5,6 +5,7 @@ ao nome que aparece nos anúncios. Vendedor sem cadastro aparece na aba Lojas me
 
 ## Como cada loja entra no site
 - **AutoCerto** (lido em `/Veiculos`, motos descartadas): LM, HS, M7, Tales, Bona, Carmo.
+- **Carmo** (AutoCerto em `/setelagoas/`): links com a pasta da unidade, lidos desde 21/12/2026.
 - **Estoque no Mobiauto** usado como site: Porto, L-Box (só motos, 0 carros), Imperium, Center Car.
 - **Bloqueiam robôs** (AWS WAF da RevendaMais, não contornar): site da Porto (creditarveiculos)
   e da Centro. Os carros delas chegam pela OLX e pelo Mobiauto.

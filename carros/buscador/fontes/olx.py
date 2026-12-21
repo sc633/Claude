@@ -25,6 +25,10 @@ class PaginaInesperada(ValueError):
     pass
 
 
+# A OLX responde 403 quando barra o robô: tentar de novo só insiste e atrasa a publicação.
+BLOQUEIO = frozenset({403})
+
+
 def url_pagina(url_busca: str, pagina: int) -> str:
     partes = urlsplit(url_busca)
     params = [(k, v) for k, v in parse_qsl(partes.query) if k != "o"]
@@ -135,7 +139,7 @@ def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
         paginas = int((entrada.get("paginas") if isinstance(entrada, dict) else None) or opcoes.get("paginas", 5))
         for pagina in range(1, paginas + 1):
             try:
-                html = cliente.get(url_pagina(url_busca, pagina))
+                html = cliente.get(url_pagina(url_busca, pagina), parar_em=BLOQUEIO)
                 if pagina <= 2:
                     debug(f"{NOME}-u{n}-p{pagina}.html", html)
                 novos = [a for a in extrair(html) if a.id not in vistos]

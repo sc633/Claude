@@ -174,3 +174,14 @@ def test_autocerto_descarta_motos_de_marcas_e_modelos_conhecidos():
         assert _e_moto(marca, modelo), modelo
     for marca, modelo in [("Honda", "CIVIC"), ("BMW", "320i"), ("Chevrolet", "S10"), ("Peugeot", "2008"), ("Fiat", "FIORINO")]:
         assert not _e_moto(marca, modelo), modelo
+
+
+def test_autocerto_le_link_com_pasta_da_unidade():
+    from pathlib import Path
+    from buscador.fontes import autocerto
+
+    html = Path(__file__).parent.joinpath("fixtures", "autocerto.html").read_text(encoding="utf-8")
+    com_pasta = html.replace('href="/Veiculo/', 'href="/setelagoas/Veiculo/')
+    anuncios = autocerto.extrair(com_pasta, "https://carmoseminovos.com.br/setelagoas/Veiculos", "Carmo")
+    assert anuncios and len(anuncios) == len(autocerto.extrair(html, "https://x.com.br/Veiculos", "X"))
+    assert anuncios[0].url.startswith("https://carmoseminovos.com.br/setelagoas/Veiculo/")

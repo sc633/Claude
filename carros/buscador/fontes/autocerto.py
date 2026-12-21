@@ -16,7 +16,8 @@ NOME = "lojas"
 MARCADOR = "autocerto.com/"
 PAGINA_ESTOQUE = "/Veiculos"
 _CARTAO = re.compile(r'<div class="result-item">')
-_LINK = re.compile(r'href="(/Veiculo/[^"]+/(\d+)/detalhes)"')
+# Lojas com várias unidades põem a unidade antes (ex.: /setelagoas/Veiculo/...).
+_LINK = re.compile(r'href="((?:/[\w-]+)?/Veiculo/[^"]+/(\d+)/detalhes)"')
 _FOTO = re.compile(r'<img src="(https://[^"]+/fotos/[^"]+)"')
 _MODELO = re.compile(r'class="vehicle-brand-model">([^<]+)<')
 _MARCA = re.compile(r'class="vehicle-brand-name">([^<]+)<')
