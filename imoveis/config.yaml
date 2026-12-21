@@ -1,12 +1,12 @@
 # Configuração do buscador de imóveis — edite à vontade.
 
 busca:
-  preco_max: 500000
+  preco_max: 600000       # pedido do usuário em 21/12/2026
   preco_min: 50000        # abaixo disso costuma ser cota, ágio ou isca
   # Tipos aceitos: casa, apartamento, terreno, rural, comercial, outro.
   # Deixe a lista vazia ([]) para aceitar todos.
   tipos: [casa, apartamento]   # definido pelo usuário em 19/12/2026
-  quartos_min: 2          # só vale para casa/apartamento que informam quartos
+  quartos_min:            # em branco = qualquer (pedido do usuário em 21/12/2026)
   area_min:               # m²; em branco = qualquer
   # Só entram anúncios destas cidades (acentos e maiúsculas não importam).
   # Só Sete Lagoas, a pedido do usuário (21/12/2026).
