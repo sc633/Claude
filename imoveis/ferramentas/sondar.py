@@ -85,8 +85,49 @@ def bruto(cliente, url: str) -> None:
         print(f"   TRECHO: {trecho}")
 
 
+def _com_chave(no, chave: str):
+    if isinstance(no, dict):
+        if chave in no:
+            yield no
+        for v in no.values():
+            yield from _com_chave(v, chave)
+    elif isinstance(no, list):
+        for v in no:
+            yield from _com_chave(v, chave)
+
+
+def imobzi(cliente, url: str) -> None:
+    """Mostra os campos dos imóveis no bloco ng-state de um site Imobzi."""
+    html = cliente.get(url)
+    achado = re.search(r'<script[^>]*id="ng-state"[^>]*>(.*?)</script>', html, re.S)
+    dados = json.loads(achado.group(1)) if achado else {}
+    imoveis = list(_com_chave(dados, "sale_value"))
+    print(f"## IMOBZI {url}: {len(imoveis)} com sale_value, {len({i.get('code') for i in imoveis})} códigos")
+    for chave, valor in (imoveis[0] if imoveis else {}).items():
+        print(f"   {chave} = {json.dumps(valor, ensure_ascii=False)[:160]}")
+    totais = [(k, v) for k, v in _pares(dados) if re.search(r"total|count|page|cursor|next", k, re.I)]
+    print(f"   paginação/totais: {totais[:10]}")
+
+
+def _pares(no, prof=0):
+    if prof > 6:
+        return
+    if isinstance(no, dict):
+        for k, v in no.items():
+            if not isinstance(v, (dict, list)):
+                yield k, v
+            yield from _pares(v, prof + 1)
+    elif isinstance(no, list):
+        for v in no[:3]:
+            yield from _pares(v, prof + 1)
+
+
 def main(urls: list[str]) -> None:
     cliente = Cliente(pausa_s=2)
+    if urls and urls[0] == "--imobzi":
+        for url in urls[1:]:
+            imobzi(cliente, url)
+        return
     if urls and urls[0] == "--bruto":
         for url in urls[1:]:
             bruto(cliente, url)
