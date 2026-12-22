@@ -1,0 +1,123 @@
+/* Aba Financiamento: simulador que compara as linhas da Caixa. As contas ficam em financiamento-regras.js.
+ * Usa $, brl, esc, curto, guardado, guardar e K definidos no index.html. */
+"use strict";
+const Fin = window.Financiamento;
+const FIN_PADRAO = { valor: 320000, renda: 8000, entrada: 64000, cotista: "nao", temImovel: "nao", prazo: "360", sistema: "sac", novas: false };
+const FIN_CAMPOS_REAIS = ["finValor", "finRenda", "finEntrada"];
+const pct = (v) => v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%";
+
+// "320.000" e "320000,00" valem 320000: o ponto separa milhar e a vírgula, centavos.
+const lerReais = (id) => Number($(id).value.split(",")[0].replace(/\D/g, "")) || 0;
+function formatarReais(campo) {
+  const depois = campo.value.slice(campo.selectionEnd).replace(/\D/g, "").length;
+  const digitos = campo.value.split(",")[0].replace(/\D/g, "").slice(0, 8);
+  const novo = digitos ? Number(digitos).toLocaleString("pt-BR") : "";
+  let pos = novo.length;
+  for (let faltam = depois; faltam > 0 && pos > 0; pos--) if (/\d/.test(novo[pos - 1])) faltam--;
+  campo.value = novo;
+  if (document.activeElement === campo) campo.setSelectionRange(pos, pos);
+}
+
+function lerPerfil() {
+  return {
+    valor: lerReais("finValor"), renda: lerReais("finRenda"), entrada: lerReais("finEntrada"),
+    cotista: $("finCotista").value === "sim", temImovel: $("finImovel").value === "sim",
+    prazo: Number($("finPrazo").value), sistema: $("finSistema").value, novas: $("finNovas").checked,
+  };
+}
+
+function situacao(r) {
+  if (r.impedimentos.length) return ["nao", "Não se aplica: " + r.impedimentos.join("; ")];
+  const faltas = [];
+  if (r.faltaEntrada) faltas.push(`faltam ${brl.format(r.faltaEntrada)} de entrada`);
+  if (r.faltaRenda) faltas.push(`a renda teria de ser ${brl.format(r.rendaNecessaria)}`);
+  return faltas.length ? ["quase", "Quase: " + faltas.join(" e ")] : ["sim", "Cabe no seu perfil"];
+}
+
+function cartaoLinha(r, p, melhor) {
+  const linha = Fin.LINHAS.find((l) => l.id === r.id);
+  const [classe, texto] = situacao(r);
+  const sac = p.sistema === "sac";
+  const dados = classe === "nao" ? "" : `
+    <div class="fin-parcela"><strong>${brl.format(r.primeira)}</strong> <span>${sac ? `na 1ª parcela, caindo até ${brl.format(r.ultima)}` : "por mês, parcela fixa"}</span></div>
+    <dl>
+      <div><dt>Entrada${r.faltaEntrada ? " mínima" : ""}</dt><dd>${brl.format(r.entradaUsada)} (${pct(Math.round(r.entradaUsada / p.valor * 100))})</dd></div>
+      <div><dt>Financiado</dt><dd>${brl.format(r.financiado)}</dd></div>
+      <div><dt>Juros no total</dt><dd>${brl.format(Math.max(0, r.total - r.financiado))}</dd></div>
+      <div><dt>Renda para a parcela</dt><dd>${brl.format(r.rendaNecessaria)}</dd></div>
+    </dl>`;
+  const compra = r.compraMaxima > 0
+    ? `<button class="btn-sec" type="button" data-ver-ate="${r.compraMaxima}">Ver imóveis até ${esc(curtoExato(r.compraMaxima))}</button>
+       <p class="nota">É o máximo por esta linha com a sua renda e entrada${r.limite === "entrada" ? ". Aumentar a entrada sobe esse valor" : ""}.</p>` : "";
+  return `<article class="fin-linha ${classe}">
+    <header><h3>${esc(linha.nome)} <small>${esc(linha.sub)}</small></h3><b>${pct(r.taxa)} <small>ao ano</small></b></header>
+    <p class="fin-situacao">${melhor ? "★ Menor taxa para você. " : ""}${esc(texto)}</p>${dados}${compra}
+  </article>`;
+}
+
+function curtoExato(v) { return v >= 1e6 ? brl.format(v) : `R$ ${(v / 1000).toLocaleString("pt-BR")} mil`; }
+
+function desenharFinanciamento() {
+  const p = lerPerfil();
+  guardar(K("financiamento"), { ...p, cotista: $("finCotista").value, temImovel: $("finImovel").value, prazo: $("finPrazo").value });
+  if (!p.valor || !p.renda) {
+    $("finResultado").innerHTML = `<p class="nota">Preencha o valor do imóvel e a renda da família para ver a comparação.</p>`;
+    return;
+  }
+  const lista = Fin.comparar(p);
+  $("finResultado").innerHTML = lista.map((r, n) => cartaoLinha(r, p, n === 0 && r.cabe)).join("");
+}
+
+function desenharLinhas() {
+  $("finLinhas").innerHTML = Fin.LINHAS.map((l) => `<tr>
+    <th scope="row">${esc(l.nome)}<small>${esc(l.sub)}</small></th>
+    <td data-rotulo="Juros ao ano">${esc(l.resumoTaxa)}</td>
+    <td data-rotulo="Entrada mínima">${l.cota.sac === l.cota.price ? pct(Math.round((1 - l.cota.sac) * 100)) : `${pct(Math.round((1 - l.cota.sac) * 100))} no SAC, ${pct(Math.round((1 - l.cota.price) * 100))} na Price`}</td>
+    <td data-rotulo="Para quem"><span>${esc(l.paraQuem)} ${esc(l.detalhe)}</span></td></tr>`).join("");
+  $("finConferido").textContent = Fin.CONFERIDO_EM;
+  $("finFontes").innerHTML = Fin.FONTES.map(([nome, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}</a></li>`).join("");
+}
+
+function trocarAba(aba, rolar = true) {
+  document.body.dataset.aba = aba;
+  for (const b of document.querySelectorAll("[data-ir]")) b.setAttribute("aria-selected", String(b.dataset.ir === aba));
+  history.replaceState(null, "", aba === "financiamento" ? "#financiamento" : location.pathname + location.search);
+  if (aba === "financiamento") desenharFinanciamento();
+  if (rolar) window.scrollTo({ top: 0 });
+}
+
+function iniciarFinanciamento() {
+  const s = { ...FIN_PADRAO, ...guardado(K("financiamento"), {}) };
+  $("finValor").value = s.valor; $("finRenda").value = s.renda; $("finEntrada").value = s.entrada;
+  FIN_CAMPOS_REAIS.forEach((id) => formatarReais($(id)));
+  $("finCotista").value = s.cotista; $("finImovel").value = s.temImovel;
+  $("finPrazo").value = String(s.prazo); $("finSistema").value = s.sistema; $("finNovas").checked = Boolean(s.novas);
+  desenharLinhas();
+  trocarAba(location.hash === "#financiamento" ? "financiamento" : "imoveis", false);
+}
+
+$("secFinanciamento").addEventListener("input", (e) => {
+  e.stopPropagation(); // não redesenha a lista de imóveis a cada tecla
+  if (FIN_CAMPOS_REAIS.includes(e.target.id)) formatarReais(e.target);
+  desenharFinanciamento();
+});
+document.addEventListener("click", (e) => {
+  const ir = e.target.closest("[data-ir]");
+  if (ir) { trocarAba(ir.dataset.ir); return; }
+  const simularImovel = e.target.closest("[data-simular]");
+  if (simularImovel) {
+    $("finValor").value = simularImovel.dataset.simular;
+    formatarReais($("finValor"));
+    trocarAba("financiamento");
+    return;
+  }
+  const verAte = e.target.closest("[data-ver-ate]");
+  if (verAte) {
+    limparFiltros();
+    $("precoMax").value = verAte.dataset.verAte;
+    trocarAba("imoveis");
+    desenhar();
+  }
+});
+window.addEventListener("hashchange", () => trocarAba(location.hash === "#financiamento" ? "financiamento" : "imoveis"));
+iniciarFinanciamento();

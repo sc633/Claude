@@ -113,6 +113,59 @@
   .ver { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; background: var(--mata); color: var(--mata-txt); text-decoration: none; font-weight: 700; }
   @media (prefers-color-scheme: dark) { .ver { background: var(--verde); color: #0f1a14; } }
 
+  /* Abas e financiamento */
+  .abas { display: flex; gap: 4px; background: var(--mata-2); border-radius: 10px; padding: 4px; }
+  .aba { flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: #c3d0c8; font-weight: 600; cursor: pointer; }
+  .aba[aria-selected="true"] { background: var(--mata-txt); color: var(--mata); }
+  [data-aba="financiamento"] .so-imoveis, [data-aba="imoveis"] .so-fin { display: none !important; }
+  .fin { max-width: 1200px; margin: 0 auto; padding: 16px 16px 40px; }
+  .fin h2 { font: 700 26px/1.1 var(--display); margin: 28px 0 6px; }
+  .fin h2:first-child { margin-top: 4px; }
+  .fin p { margin: 0 0 10px; max-width: 68ch; }
+  .fin-grade { display: grid; gap: 16px; align-items: start; }
+  .fin-form { background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); padding: 14px; }
+  .fin-form .campos { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); align-items: end; }
+  .fin-form input:not([type=checkbox]), .fin-form select { font-size: 16px; min-height: 46px; }
+  .fin-novas { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 14px; cursor: pointer; }
+  .fin-novas input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--verde); }
+  #finResultado { display: grid; gap: 12px; }
+  .fin-linha { background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); padding: 14px; display: grid; gap: 8px; align-content: start; }
+  .fin-linha header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .fin-linha h3 { font: 700 21px/1.1 var(--display); margin: 0; }
+  .fin-linha h3 small { display: block; font: 500 13px/1.3 var(--texto); color: var(--cinza); }
+  .fin-linha header b { font: 800 24px/1 var(--display); white-space: nowrap; }
+  .fin-linha header b small { font: 500 12px var(--texto); color: var(--cinza); }
+  .fin-situacao { font-weight: 600; font-size: 14px; }
+  .fin-linha p { margin: 0; }
+  .fin-linha.sim { border: 2px solid var(--verde); }
+  .fin-linha.sim .fin-situacao { color: var(--verde); }
+  .fin-linha.quase .fin-situacao { color: var(--fav); }
+  .fin-linha.nao { background: transparent; color: var(--cinza); }
+  .fin-parcela strong { font: 800 30px/1 var(--display); }
+  .fin-parcela span { color: var(--cinza); font-size: 14px; }
+  .fin-linha dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .fin-linha dt { font-size: 12px; color: var(--cinza); }
+  .fin-linha dd { margin: 0; font-weight: 600; }
+  .fin-linha .btn-sec { justify-self: start; }
+  .fin-tabela { width: 100%; border-collapse: collapse; background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); font-size: 14px; }
+  .fin-tabela th, .fin-tabela td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--risco); }
+  .fin-tabela thead th { border-top: 0; font-size: 12px; color: var(--cinza); font-weight: 600; }
+  .fin-tabela tbody th { font: 700 18px/1.15 var(--display); }
+  .fin-tabela tbody th small { display: block; font: 500 12.5px var(--texto); color: var(--cinza); }
+  .fin ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+  .fin a { color: var(--verde); }
+  .fin-fontes { font-size: 13px; }
+  .simular { background: none; border: 0; padding: 6px 0; min-height: 36px; justify-self: start; color: var(--verde); font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; }
+  @media (max-width: 719px) {
+    .fin-tabela thead { display: none; }
+    .fin-tabela tr, .fin-tabela th, .fin-tabela td { display: block; }
+    .fin-tabela tr { border-top: 1px solid var(--risco); padding: 12px; }
+    .fin-tabela tbody tr:first-child { border-top: 0; }
+    .fin-tabela tbody th, .fin-tabela td { border: 0; padding: 2px 0; }
+    .fin-tabela td::before { content: attr(data-rotulo) ": "; color: var(--cinza); }
+  }
+  @media (min-width: 900px) { .fin-grade { grid-template-columns: 340px 1fr; } .fin-form { position: sticky; top: 130px; } #finResultado { grid-template-columns: 1fr 1fr; } }
+
   /* Estados */
   .esqueleto .foto, .esqueleto .linha-f { background: linear-gradient(90deg, var(--risco), var(--papel), var(--risco)); background-size: 200% 100%; animation: brilho 1.2s infinite linear; }
   .esqueleto .foto::before { content: none; }
@@ -126,14 +179,18 @@
   @media (min-width: 720px) { .logo { font-size: 30px; } .grade { gap: 20px; } }
 </style>
 </head>
-<body>
+<body data-aba="imoveis">
 <header class="topo">
   <div class="topo-in">
     <div class="marca">
       <h1 class="logo"><b>7L</b>Imóveis</h1>
       <div class="atualizado" id="atualizado" aria-live="polite">carregando…</div>
     </div>
-    <div class="busca-linha">
+    <div class="abas" role="tablist" aria-label="Seções">
+      <button class="aba" role="tab" type="button" data-ir="imoveis" aria-selected="true">Imóveis</button>
+      <button class="aba" role="tab" type="button" data-ir="financiamento" aria-selected="false">Financiamento</button>
+    </div>
+    <div class="busca-linha so-imoveis">
       <label class="busca">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <span class="sr">Buscar</span>
@@ -147,7 +204,7 @@
   </div>
 </header>
 
-<section class="painel" id="painel" hidden>
+<section class="painel so-imoveis" id="painel" hidden>
   <div class="painel-in">
     <div class="grupo">
       <h2>Filtrar</h2>
@@ -175,9 +232,49 @@
   </div>
 </section>
 
-<nav class="chips-wrap" aria-label="Imóveis favoritos"><div class="chips" id="chips"></div></nav>
+<nav class="chips-wrap so-imoveis" aria-label="Imóveis favoritos"><div class="chips" id="chips"></div></nav>
 
-<main>
+<section class="fin so-fin" id="secFinanciamento" aria-label="Financiamento">
+  <h2>Simule na Caixa</h2>
+  <p>Preencha e compare as quatro linhas da Caixa para comprar imóvel usado em Sete Lagoas. Seus dados ficam só neste aparelho.</p>
+  <div class="fin-grade">
+    <div class="fin-form">
+      <div class="campos">
+        <label>Valor do imóvel (R$)<input type="text" id="finValor" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label>
+        <label>Renda da família por mês (R$)<input type="text" id="finRenda" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label>
+        <label>Entrada, com o FGTS (R$)<input type="text" id="finEntrada" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0"></label>
+        <label>3 anos ou mais de FGTS?<select id="finCotista"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+        <label>Já tem imóvel ou financiamento?<select id="finImovel"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+        <label>Prazo<select id="finPrazo"><option value="120">10 anos</option><option value="180">15 anos</option><option value="240">20 anos</option><option value="300">25 anos</option><option value="360">30 anos</option><option value="420">35 anos</option></select></label>
+        <label>Tipo de parcela<select id="finSistema"><option value="sac">SAC (cai)</option><option value="price">Price (fixa)</option></select></label>
+      </div>
+      <label class="fin-novas"><input type="checkbox" id="finNovas"><span>Usar as taxas aprovadas em 17/12/2026. São menores para renda de R$ 5 mil a R$ 11,6 mil, mas falta confirmar na Caixa quando começam a valer.</span></label>
+    </div>
+    <div id="finResultado" aria-live="polite"></div>
+  </div>
+
+  <h2>As linhas da Caixa</h2>
+  <table class="fin-tabela">
+    <thead><tr><th scope="col">Linha</th><th scope="col">Juros ao ano</th><th scope="col">Entrada mínima (usado)</th><th scope="col">Para quem</th></tr></thead>
+    <tbody id="finLinhas"></tbody>
+  </table>
+
+  <h2>O que fica fora da conta</h2>
+  <ul>
+    <li>Os seguros obrigatórios (morte e invalidez, e danos ao imóvel) e a taxa de administração aumentam a parcela.</li>
+    <li>A TR corrige a dívida, então as parcelas futuras podem subir um pouco.</li>
+    <li>ITBI, escritura, registro e avaliação do imóvel são pagos à parte, na compra.</li>
+    <li>A Caixa financia sobre o valor que ela avaliar. Se a avaliação sair menor que o preço, a entrada aumenta.</li>
+    <li>O limite de 30% da renda é a praxe dos bancos. A Caixa pode aprovar menos.</li>
+  </ul>
+
+  <h2>Confirme antes de fechar negócio</h2>
+  <p>Isto é uma estimativa, não uma proposta da Caixa, e este site não tem ligação com ela. O valor oficial sai no <a href="https://habitacao.caixa.gov.br" target="_blank" rel="noopener noreferrer">simulador da Caixa</a> ou na agência.</p>
+  <p>Números conferidos em <span id="finConferido"></span>. Os do Minha Casa Minha Vida e do Pró-Cotista vêm das normas do governo. Os do SBPE vêm de notícias, porque não foi possível consultar a tabela no site da Caixa. O simulador usa 11,49%.</p>
+  <ul class="fin-fontes" id="finFontes"></ul>
+</section>
+
+<main class="so-imoveis">
   <div class="barra" id="barra">
     <div class="contagem" id="contagem" aria-live="polite"></div>
     <div class="seletores">
@@ -198,8 +295,9 @@
   <div class="aviso" id="aviso" role="status" hidden></div>
   <div class="grade" id="grade" aria-busy="true"></div>
 </main>
-<footer id="rodape"></footer>
+<footer class="so-imoveis" id="rodape"></footer>
 
+<script src="financiamento-regras.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -348,6 +446,7 @@ function card(a) {
       ${custos ? `<div class="custos">${custos}</div>` : ""}
       ${a.aviso ? `<div class="aviso-imovel">⚠️ ${esc(a.aviso)}</div>` : ""}
       <div class="parcela">${textoParcela}</div>
+      ${["casa", "apartamento"].includes(a.tipo) ? `<button class="simular" type="button" data-simular="${Number(a.preco) || 0}">Comparar financiamentos da Caixa</button>` : ""}
       <div class="acoes">
         ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver no ${esc(NOME_FONTE[a.fonte] || "site")} ${ICONES.externo}</a>` : ""}
       </div>
@@ -481,5 +580,6 @@ document.addEventListener("click", (e) => {
 
 carregar();
 </script>
+<script src="financiamento.js"></script>
 </body>
 </html>
