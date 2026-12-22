@@ -26,7 +26,12 @@
 ## Rede desta sessão (ambiente "Claude (busca carros)")
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
 
+- Campos de dinheiro e km no site são texto com `class="milhar"`: ler sempre com `lerMilhar(id)`
+  (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
+
 ## Pontos de restauração (rollback)
+- 22/12/2026 (e): branch `claude/backup-site-2026-12-22e` (commit `94dd46d`). Guardada antes
+  de refazer os campos do filtro e da entrada.
 - 22/12/2026 (d): branch `claude/backup-site-2026-12-22d` (commit `08ed33c`). Guardada antes
   de completar o cadastro da Stock Car.
 - 22/12/2026 (c): branch `claude/backup-site-2026-12-22c` (commit `15fabd1`). Guardada antes

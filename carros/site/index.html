@@ -34,15 +34,15 @@
 
   /* Topo */
   .topo { position: sticky; top: 0; z-index: 10; background: var(--asfalto); color: var(--asfalto-txt); padding: 10px 16px 12px; padding-top: max(10px, env(safe-area-inset-top)); box-shadow: 0 2px 10px rgb(0 0 0 / .25); }
-  .topo-in { max-width: 1200px; margin: 0 auto; display: grid; gap: 10px; }
+  .topo-in { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .marca { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .logo { font: 800 27px/1 var(--display); letter-spacing: .2px; margin: 0; }
   .logo b { background: var(--adesivo); color: var(--adesivo-tinta); padding: 0 6px; border-radius: 4px; margin-right: 4px; }
   .atualizado { font-size: 12px; color: #b9bfc8; text-align: right; line-height: 1.35; }
   .busca-linha { display: flex; gap: 8px; }
-  .busca { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--asfalto-2); border-radius: 10px; padding: 0 12px; min-height: 44px; }
+  .busca { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--asfalto-2); border-radius: 10px; padding: 0 12px; min-height: 44px; }
   .busca svg { flex: none; opacity: .7; }
-  .busca input { flex: 1; background: none; border: 0; outline: none; color: var(--asfalto-txt); min-width: 0; }
+  .busca input { flex: 1; font-size: 16px; background: none; border: 0; outline: none; color: var(--asfalto-txt); min-width: 0; }
   .busca input::placeholder { color: #9a9ea6; }
   .btn-filtro { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--asfalto-2); color: var(--asfalto-txt); cursor: pointer; font-weight: 600; position: relative; }
   .btn-filtro[aria-expanded="true"] { background: var(--adesivo); color: var(--adesivo-tinta); }
@@ -78,8 +78,11 @@
   .grupo h2 { font: 700 18px/1 var(--display); color: var(--tinta); margin: 0 0 10px; }
   .campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
   .campos label { display: grid; gap: 4px; font-size: 12px; color: var(--cinza); font-weight: 500; }
-  .campos input, .campos select { min-height: 42px; border: 1px solid var(--risco); border-radius: 10px; padding: 0 10px; background: var(--papel); color: var(--tinta); width: 100%; }
+  .campos input, .campos select { font-size: 16px; min-height: 44px; border: 1px solid var(--risco); border-radius: 10px; padding: 0 10px; background: var(--papel); color: var(--tinta); width: 100%; }
   .nota { font-size: 12px; color: var(--cinza); margin: 6px 0 0; }
+  .atalhos { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rotulo-atalhos { font-size: 12px; color: var(--cinza); font-weight: 500; margin: 12px 0 6px; }
+  .atalhos .chip { min-height: 42px; }
   .painel-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn-sec { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--risco); background: var(--cartao); color: var(--tinta); cursor: pointer; font-weight: 600; }
 
@@ -188,9 +191,9 @@
     <div class="grupo">
       <h2>Filtrar</h2>
       <div class="campos">
-        <label>Preço até (R$)<input type="number" id="precoMax" inputmode="numeric" step="1000"></label>
+        <label>Preço até (R$)<input type="text" class="milhar" id="precoMax" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="sem limite"></label>
         <label>Ano a partir de<input type="number" id="anoMin" inputmode="numeric" step="1" placeholder="qualquer"></label>
-        <label>Km até<input type="number" id="kmMax" inputmode="numeric" step="10000" placeholder="qualquer"></label>
+        <label>Km até<input type="text" class="milhar" id="kmMax" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="qualquer"></label>
         <label>Vendedor
           <select id="vendedor"><option value="">Todos</option><option value="loja">Loja</option><option value="particular">Particular</option></select>
         </label>
@@ -199,10 +202,12 @@
     <div class="grupo">
       <h2>Simulação de financiamento</h2>
       <div class="campos">
-        <label>Entrada (R$)<input type="number" id="entrada" inputmode="numeric" step="1000"></label>
-        <label>Juros ao mês (%)<input type="number" id="taxa" inputmode="decimal" step="0.01"></label>
+        <label>Entrada (R$)<input type="text" class="milhar" id="entrada" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0"></label>
+        <label>Juros ao mês (%)<input type="text" id="taxa" inputmode="decimal" autocomplete="off" enterkeyhint="done"></label>
         <label>Prazo<select id="prazo"></select></label>
       </div>
+      <p class="rotulo-atalhos" id="rotuloAtalhos">Ou toque no valor da entrada:</p>
+      <div class="atalhos" role="group" aria-labelledby="rotuloAtalhos" id="atalhosEntrada"></div>
       <p class="nota">Tabela Price, sem IOF, seguro e tarifas. A taxa real depende do banco e do seu score.</p>
     </div>
     <div class="painel-acoes">
@@ -282,11 +287,38 @@ function legivel(s) {
 function mil(v) { return v >= 1000 && v % 1000 === 0 ? `R$ ${v / 1000} mil` : brl.format(v); }
 
 let PRAZOS = [24, 36, 48, 60];
+const ATALHOS_ENTRADA = [0, 10000, 15000, 20000, 25000, 30000, 40000];
+const ESPERA_DIGITACAO_MS = 350;
+
+// "30.000", "30000" e "30.000,00" valem 30000: no Brasil o ponto separa milhar e a vírgula, centavos.
+function inteiro(texto) { return Number(String(texto).split(",")[0].replace(/\D/g, "")) || 0; }
+function lerMilhar(id) { return inteiro($(id).value); }
+function lerTaxa() { return Number($("taxa").value.replace(",", ".")) || 0; }
+function comMilhar(texto) {
+  const [inteiros, ...centavos] = String(texto).split(",");
+  const digitos = inteiros.replace(/\D/g, "").slice(0, 7);
+  const resto = centavos.length ? "," + centavos.join("").replace(/\D/g, "").slice(0, 2) : "";
+  return digitos ? num.format(Number(digitos)) + resto : "";
+}
+// Põe os pontos enquanto a pessoa digita, sem tirar o cursor do lugar.
+function formatarCampo(campo) {
+  const depoisDoCursor = campo.value.slice(campo.selectionEnd).replace(/[^\d,]/g, "").length;
+  const novo = comMilhar(campo.value);
+  let pos = novo.length;
+  for (let faltam = depoisDoCursor; faltam > 0 && pos > 0; pos--) if (/[\d,]/.test(novo[pos - 1])) faltam--;
+  campo.value = novo;
+  campo.setSelectionRange(pos, pos);
+}
+function desenharAtalhos() {
+  const atual = lerMilhar("entrada");
+  $("atalhosEntrada").innerHTML = ATALHOS_ENTRADA.map((v) =>
+    `<button type="button" class="chip" data-entrada="${v}" aria-pressed="${v === atual}">${v ? mil(v) : "Sem entrada"}</button>`).join("");
+}
 
 function parcela(preco, prazo) {
-  const entrada = Number($("entrada").value) || 0;
+  const entrada = lerMilhar("entrada");
   const n = prazo || Number($("prazo").value) || 48;
-  const i = (Number($("taxa").value) || 0) / 100;
+  const i = lerTaxa() / 100;
   const pv = Math.max(preco - entrada, 0);
   if (pv === 0) return { pv, valor: 0, n };
   return { pv, n, valor: i === 0 ? pv / n : pv * i / (1 - Math.pow(1 + i, -n)) };
@@ -301,7 +333,7 @@ function contaParcela(preco, sim) {
     return `<tr class="${n === sim.n ? "atual" : ""}"><td>${n} meses</td><td>${brl.format(s.valor)}</td>`
       + `<td>${brl.format(juros(s))}</td><td>${brl.format(entrada + s.n * s.valor)}</td></tr>`;
   }).join("");
-  const taxa = num.format(Number($("taxa").value) || 0);
+  const taxa = num.format(lerTaxa());
   return `<details class="conta"><summary>ver mais</summary>
     <p><strong>A conta:</strong> ${brl.format(preco)} − ${brl.format(entrada)} de entrada = ${brl.format(sim.pv)} financiados,
       em ${sim.n} parcelas iguais de ${brlCentavos.format(sim.valor)} com juros de ${taxa}% ao mês.</p>
@@ -317,14 +349,14 @@ function contaParcela(preco, sim) {
 function filtrosAtivos() {
   const precoPadrao = dados.busca?.preco_max;
   return Boolean($("anoMin").value || $("kmMax").value || $("vendedor").value
-    || (Number($("precoMax").value) && Number($("precoMax").value) !== precoPadrao));
+    || (lerMilhar("precoMax") && lerMilhar("precoMax") !== precoPadrao));
 }
 
 function filtrar() {
   const q = normal($("q").value).split(/\s+/).filter(Boolean);
-  const precoMax = Number($("precoMax").value) || Infinity;
+  const precoMax = lerMilhar("precoMax") || Infinity;
   const anoMin = Number($("anoMin").value) || 0;
-  const kmMax = Number($("kmMax").value) || Infinity;
+  const kmMax = lerMilhar("kmMax") || Infinity;
   const vend = $("vendedor").value;
   return dados.anuncios.filter((a) => {
     if (lojaFiltro && !lojaFiltro.vendedores.includes(a.vendedor)) return false;
@@ -471,7 +503,7 @@ function estado(titulo, texto, botao) {
 }
 
 function desenhar() {
-  guardar("prefs", { entrada: $("entrada").value, taxa: $("taxa").value, prazo: $("prazo").value, ordem: $("ordem").value, cidades: [...cidadesAtivas] });
+  guardar("prefs", { entrada: lerMilhar("entrada"), taxa: lerTaxa(), prazo: $("prazo").value, ordem: $("ordem").value, cidades: [...cidadesAtivas] });
   const lista = ordenar(filtrar());
   $("grade").innerHTML = lista.map(card).join("")
     || estado("Nenhum carro aqui", "Nada combina com a busca e os filtros atuais.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca e filtros</button>`);
@@ -481,6 +513,7 @@ function desenhar() {
   $("pontoFiltro").hidden = !filtrosAtivos();
   desenharChips();
   desenharCidades();
+  desenharAtalhos();
 }
 
 function desenharAvisos() {
@@ -503,12 +536,12 @@ function iniciar(json) {
   PRAZOS = prazos.map(Number);
   const prefs = guardado("prefs", {});
   $("prazo").innerHTML = prazos.map((n) => `<option value="${n}">${n} meses</option>`).join("");
-  $("entrada").value = prefs.entrada ?? fin.entrada ?? 20000;
-  $("taxa").value = prefs.taxa ?? fin.taxa_mensal ?? 1.99;
+  $("entrada").value = num.format(inteiro(prefs.entrada ?? fin.entrada ?? 20000));
+  $("taxa").value = String(prefs.taxa ?? fin.taxa_mensal ?? 1.99).replace(".", ",");
   $("prazo").value = prefs.prazo ?? String(prazos.at(-2) ?? prazos[0]);
   $("ordem").value = prefs.ordem ?? "prioridade";
   iniciarCidades(json.anuncios, prefs);
-  $("precoMax").value = json.busca?.preco_max ?? "";
+  $("precoMax").value = comMilhar(json.busca?.preco_max ?? "");
   const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "?";
   const novos = json.anuncios.filter((a) => diasDesde(a.primeiro_visto) <= DIAS_NOVO).length;
   $("atualizado").innerHTML = `Até ${esc(mil(json.busca?.preco_max || 0))}, ${novos} novos<br>Atualizado ${esc(quando)}`;
@@ -550,7 +583,7 @@ function desenharCidades() {
 
 function limparFiltros() {
   $("q").value = ""; $("anoMin").value = ""; $("kmMax").value = ""; $("vendedor").value = "";
-  $("precoMax").value = dados.busca?.preco_max ?? "";
+  $("precoMax").value = comMilhar(dados.busca?.preco_max ?? "");
   favAtivo = ""; guardar("favAtivo", favAtivo);
   lojaFiltro = null;
   cidadesAtivas = new Set(contarCidades(dados.anuncios).has(CIDADE_PADRAO) ? [CIDADE_PADRAO] : []);
@@ -574,9 +607,21 @@ function carregar() {
     });
 }
 
+let esperaDigitacao = 0;
+function redesenhar() { if (aba === "lojas") desenharLojas(); else desenhar(); }
 document.addEventListener("input", (e) => {
   if (!e.target.matches("input, select")) return;
-  if (aba === "lojas" && e.target.id === "q") desenharLojas(); else desenhar();
+  if (e.target.matches(".milhar")) formatarCampo(e.target);
+  clearTimeout(esperaDigitacao);
+  // Redesenhar centenas de carros a cada tecla trava o celular: espera a pessoa parar de digitar.
+  esperaDigitacao = setTimeout(redesenhar, e.target.matches("select") ? 0 : ESPERA_DIGITACAO_MS);
+});
+// Tocar num campo de número seleciona o valor: digitar já substitui.
+document.addEventListener("focusin", (e) => {
+  if (e.target.matches(".painel input")) setTimeout(() => { if (document.activeElement === e.target) e.target.select(); }, 0);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.matches(".painel input")) e.target.blur();
 });
 document.addEventListener("click", (e) => {
   const chipCidade = e.target.closest("[data-cidade]");
@@ -588,6 +633,8 @@ document.addEventListener("click", (e) => {
     desenhar();
     return;
   }
+  const atalho = e.target.closest("[data-entrada]");
+  if (atalho) { $("entrada").value = num.format(Number(atalho.dataset.entrada)); desenhar(); return; }
   const chip = e.target.closest("[data-fav]");
   if (chip) { favAtivo = chip.dataset.fav; guardar("favAtivo", favAtivo); desenhar(); return; }
   const ir = e.target.closest("[data-ir]");
