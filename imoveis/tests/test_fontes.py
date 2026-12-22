@@ -151,7 +151,7 @@ def test_imobiliarias_todos_fora_do_ar_sobe_erro():
 
 
 def test_registro_tem_todas_as_fontes():
-    assert set(FONTES) == {"olx", "zap", "vivareal", "imobiliarias"}
+    assert set(FONTES) == {"olx", "zap", "vivareal", "chavesnamao", "imobiliarias"}
 
 
 def test_zap_sem_titulo_ganha_titulo_montado_dos_dados():

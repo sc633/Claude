@@ -69,7 +69,7 @@ def favorito_de(imovel: Imovel, favoritos: Iterable[Favorito]) -> str:
 
 
 # Quando o mesmo imóvel vem de mais de uma fonte, fica o da fonte mais direta.
-PREFERENCIA_FONTE = ("imobiliarias", "zap", "vivareal", "olx")
+PREFERENCIA_FONTE = ("imobiliarias", "zap", "vivareal", "chavesnamao", "olx")
 # Campos que a fonte escolhida pode não ter e outra tem.
 CAMPOS_COMPLEMENTARES = ("foto", "banheiros", "vagas", "condominio", "iptu", "vendedor", "tipo_vendedor")
 

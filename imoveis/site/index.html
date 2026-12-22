@@ -209,7 +209,7 @@ const DIAS_NOVO = 2;
 // Preço/m² abaixo da mediana de imóveis parecidos. Muito abaixo costuma ser erro na área do anúncio.
 const OPORTUNIDADE_MIN = 20, SUSPEITO_ACIMA = 60;
 const oportunidade = (a) => a.abaixo_pct != null && a.abaixo_pct >= OPORTUNIDADE_MIN && a.abaixo_pct <= SUSPEITO_ACIMA;
-const NOME_FONTE = { olx: "OLX", zap: "ZAP", vivareal: "Viva Real", imobiliarias: "site da imobiliária" };
+const NOME_FONTE = { olx: "OLX", zap: "ZAP", vivareal: "Viva Real", chavesnamao: "Chaves na Mão", imobiliarias: "site da imobiliária" };
 const NOME_TIPO = { casa: "Casa", apartamento: "Apartamento", terreno: "Lote/terreno", rural: "Sítio/chácara", comercial: "Comercial", outro: "Outro" };
 const svg = (d) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${d}</svg>`;
 const ICONES = {

@@ -97,6 +97,14 @@ fontes:
     buscas:
       - cidade: Sete Lagoas
         estado: Minas Gerais
+  # Chaves na Mão: segue as páginas por quartos e bairro (o site proíbe paginação com "?").
+  # "paginas" é o limite por URL. Casa Mineira e Imovelweb bloqueiam robôs: fora.
+  chavesnamao:
+    ativo: true
+    paginas: 30
+    urls:
+      - https://www.chavesnamao.com.br/casas-a-venda/mg-sete-lagoas/
+      - https://www.chavesnamao.com.br/apartamentos-a-venda/mg-sete-lagoas/
   # Sites de imobiliárias de Sete Lagoas (cadastrados em 21/12/2026).
   # "plataforma" diz como ler o site: imobibrasil, imobzi, detalhes ou jsonld (padrão).
   # Para estudar um site novo: python -m ferramentas.sondar URL (na pasta imoveis/).
