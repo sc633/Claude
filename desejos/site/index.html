@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus desejos</title>
+<meta name="description" content="Lista de desejos de compra com fotos e o menor preço encontrado, atualizado 3 vezes por dia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15131c);--soft:light-dark(#f4f2fb,#1f1c2a);--ink:light-dark(#1d1b26,#f3f1fa);--mute:light-dark(#6c6880,#a9a4bd);
+--line:light-dark(#e7e4f2,#2d2a3b);--vio:light-dark(#5b3df5,#9d8bff);--lila:light-dark(#efeaff,#241d45);--down:light-dark(#0b8a4c,#4fd18e);--up:light-dark(#c2362b,#ff8a7f)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+img{max-width:100%;display:block}
+a{color:inherit}
+.pad{padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,.btn{font:600 15px "Plus Jakarta Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.cheio{background:var(--vio);color:#fff}
+.vazio{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.topo{background:var(--lila);padding-block:22px 34px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.marca{font-weight:800;font-size:20px}
+.att{font-size:14px;color:var(--mute)}
+.heroi{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.heroi .foto{background:#fff;border-radius:28px;aspect-ratio:1;display:grid;place-items:center;padding:8%;overflow:hidden}
+.heroi .foto img{width:100%;height:100%;object-fit:contain}
+.kicker{font-weight:600;color:var(--vio);margin-bottom:10px}
+.heroi h1{font-size:clamp(28px,4.2vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+.valor{font-size:clamp(40px,6vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:20px}
+.onde{color:var(--mute);margin-top:8px}
+.selos{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.selos:empty{display:none}
+.selo{font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--bg)}
+.selo.desce{color:var(--down)}.selo.sobe{color:var(--up)}.selo.alvo{background:var(--down);color:#fff}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.linha{width:100%;height:56px;margin-top:20px;display:block}
+.resumo{display:flex;gap:clamp(18px,5vw,64px);flex-wrap:wrap;padding-block:26px 6px}
+.resumo b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.resumo span{color:var(--mute);font-size:14px}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-block:18px;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
+.filtros button{flex:none;min-height:40px;background:var(--soft);color:var(--ink);font-weight:500}
+.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.busca{flex:none;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Plus Jakarta Sans",sans-serif;padding:0 16px;width:200px}
+main{padding-bottom:60px}
+.cat h2{font-size:22px;font-weight:800;margin:22px 0 14px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:22px 16px}
+.card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:20px}
+.card:focus-visible{outline:3px solid var(--vio);outline-offset:4px}
+.card .foto{background:var(--soft);border-radius:20px;aspect-ratio:1;display:grid;place-items:center;padding:10%;position:relative;overflow:hidden}
+.card .foto img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.card .foto .selo{position:absolute;left:10px;top:10px}
+.card h3{font-size:15px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.card .p{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.card .l{font-size:14px;color:var(--mute)}
+.card.feito{opacity:.5}
+.sem{font-size:16px;color:var(--mute);font-weight:600}
+.vazio-lista{padding:50px 0;text-align:center;color:var(--mute)}
+dialog{border:0;padding:0;border-radius:28px;width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(15 10 30/.55)}
+.det{padding:22px;display:grid;gap:22px}
+.det-top{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;align-items:start}
+.det-top .foto{background:#fff;border:1.5px solid var(--line);border-radius:20px;aspect-ratio:1;display:grid;place-items:center;padding:10%}
+.det-top .foto img{width:100%;height:100%;object-fit:contain}
+.det h2{font-size:24px;font-weight:800;line-height:1.15;padding-right:40px}
+.det .valor{font-size:40px;margin-top:12px}
+.det h3{font-size:17px;font-weight:800}
+.aviso{background:var(--lila);border-radius:14px;padding:10px 14px;font-size:14px}
+.ofs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ofs a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;border:1.5px solid var(--line);border-radius:16px;padding:8px 12px 8px 8px}
+.ofs a:hover{border-color:var(--vio)}
+.ofs img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px}
+.ofs .n{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ofs .s{font-size:13px;color:var(--mute)}
+.ofs b{font-size:18px;white-space:nowrap}
+.ofs li:first-child a{border-color:var(--vio);background:var(--lila)}
+.lojas{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lojas a{min-height:40px;font-size:14px}
+.fechar{position:absolute;top:14px;right:14px;width:44px;padding:0;background:var(--soft);color:var(--ink);font-size:22px;z-index:1}
+.hist{width:100%;height:120px;display:block;margin-top:10px}
+footer{border-top:1.5px solid var(--line);padding-block:24px 40px;color:var(--mute);font-size:14px}
+footer p+p{margin-top:6px}
+@media(max-width:700px){.heroi{grid-template-columns:1fr}.heroi .foto{max-width:360px;width:100%;margin-inline:auto}.det-top{grid-template-columns:1fr}.det-top .foto{max-width:240px}}
+@media(prefers-reduced-motion:no-preference){.card .foto img{transition:transform .25s}.card:hover .foto img{transform:scale(1.04)}}
+</style>
+</head>
+<body>
+<header class="topo pad">
+ <div class="wrap">
+  <div class="barra"><span class="marca">Meus desejos</span><span class="att" id="att">Carregando preços…</span></div>
+  <section class="heroi" id="heroi" aria-live="polite"></section>
+ </div>
+</header>
+<div class="pad"><div class="wrap">
+ <div class="resumo" id="resumo"></div>
+ <nav class="filtros" id="filtros" aria-label="Categorias"></nav>
+</div></div>
+<main class="pad"><div class="wrap" id="lista"></div></main>
+<footer class="pad"><div class="wrap" id="rodape">
+ <p>Os preços vêm do Buscapé, que compara Magalu, Amazon, Americanas, KaBuM e outras lojas, e são atualizados às 7h41, 12h41 e 18h41.</p>
+ <p>Quando o produto exato não está nos comparadores, aparecem ofertas parecidas: confira o nome antes de comprar.</p>
+</div></footer>
+
+<dialog id="det" aria-labelledby="det-nome"><button class="fechar" id="fechar" type="button" aria-label="Fechar">×</button><div class="det" id="det-corpo"></div></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const url=u=>/^https:\/\//.test(u||"")?u:"";
+const brl=n=>n==null?"":Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const dia=s=>{const[,m,d]=(s||"").split("-");return d?`${d}/${m}`:""};
+const LOJAS=[["Google Shopping",q=>"https://www.google.com/search?tbm=shop&q="+encodeURIComponent(q)],
+ ["Mercado Livre",q=>"https://lista.mercadolivre.com.br/"+encodeURIComponent(q.replace(/\s+/g,"-"))],
+ ["Amazon",q=>"https://www.amazon.com.br/s?k="+encodeURIComponent(q)],
+ ["Shopee",q=>"https://shopee.com.br/search?keyword="+encodeURIComponent(q)]];
+let todos=[],cat="Todos",termo="";
+
+function selos(d){
+ const s=[];
+ if(d.no_alvo)s.push('<span class="selo alvo">No preço-alvo</span>');
+ if(d.variacao<0)s.push(`<span class="selo desce">Caiu ${brl(-d.variacao)}</span>`);
+ else if(d.variacao>0)s.push(`<span class="selo sobe">Subiu ${brl(d.variacao)}</span>`);
+ if(d.melhor&&d.menor_historico!=null&&d.melhor.preco<=d.menor_historico&&(d.historico||[]).length>2)s.push('<span class="selo desce">Menor preço já visto</span>');
+ return s;
+}
+function linha(h,w,ht){
+ const ps=h.map(p=>p.preco),mn=Math.min(...ps),mx=Math.max(...ps),r=mx-mn||1;
+ const pts=ps.map((p,i)=>`${(i/(ps.length-1)*w).toFixed(1)},${(ht-4-(p-mn)/r*(ht-8)).toFixed(1)}`).join(" ");
+ return `<polyline points="${pts}" fill="none" stroke="var(--vio)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+}
+function foto(d,lazy){return url(d.foto)?`<img src="${esc(d.foto)}" alt=""${lazy?' loading="lazy"':""}>`:""}
+function destaque(){
+ const ab=todos.filter(d=>!d.comprado&&d.melhor);
+ return [...ab].sort((a,b)=>(b.no_alvo-a.no_alvo)||((a.variacao??0)-(b.variacao??0))||(a.prioridade-b.prioridade))[0]||null;
+}
+function heroi(){
+ const d=destaque();
+ if(!d){$("heroi").innerHTML=`<div><h1>Sua lista ainda está sem preços</h1><p class="onde">As ofertas aparecem aqui depois da próxima busca.</p></div>`;return}
+ const m=d.melhor,h=d.historico||[];
+ $("heroi").innerHTML=`<div class="foto">${foto(d)}</div>
+ <div><p class="kicker">${d.no_alvo?"Chegou no seu preço":d.variacao<0?"Ficou mais barato":"Seu desejo do momento"}</p>
+  <h1>${esc(d.nome)}</h1>
+  <p class="valor">${brl(m.preco)}</p>
+  <p class="onde">Menor preço agora, em ${esc(m.loja)}${d.quantidade>1?`. ${d.quantidade} unidades saem por ${brl(m.preco*d.quantidade)}`:""}</p>
+  <div class="selos">${selos(d).join("")}</div>
+  ${h.length>1?`<svg class="linha" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Histórico de preço">${linha(h,300,56)}</svg>`:""}
+  <div class="acoes"><a class="btn cheio" href="${esc(url(m.link))}" target="_blank" rel="noopener">Ver oferta</a><button class="vazio" type="button" data-id="${esc(d.id)}">Comparar lojas</button></div></div>`;
+}
+function resumo(){
+ const ab=todos.filter(d=>!d.comprado),total=ab.reduce((s,d)=>s+(d.melhor?d.melhor.preco*d.quantidade:0),0);
+ const caiu=ab.filter(d=>d.variacao<0).length;
+ $("resumo").innerHTML=[[ab.length,ab.length===1?"desejo":"desejos"],[brl(total),"para comprar tudo hoje"],[caiu,caiu===1?"baixou de preço":"baixaram de preço"]]
+  .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+}
+function filtros(){
+ const cats=[...new Set(todos.filter(d=>!d.comprado).map(d=>d.categoria))];
+ const lista=["Todos",...cats,...(todos.some(d=>d.comprado)?["Já comprados"]:[])];
+ if(!lista.includes(cat))cat="Todos";
+ $("filtros").innerHTML=lista.map(c=>`<button type="button" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")+`<input class="busca" id="termo" type="search" placeholder="Procurar" aria-label="Procurar desejo" value="${esc(termo)}">`;
+}
+function card(d){
+ const m=d.melhor,s=selos(d)[0]||"";
+ return `<button class="card${d.comprado?" feito":""}" type="button" data-id="${esc(d.id)}">
+  <div class="foto">${foto(d,true)}${s}</div>
+  <h3>${esc(d.nome)}</h3>
+  ${m?`<span class="p">${brl(m.preco)}</span><span class="l">em ${esc(m.loja)}</span>`:`<span class="sem">Sem oferta ainda</span>`}</button>`;
+}
+function lista(){
+ const t=termo.trim().toLowerCase();
+ const vis=todos.filter(d=>(cat==="Já comprados"?d.comprado:!d.comprado&&(cat==="Todos"||d.categoria===cat))&&(!t||d.nome.toLowerCase().includes(t)))
+  .sort((a,b)=>a.prioridade-b.prioridade||(a.melhor?.preco??1e9)-(b.melhor?.preco??1e9));
+ if(!vis.length){$("lista").innerHTML=`<p class="vazio-lista">Nenhum desejo aqui.</p>`;return}
+ const grupos=cat==="Todos"?[...new Set(vis.map(d=>d.categoria))]:[cat];
+ $("lista").innerHTML=grupos.map(g=>{const its=cat==="Todos"?vis.filter(d=>d.categoria===g):vis;return `<section class="cat"><h2>${esc(g)}</h2><div class="grade">${its.map(card).join("")}</div></section>`}).join("");
+}
+function abrir(id){
+ const d=todos.find(x=>x.id===id);if(!d)return;
+ const m=d.melhor,h=d.historico||[],at=d.atualizado_em||"";
+ $("det-corpo").innerHTML=`<div class="det-top"><div class="foto">${foto(d)}</div>
+  <div><h2 id="det-nome">${esc(d.nome)}</h2>
+  ${m?`<p class="valor">${brl(m.preco)}</p><p class="onde">Menor preço, em ${esc(m.loja)}${d.preco_alvo!=null?`. Seu preço-alvo é ${brl(d.preco_alvo)}`:""}</p>`:`<p class="onde">Nenhuma oferta encontrada na última busca.</p>`}
+  <div class="selos">${selos(d).join("")}</div>
+  ${d.nota?`<p class="onde">${esc(d.nota)}</p>`:""}
+  <div class="acoes">${m?`<a class="btn cheio" href="${esc(url(m.link))}" target="_blank" rel="noopener">Ver oferta</a>`:""}${url(d.link)?`<a class="btn vazio" href="${esc(d.link)}" target="_blank" rel="noopener">Meu link</a>`:""}</div></div></div>
+  ${d.falhou&&at?`<p class="aviso">A última busca falhou. Estes preços são de ${esc(at.slice(8,10)+"/"+at.slice(5,7))}.</p>`:""}
+  ${d.ofertas.length?`<div><h3>Ofertas encontradas, da mais barata</h3><p class="onde">Podem ser produtos parecidos com o seu: confira o nome.</p><ul class="ofs">${d.ofertas.map(o=>`<li><a href="${esc(url(o.link))}" target="_blank" rel="noopener">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<span></span>"}<span><span class="n">${esc(o.nome)}</span><span class="s">${esc(o.loja)}</span></span><b>${brl(o.preco)}</b></a></li>`).join("")}</ul></div>`:""}
+  ${h.length>1?`<div><h3>Menor preço por dia</h3><svg class="hist" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Histórico de preço">${linha(h,600,120)}</svg><p class="onde">Em ${esc(dia(h[0].data))}: ${brl(h[0].preco)}. Hoje: ${brl(h[h.length-1].preco)}. Menor de todos: ${brl(d.menor_historico)}.</p></div>`:""}
+  <div><h3>Procurar em outras lojas</h3><div class="lojas">${LOJAS.map(([n,f])=>`<a class="btn vazio" href="${esc(f(d.busca))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}<a class="btn vazio" href="${esc(url(d.busca_url))}" target="_blank" rel="noopener">Buscapé</a></div></div>`;
+ $("det").showModal();
+}
+function tudo(){heroi();resumo();filtros();lista()}
+
+document.addEventListener("click",e=>{
+ const c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;filtros();lista();return}
+ const b=e.target.closest("button[data-id]");if(b)abrir(b.dataset.id);
+});
+document.addEventListener("input",e=>{if(e.target.id==="termo"){termo=e.target.value;lista()}});
+$("fechar").onclick=()=>$("det").close();
+$("det").addEventListener("click",e=>{if(e.target===$("det"))$("det").close()});
+
+fetch("desejos.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+ todos=d.desejos||[];
+ const g=new Date(d.gerado_em);
+ if(!isNaN(g))$("att").textContent="Preços de "+g.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+g.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ const ruins=(d.fontes||[]).filter(f=>!f.ok);
+ if(ruins.length)$("rodape").insertAdjacentHTML("beforeend",`<p>Falhou na última busca: ${ruins.map(f=>esc(f.fonte)).join(", ")}.</p>`);
+ tudo();
+}).catch(()=>{$("att").textContent="Não consegui carregar os preços. Recarregue a página.";$("heroi").innerHTML=""});
+}
+</script>
+</body>
+</html>
