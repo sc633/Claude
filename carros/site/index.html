@@ -197,6 +197,9 @@
         <label>Vendedor
           <select id="vendedor"><option value="">Todos</option><option value="loja">Loja</option><option value="particular">Particular</option></select>
         </label>
+        <label>Nota mínima
+          <select id="notaMin"><option value="">Qualquer</option><option value="5">★ 5</option><option value="4">★ 4 ou mais</option><option value="3">★ 3 ou mais</option><option value="2">★ 2 ou mais</option></select>
+        </label>
       </div>
     </div>
     <div class="grupo">
@@ -348,7 +351,7 @@ function contaParcela(preco, sim) {
 
 function filtrosAtivos() {
   const precoPadrao = dados.busca?.preco_max;
-  return Boolean($("anoMin").value || $("kmMax").value || $("vendedor").value
+  return Boolean($("anoMin").value || $("kmMax").value || $("vendedor").value || $("notaMin").value
     || (lerMilhar("precoMax") && lerMilhar("precoMax") !== precoPadrao));
 }
 
@@ -358,6 +361,7 @@ function filtrar() {
   const anoMin = Number($("anoMin").value) || 0;
   const kmMax = lerMilhar("kmMax") || Infinity;
   const vend = $("vendedor").value;
+  const notaMin = Number($("notaMin").value) || 0;
   return dados.anuncios.filter((a) => {
     if (lojaFiltro && !lojaFiltro.vendedores.includes(a.vendedor)) return false;
     if (cidadesAtivas.size && !cidadesAtivas.has(normal(a.cidade))) return false;
@@ -367,6 +371,7 @@ function filtrar() {
     if (anoMin && a.ano && a.ano < anoMin) return false;
     if (a.km && a.km > kmMax) return false;
     if (vend && a.tipo_vendedor !== vend) return false;
+    if (notaMin && (Number(a.nota) || 0) < notaMin) return false;
     const texto = normal([a.titulo, a.marca, a.modelo, a.versao, a.vendedor, a.ano, a.fonte].join(" "));
     return q.every((p) => texto.includes(p));
   });
@@ -582,7 +587,7 @@ function desenharCidades() {
 }
 
 function limparFiltros() {
-  $("q").value = ""; $("anoMin").value = ""; $("kmMax").value = ""; $("vendedor").value = "";
+  $("q").value = ""; $("anoMin").value = ""; $("kmMax").value = ""; $("vendedor").value = ""; $("notaMin").value = "";
   $("precoMax").value = comMilhar(dados.busca?.preco_max ?? "");
   favAtivo = ""; guardar("favAtivo", favAtivo);
   lojaFiltro = null;

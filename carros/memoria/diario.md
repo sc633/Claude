@@ -6,6 +6,7 @@
 - Stock Car é filial da loja de Curvelo: endereço e Facebook no cadastro. Bona conferida: 5 carros.
 - Filtros: o dono não conseguia mudar a entrada. Corrigidos travamento ao digitar, "30.000" lido
   como 30 e número grudando no antigo; atalhos de entrada; cabeçalho não estoura mais a tela.
+- Filtro "Nota mínima" no painel. Pedido do dono.
 - Palio entrou nos favoritos, depois do Punto (que já estava na lista). Pedido do dono.
   Backup `claude/backup-site-2026-12-22b`. 135 testes. Nada pendente deste pedido.
 

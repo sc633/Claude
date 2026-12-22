@@ -28,7 +28,8 @@
 - Nota = confiabilidade do modelo, ajustada por km/ano (8-18 mil normal), mais de 200 mil km,
   idade (>10 e >15 anos), preço x mediana de iguais (<70% é suspeito e tira ponto) e aviso
   (nota no máximo 2). Meio ponto arredonda para baixo: 5 estrelas é raro de propósito.
-- Site: estrelas no cartão, "Problemas comuns e opinião" em detalhe, ordem "Melhor nota".
+- Site: estrelas no cartão, "Problemas comuns e opinião" em detalhe, ordem "Melhor nota",
+  filtro "Nota mínima" (22/12/2026).
 - É opinião de relatos comuns, não laudo: o rodapé avisa para fazer vistoria e consultar recall.
 - Modelo novo nos anúncios sem entrada no `modelos.yaml` fica com nota base 3 e sem problemas:
   acrescente o modelo lá.
