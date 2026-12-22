@@ -75,3 +75,16 @@ def test_bloqueio_na_primeira_pagina_vira_erro_da_fonte():
         cnm.coletar(ClienteFalso([ErroHttp("HTTP 403")]), {"urls": [CIDADE]}, lambda *_: None)
     with pytest.raises(cnm.PaginaInesperada):
         cnm.extrair("<html></html>")
+
+
+def test_area_e_vagas_vem_do_bloco_do_mapa_quando_faltam():
+    previa = json.dumps({"listingPreview": {"id": 1, "area": "87", "garages": 2}}, separators=(",", ":")).replace('"', '\\"')
+    (casa,), _ = cnm.extrair(_pagina([_oferta(1, floorSize=None)], 1) + f"<script>{previa}</script>")
+    assert casa.area == 87 and casa.vagas == 2
+
+
+def test_pagina_repetida_sem_area_nao_apaga_a_area():
+    filha = "/casas-a-venda/mg-sete-lagoas/centro/"
+    cliente = ClienteFalso([_pagina([_oferta(1)], 9, [filha]), _pagina([_oferta(1, floorSize=None)], 9)])
+    (casa,) = cnm.coletar(cliente, {"urls": [CIDADE]}, lambda *_: None)
+    assert casa.area == 75

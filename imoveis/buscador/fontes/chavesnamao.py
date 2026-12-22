@@ -19,6 +19,8 @@ PAGINAS_PADRAO = 30
 BLOQUEIO = frozenset({403, 429})  # bloqueou: para, sem insistir
 _LD_JSON = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.DOTALL | re.I)
 _ID = re.compile(r"/id-(\d+)/")
+# Bloco do mapa: tem a área e as vagas, que muitas vezes faltam no JSON-LD.
+_PREVIA = re.compile(r'"listingPreview":(\{[^{}]*\})')
 
 
 class PaginaInesperada(ValueError):
@@ -61,11 +63,29 @@ def converter(oferta: dict) -> Imovel | None:
     )
 
 
+def _previas(html: str) -> dict[str, dict]:
+    previas = {}
+    for bloco in _PREVIA.findall(html.replace('\\"', '"')):
+        try:
+            dados = json.loads(bloco)
+        except ValueError:
+            continue
+        previas[str(dados.get("id"))] = dados
+    return previas
+
+
+def _completar(imovel: Imovel, previa: dict) -> Imovel:
+    return imovel.com(area=imovel.area or area_de(previa.get("area")),
+                      vagas=imovel.vagas or para_int(previa.get("garages")))
+
+
 def extrair(html: str) -> tuple[list[Imovel], int]:
     """Imóveis da página e o total que o site diz ter nessa busca."""
     lista = _listagem(html)
     itens = [i for i in lista.get("itemListElement") or [] if isinstance(i, dict)]
-    return [i for i in map(converter, itens) if i], para_int(lista.get("numberOfItems")) or 0
+    previas = _previas(html)
+    imoveis = [_completar(i, previas.get(i.id, {})) for i in map(converter, itens) if i]
+    return imoveis, para_int(lista.get("numberOfItems")) or 0
 
 
 def paginas_ligadas(html: str, url_cidade: str) -> list[str]:
@@ -93,7 +113,9 @@ def _coletar_cidade(cliente, url_cidade: str, limite: int, debug) -> list[Imovel
             total = total_pagina
             debug(f"{NOME}-{urlsplit(url).path.strip('/').replace('/', '-')}.html", html)
         visitadas += 1
-        achados.update({i.id: i for i in imoveis})
+        for imovel in imoveis:  # a mesma casa sai em várias páginas; fica a versão com área
+            if imovel.id not in achados or not achados[imovel.id].area:
+                achados[imovel.id] = imovel
         if total and len(achados) >= total:
             break
         novas = [p for p in paginas_ligadas(html, url_cidade) if p not in conhecidas]
