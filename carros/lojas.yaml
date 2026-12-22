@@ -158,7 +158,7 @@ multimarcas:
     apelidos: [porto, porto veiculos 7l]
   - nome: Stock Car Veículos
     endereco: Rua Santa Juliana, 2844
-    apelidos: [stock car]
+    apelidos: [stock car, stockcar, stock car automoveis, stock car multimarcas]
   # Descobertas nos anúncios do Mobiauto e da Webmotors (dez/2026); endereço ainda não confirmado.
   - nome: Seven Car
     apelidos: [seven car, seven]

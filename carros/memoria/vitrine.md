@@ -22,6 +22,10 @@ ao nome que aparece nos anúncios. Vendedor sem cadastro aparece na aba Lojas me
 - Removidas por falta de informação: Danilo, Offício (16/12/2026).
 - Fora da região, não cadastrar: Imperial Veículos (Caeté), HS Curvelo, VS Motos.
 
+## Falta o link do estoque
+- Stock Car (pedido do dono, 22/12/2026): cadastrada, 0 carros. Não achei site, Instagram nem
+  página em portal. A "Stock Car" da Webmotors é de Guarulhos (SP): não usar.
+
 ## Descobertas sem endereço (18/12/2026)
 - Seven Car, Via Real, Rafa, Minas Car, CredCerto, Wagner Emídio (aparece só pelo nome da
   empresa no registro): Sete Lagoas. 424 e Ela: Matozinhos. VT: Paraopeba.

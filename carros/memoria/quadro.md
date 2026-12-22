@@ -27,6 +27,7 @@
 - [ ] 3.1 Depois de cada envio, conferir se o deploy terminou e se o site no ar tem a mudança.
 
 ### Ainda abertos
+- [ ] Stock Car Veículos: conseguir com o dono o Instagram, site ou perfil OLX e pôr no `lojas.yaml`.
 - [x] 22/12: Palio nos favoritos, logo depois do Punto (que já estava), a pedido do dono.
 - [ ] Manter `modelos.yaml` em dia com os modelos que aparecerem nos anúncios.
 - [ ] Achar Instagram e site das 9 lojas descobertas (lista na Vitrine). Faz parte da 2.2.
