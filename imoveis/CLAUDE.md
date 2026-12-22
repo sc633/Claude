@@ -14,7 +14,7 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (171 passando em 22/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (186 passando em 22/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
 - Preferências do usuário: só casa e apartamento (19/12/2026); até R$ 600 mil e sem mínimo de
@@ -67,6 +67,9 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
   financia 80%, Classe Média 60% (IN MCID 45, art. 6º), Pró-Cotista 50% e renda até R$ 12 mil, SBPE 80% no
   SAC e 70% na Price. A trava de 65% da Faixa 3 (IN 30) foi revogada pela IN 45. Sete Lagoas é Capital
   Regional: teto R$ 235 mil nas Faixas 1/2. Os 80% das Faixas 1 a 3 são o teto usual do banco.
+  Cada faixa é uma linha própria (faixa-1, faixa-2, faixa-3), a pedido do usuário; o simulador mostra só a
+  da renda informada. Subsídio estimado pela fórmula dos arts. 53/54 da IN 48/2022 (MG, Capital Regional;
+  usado recebe metade; pessoa sozinha, 30% disso), sem o fator de área para não prometer a mais.
 - PENDENTE: confirmar quando começam as taxas e tetos aprovados em 17/12/2026 (hoje são uma opção no
   simulador, desligada). Quando valerem, passar NOVAS para as tabelas e atualizar CONFERIDO_EM.
 - Taxa do SBPE (11,49%) vem de notícias: o site da Caixa recusou o acesso. gov.br e Agência Brasil abrem.

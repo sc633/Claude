@@ -147,24 +147,30 @@
   .fin-linha dt { font-size: 12px; color: var(--cinza); }
   .fin-linha dd { margin: 0; font-weight: 600; }
   .fin-linha .btn-sec { justify-self: start; }
-  .fin-tabela { width: 100%; border-collapse: collapse; background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); font-size: 14px; }
-  .fin-tabela th, .fin-tabela td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--risco); }
-  .fin-tabela thead th { border-top: 0; font-size: 12px; color: var(--cinza); font-weight: 600; }
-  .fin-tabela tbody th { font: 700 18px/1.15 var(--display); }
-  .fin-tabela tbody th small { display: block; font: 500 12.5px var(--texto); color: var(--cinza); }
+  .fin-faixas { display: grid; gap: 14px; }
+  .fin-faixa { background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); padding: 16px 14px; display: grid; gap: 12px; align-content: start; }
+  .fin-faixa.minha { border: 2px solid var(--verde); }
+  .fin-faixa header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .fin-faixa h3 { font: 800 26px/1 var(--display); margin: 0; }
+  .fin-faixa h3 small { display: block; font: 500 13px/1.5 var(--texto); color: var(--cinza); }
+  .fin-faixa header b { background: var(--verde); color: var(--cartao); font-size: 13px; padding: 4px 10px; border-radius: 6px; white-space: nowrap; }
+  .fin-faixa dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .fin-faixa dt { font-size: 12px; color: var(--cinza); }
+  .fin-faixa dd { margin: 0; font-weight: 600; }
+  .fin-faixa table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .fin-faixa th, .fin-faixa td { text-align: right; padding: 8px 4px; border-top: 1px solid var(--risco); font-weight: 600; vertical-align: baseline; }
+  .fin-faixa td { white-space: nowrap; }
+  .fin-faixa th:first-child { text-align: left; font-weight: 500; }
+  .fin-faixa thead th { border-top: 0; font-size: 12px; font-weight: 500; color: var(--cinza); }
+  .fin-faixa tr.minha { background: var(--verde-bg); }
+  .fin-faixa em { font-style: normal; font-weight: 700; color: var(--verde); }
+  .fin-faixa ul { font-size: 14px; }
+  .fin-faixa .btn-sec { justify-self: start; }
   .fin ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
   .fin a { color: var(--verde); }
   .fin-fontes { font-size: 13px; }
   .simular { background: none; border: 0; padding: 6px 0; min-height: 36px; justify-self: start; color: var(--verde); font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; }
-  @media (max-width: 719px) {
-    .fin-tabela thead { display: none; }
-    .fin-tabela tr, .fin-tabela th, .fin-tabela td { display: block; }
-    .fin-tabela tr { border-top: 1px solid var(--risco); padding: 12px; }
-    .fin-tabela tbody tr:first-child { border-top: 0; }
-    .fin-tabela tbody th, .fin-tabela td { border: 0; padding: 2px 0; }
-    .fin-tabela td::before { content: attr(data-rotulo) ": "; color: var(--cinza); }
-  }
-  @media (min-width: 900px) { .fin-grade { grid-template-columns: 340px 1fr; } .fin-form { position: sticky; top: 130px; } #finResultado { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .fin-grade { grid-template-columns: 340px 1fr; } .fin-form { position: sticky; top: 130px; } #finResultado, .fin-faixas { grid-template-columns: 1fr 1fr; } }
 
   /* Estados */
   .esqueleto .foto, .esqueleto .linha-f { background: linear-gradient(90deg, var(--risco), var(--papel), var(--risco)); background-size: 200% 100%; animation: brilho 1.2s infinite linear; }
@@ -236,7 +242,7 @@
 
 <section class="fin so-fin" id="secFinanciamento" aria-label="Financiamento">
   <h2>Simule na Caixa</h2>
-  <p>Preencha e compare as quatro linhas da Caixa para comprar imóvel usado em Sete Lagoas. Seus dados ficam só neste aparelho.</p>
+  <p>Preencha e compare as linhas da Caixa para comprar imóvel usado em Sete Lagoas. Seus dados ficam só neste aparelho.</p>
   <div class="fin-grade">
     <div class="fin-form">
       <div class="campos">
@@ -253,11 +259,9 @@
     <div id="finResultado" aria-live="polite"></div>
   </div>
 
-  <h2>As linhas da Caixa</h2>
-  <table class="fin-tabela">
-    <thead><tr><th scope="col">Linha</th><th scope="col">Juros ao ano</th><th scope="col">Entrada mínima (usado)</th><th scope="col">Para quem</th></tr></thead>
-    <tbody id="finLinhas"></tbody>
-  </table>
+  <h2>Cada faixa em detalhe</h2>
+  <p>Tudo para imóvel usado em Sete Lagoas. "Com FGTS" é para quem tem 3 anos ou mais de carteira assinada. "Financia até" usa a maior renda de cada linha da tabela, com a parcela em 30% dela: <span id="finBase"></span>.</p>
+  <div class="fin-faixas" id="finFaixas"></div>
 
   <h2>O que fica fora da conta</h2>
   <ul>
@@ -536,6 +540,7 @@ function iniciar(json) {
   $("atualizado").innerHTML = `Até ${esc(curto(json.busca?.preco_max || 0))}, ${novos} novos<br>Atualizado ${esc(quando)}`;
   desenharAvisos();
   desenhar();
+  if (document.body.dataset.aba === "financiamento") desenharFinanciamento();  // agora há imóveis para contar
 }
 
 function limparFiltros() {
