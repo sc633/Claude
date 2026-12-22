@@ -1,5 +1,9 @@
 # Diário (mais recente em cima)
 
+## 22/12/2026
+- Palio entrou nos favoritos, depois do Punto (que já estava na lista). Pedido do dono.
+  Backup `claude/backup-site-2026-12-22b`. 135 testes. Nada pendente deste pedido.
+
 ## 21/12/2026
 - Metas definidas com o dono (Quadro). Backup `claude/backup-site-2026-12-21b` antes de mudar.
 - OLX: 403 encerra sem novas tentativas (publicação mais rápida, sem insistir no bloqueio).

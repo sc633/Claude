@@ -35,6 +35,12 @@ def test_favorito_casa_palavra_inteira(cfg):
     assert filtros.favorito_de(carro(titulo="Kwid Zen", marca="RENAULT", modelo="Kwid"), cfg.favoritos) == "Renault (outros)"
 
 
+def test_punto_e_palio_sao_favoritos():
+    cfg = carregar(RAIZ / "config.yaml")
+    assert filtros.favorito_de(carro(titulo="Fiat Punto 1.4", marca="Fiat", modelo="Punto"), cfg.favoritos) == "Punto"
+    assert filtros.favorito_de(carro(titulo="Fiat Palio Weekend", marca="Fiat", modelo="Palio"), cfg.favoritos) == "Palio"
+
+
 def test_favorito_respeita_limites():
     cfg = de_dict({"busca": {"preco_max": 60000, "cidades": ["x"]},
                    "favoritos": [{"nome": "Civic", "ano_min": 2015, "preco_max": 40000}]})

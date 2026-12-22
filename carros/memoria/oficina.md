@@ -21,12 +21,14 @@
 - Anúncio individual do Mobiauto dá 403. As páginas de busca e de estoque funcionam.
 - Motos aparecem no estoque de lojas: filtrar por marca e por modelo (`autocerto._e_moto`).
 - O `km` 0 no AutoCerto quer dizer "não informado".
-- Testes: 132 passando em 21/12/2026.
+- Testes: 135 passando em 22/12/2026.
 
 ## Rede desta sessão (ambiente "Claude (busca carros)")
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
 
 ## Pontos de restauração (rollback)
+- 22/12/2026 (b): branch `claude/backup-site-2026-12-22b` (commit `a8e5ddc`). Guardada antes
+  de pôr o Palio nos favoritos dos carros.
 - 22/12/2026: branch `claude/backup-site-2026-12-22` (commit `f36e157`). Guardada antes
   de os imóveis ganharem o Chaves na Mão.
 - 21/12/2026 (j): branch `claude/backup-site-2026-12-21j` (commit `c46df1e`). Guardada antes

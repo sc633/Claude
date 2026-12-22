@@ -6,7 +6,7 @@
 ## Favoritos, em ordem de prioridade
 1. "The Champions": Fusion, Civic, Bravo
 2. Fiorino ("se encontrar, prioridade")
-3. Sandero, Logan, Onix, HB20, Gol, Punto, Tracker, Vectra
+3. Sandero, Logan, Onix, HB20, Gol, Punto, Palio, Tracker, Vectra
 4. Renault em geral. Gosta de hatch. Também citou o "Opus".
 
 ## Regiões

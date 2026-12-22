@@ -7,7 +7,7 @@ O resto mora nas salas, em `memoria/`. Abra só a sala do assunto da vez.
 1. Responder em português (Brasil).
 2. Objetivo: site https://sc633.github.io/Claude/ com carros usados em Sete Lagoas e região até
    R$ 60 mil, atualizado 3x/dia. Favoritos: Fusion, Civic, Bravo > Fiorino > Sandero, Logan,
-   Onix, HB20, Gol, Punto, Tracker, Vectra, Renault.
+   Onix, HB20, Gol, Punto, Palio, Tracker, Vectra, Renault.
 3. Missão permanente, nas palavras do dono: "Voce deve buscar sempre aperfeiçoar esse site.
    Buscar novos pots, novos anuncios. Prucurar lojas de sete lagoas!"
 4. Segredos nunca no chat nem no código. Nunca contornar bloqueio anti-robô.
