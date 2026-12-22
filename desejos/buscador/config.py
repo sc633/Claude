@@ -63,6 +63,9 @@ class Desejo:
     preco_max: float | None = None
     nota: str = ""
     comprado: bool = False
+    # Produto que só existe no link do dono: as ofertas do comparador viram "parecidos".
+    exclusivo: bool = False
+    preco_link: float | None = None
 
 
 @dataclass(frozen=True)
@@ -98,6 +101,8 @@ def _desejo(bruto: dict) -> Desejo:
         preco_max=_numero(bruto.get("preco_max"), "preco_max", nome),
         nota=str(bruto.get("nota") or "").strip(),
         comprado=bool(bruto.get("comprado", False)),
+        exclusivo=bool(bruto.get("exclusivo", False)),
+        preco_link=_numero(bruto.get("preco_link"), "preco_link", nome),
     )
 
 

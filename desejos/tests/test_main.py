@@ -102,3 +102,43 @@ def test_main_devolve_2_quando_historico_esta_fora_do_ar(tmp_path, monkeypatch):
     monkeypatch.setattr(principal.historico, "carregar_anterior", fora)
     monkeypatch.setattr(principal, "Cliente", lambda: ClienteFalso([]))
     assert principal.main(["--config", str(cfg), "--saida", str(tmp_path / "s"), "--anterior", "https://x"]) == 2
+
+
+def _so_kit(**campos):
+    kit = {**CFG["desejos"][0], "exclusivo": True, **campos}
+    return de_dict({"fontes": ["buscape"], "desejos": [kit]})
+
+
+def test_exclusivo_usa_o_link_do_dono_como_preco_e_ofertas_como_parecidas(tmp_path):
+    cliente = ClienteFalso([ler("buscape_picole.html")])
+    dados = executar(_so_kit(preco_link=59.9), tmp_path / "s", None, cliente, None, AGORA)
+    kit = dados["desejos"][0]
+    assert kit["exclusivo"] is True
+    assert kit["melhor"] == {"nome": "Kit formas picolé", "preco": 59.9, "loja": "Mercado Livre",
+                             "link": "https://www.mercadolivre.com.br/kit/up/MLBU1", "foto": "", "fonte": "link"}
+    assert kit["ofertas"]  # continuam aparecendo, como parecidas
+    assert kit["foto"] == ""  # não usa foto de outro produto
+    assert kit["historico"] == [{"data": "2026-12-21", "preco": 59.9}]
+    assert kit["loja_link"] == "Mercado Livre"
+
+
+def test_exclusivo_sem_preco_informado_fica_sem_preco_principal(tmp_path):
+    dados = executar(_so_kit(), tmp_path / "s", None, ClienteFalso([ler("buscape_picole.html")]), None, AGORA)
+    kit = dados["desejos"][0]
+    assert kit["melhor"] is None and kit["historico"] == [] and kit["no_alvo"] is False
+
+
+def test_virar_exclusivo_apaga_historico_dos_parecidos(tmp_path):
+    antes = {"desejos": [{"id": "kit-formas-picole", "historico": [{"data": "2026-12-20", "preco": 17.99}]}]}
+    origem = tmp_path / "a.json"
+    origem.write_text(json.dumps(antes), encoding="utf-8")
+    dados = executar(_so_kit(preco_link=59.9), tmp_path / "s", str(origem),
+                     ClienteFalso([ler("buscape_picole.html")]), None, AGORA)
+    assert dados["desejos"][0]["historico"] == [{"data": "2026-12-21", "preco": 59.9}]
+
+
+def test_loja_do_link_desconhecida_usa_o_dominio():
+    from buscador.__main__ import loja_do_link
+
+    assert loja_do_link("https://www.lojinha.com.br/p/1") == "lojinha.com.br"
+    assert loja_do_link("https://produto.mercadolivre.com.br/MLB-1") == "Mercado Livre"

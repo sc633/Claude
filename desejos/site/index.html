@@ -135,15 +135,24 @@ function linha(h,w,ht){
  const pts=ps.map((p,i)=>`${(i/(ps.length-1)*w).toFixed(1)},${(ht-4-(p-mn)/r*(ht-8)).toFixed(1)}`).join(" ");
  return `<polyline points="${pts}" fill="none" stroke="var(--vio)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
 }
-function foto(d,lazy){return url(d.foto)?`<img src="${esc(d.foto)}" alt=""${lazy?' loading="lazy"':""}>`:""}
+const SACOLA=`<svg viewBox="0 0 120 120" width="62%" aria-hidden="true"><path d="M26 42h68l-6 62H32Z" fill="var(--vio)" opacity=".18"/><path d="M26 42h68l-6 62H32Z" fill="none" stroke="var(--vio)" stroke-width="4" stroke-linejoin="round"/><path d="M44 50V36a16 16 0 0 1 32 0v14" fill="none" stroke="var(--vio)" stroke-width="4" stroke-linecap="round"/></svg>`;
+function foto(d,lazy){return url(d.foto)?`<img src="${esc(d.foto)}" alt=""${lazy?' loading="lazy"':""}>`:SACOLA}
+function lojaLink(d){return d.loja_link||"loja"}
 function destaque(){
- const ab=todos.filter(d=>!d.comprado&&d.melhor);
+ const ab=todos.filter(d=>!d.comprado&&(d.melhor||d.exclusivo));
  return [...ab].sort((a,b)=>(b.no_alvo-a.no_alvo)||((a.variacao??0)-(b.variacao??0))||(a.prioridade-b.prioridade))[0]||null;
 }
 function heroi(){
  const d=destaque();
  if(!d){$("heroi").innerHTML=`<div><h1>Sua lista ainda está sem preços</h1><p class="onde">As ofertas aparecem aqui depois da próxima busca.</p></div>`;return}
  const m=d.melhor,h=d.historico||[];
+ if(d.exclusivo){
+  $("heroi").innerHTML=`<div class="foto">${foto(d)}</div>
+  <div><p class="kicker">Só no seu link, no ${esc(lojaLink(d))}</p><h1>${esc(d.nome)}</h1>
+  ${m?`<p class="valor">${brl(m.preco)}</p><p class="onde">Preço no ${esc(lojaLink(d))}${d.quantidade>1?`. ${d.quantidade} unidades saem por ${brl(m.preco*d.quantidade)}`:""}</p>`:`<p class="onde" style="font-size:18px;margin-top:16px">Este produto não aparece nos comparadores. O preço fica no seu link.</p>`}
+  ${h.length>1?`<svg class="linha" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Histórico de preço">${linha(h,300,56)}</svg>`:""}
+  <div class="acoes">${url(d.link)?`<a class="btn cheio" href="${esc(d.link)}" target="_blank" rel="noopener">Abrir no ${esc(lojaLink(d))}</a>`:""}<button class="vazio" type="button" data-id="${esc(d.id)}">Ver parecidos</button></div></div>`;
+  return}
  $("heroi").innerHTML=`<div class="foto">${foto(d)}</div>
  <div><p class="kicker">${d.no_alvo?"Chegou no seu preço":d.variacao<0?"Ficou mais barato":"Seu desejo do momento"}</p>
   <h1>${esc(d.nome)}</h1>
@@ -156,7 +165,8 @@ function heroi(){
 function resumo(){
  const ab=todos.filter(d=>!d.comprado),total=ab.reduce((s,d)=>s+(d.melhor?d.melhor.preco*d.quantidade:0),0);
  const caiu=ab.filter(d=>d.variacao<0).length;
- $("resumo").innerHTML=[[ab.length,ab.length===1?"desejo":"desejos"],[brl(total),"para comprar tudo hoje"],[caiu,caiu===1?"baixou de preço":"baixaram de preço"]]
+ const semPreco=ab.filter(d=>!d.melhor).length;
+ $("resumo").innerHTML=[[ab.length,ab.length===1?"desejo":"desejos"],[semPreco===ab.length?"—":brl(total),semPreco?(semPreco===ab.length?"ver preço nos links":`para comprar tudo hoje, sem contar ${semPreco} sem preço`):"para comprar tudo hoje"],[caiu,caiu===1?"baixou de preço":"baixaram de preço"]]
   .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
 }
 function filtros(){
@@ -170,7 +180,7 @@ function card(d){
  return `<button class="card${d.comprado?" feito":""}" type="button" data-id="${esc(d.id)}">
   <div class="foto">${foto(d,true)}${s}</div>
   <h3>${esc(d.nome)}</h3>
-  ${m?`<span class="p">${brl(m.preco)}</span><span class="l">em ${esc(m.loja)}</span>`:`<span class="sem">Sem oferta ainda</span>`}</button>`;
+  ${m?`<span class="p">${brl(m.preco)}</span><span class="l">em ${esc(m.loja)}</span>`:d.exclusivo?`<span class="sem">Preço no ${esc(lojaLink(d))}</span><span class="l">só no seu link</span>`:`<span class="sem">Sem oferta ainda</span>`}</button>`;
 }
 function lista(){
  const t=termo.trim().toLowerCase();
@@ -185,12 +195,12 @@ function abrir(id){
  const m=d.melhor,h=d.historico||[],at=d.atualizado_em||"";
  $("det-corpo").innerHTML=`<div class="det-top"><div class="foto">${foto(d)}</div>
   <div><h2 id="det-nome">${esc(d.nome)}</h2>
-  ${m?`<p class="valor">${brl(m.preco)}</p><p class="onde">Menor preço, em ${esc(m.loja)}${d.preco_alvo!=null?`. Seu preço-alvo é ${brl(d.preco_alvo)}`:""}</p>`:`<p class="onde">Nenhuma oferta encontrada na última busca.</p>`}
+  ${m?`<p class="valor">${brl(m.preco)}</p><p class="onde">Menor preço, em ${esc(m.loja)}${d.preco_alvo!=null?`. Seu preço-alvo é ${brl(d.preco_alvo)}`:""}</p>`:d.exclusivo?`<p class="onde">Só existe no seu link. Abra para ver o preço de hoje no ${esc(lojaLink(d))}.</p>`:`<p class="onde">Nenhuma oferta encontrada na última busca.</p>`}
   <div class="selos">${selos(d).join("")}</div>
   ${d.nota?`<p class="onde">${esc(d.nota)}</p>`:""}
-  <div class="acoes">${m?`<a class="btn cheio" href="${esc(url(m.link))}" target="_blank" rel="noopener">Ver oferta</a>`:""}${url(d.link)?`<a class="btn vazio" href="${esc(d.link)}" target="_blank" rel="noopener">Meu link</a>`:""}</div></div></div>
+  <div class="acoes">${d.exclusivo?(url(d.link)?`<a class="btn cheio" href="${esc(d.link)}" target="_blank" rel="noopener">Abrir no ${esc(lojaLink(d))}</a>`:""):`${m?`<a class="btn cheio" href="${esc(url(m.link))}" target="_blank" rel="noopener">Ver oferta</a>`:""}${url(d.link)?`<a class="btn vazio" href="${esc(d.link)}" target="_blank" rel="noopener">Meu link</a>`:""}`}</div></div></div>
   ${d.falhou&&at?`<p class="aviso">A última busca falhou. Estes preços são de ${esc(at.slice(8,10)+"/"+at.slice(5,7))}.</p>`:""}
-  ${d.ofertas.length?`<div><h3>Ofertas encontradas, da mais barata</h3><p class="onde">Podem ser produtos parecidos com o seu: confira o nome.</p><ul class="ofs">${d.ofertas.map(o=>`<li><a href="${esc(url(o.link))}" target="_blank" rel="noopener">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<span></span>"}<span><span class="n">${esc(o.nome)}</span><span class="s">${esc(o.loja)}</span></span><b>${brl(o.preco)}</b></a></li>`).join("")}</ul></div>`:""}
+  ${d.ofertas.length?`<div><h3>${d.exclusivo?"Parecidos em outras lojas":"Ofertas encontradas, da mais barata"}</h3><p class="onde">${d.exclusivo?"Não são o mesmo produto do seu link: confira a quantidade de peças antes de comparar o preço.":"Podem ser produtos parecidos com o seu: confira o nome."}</p><ul class="ofs">${d.ofertas.map(o=>`<li><a href="${esc(url(o.link))}" target="_blank" rel="noopener">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<span></span>"}<span><span class="n">${esc(o.nome)}</span><span class="s">${esc(o.loja)}</span></span><b>${brl(o.preco)}</b></a></li>`).join("")}</ul></div>`:""}
   ${h.length>1?`<div><h3>Menor preço por dia</h3><svg class="hist" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Histórico de preço">${linha(h,600,120)}</svg><p class="onde">Em ${esc(dia(h[0].data))}: ${brl(h[0].preco)}. Hoje: ${brl(h[h.length-1].preco)}. Menor de todos: ${brl(d.menor_historico)}.</p></div>`:""}
   <div><h3>Procurar em outras lojas</h3><div class="lojas">${LOJAS.map(([n,f])=>`<a class="btn vazio" href="${esc(f(d.busca))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}<a class="btn vazio" href="${esc(url(d.busca_url))}" target="_blank" rel="noopener">Buscapé</a></div></div>`;
  $("det").showModal();

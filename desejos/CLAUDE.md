@@ -14,15 +14,19 @@ preço, ofertas de várias lojas e histórico. Pedido em 21/12/2026, depois que 
   faixa de preço e descarta preços abaixo de 35% da mediana (acessórios).
 - `historico.py` guarda o menor preço por dia (180 dias), lido do `desejos.json` publicado.
 - `http.py` é cópia do de imóveis/carros: correção lá deve ser repetida aqui.
-- Testes: `python -m pytest -q` em `desejos/` (35 passando em 21/12/2026).
+- Testes: `python -m pytest -q` em `desejos/` (39 passando em 22/12/2026).
 
 ## Regras e decisões
 - Sempre responder em português (Brasil).
 - Não contornar proteção anti-robô. O Mercado Livre redireciona para verificação de conta e a
   API dá 403: não ler direto. O servidor de fotos do Buscapé (image.zst.com.br) recusa
   navegador headless, mas abre normal no navegador do dono.
-- Produto exclusivo de um vendedor (ex.: kit do Mercado Livre) não aparece nos comparadores:
-  o site mostra ofertas parecidas e avisa para conferir o nome.
+- Produto exclusivo de um vendedor (ex.: kit do Mercado Livre) não aparece nos comparadores.
+  22/12/2026: o dono reclamou que o site mostrava como "menor preço" uma forma avulsa de
+  R$ 17,99 no lugar do kit dele ("O link que te mandei era melhor"). Desde então esses itens
+  levam `exclusivo: true`: o link do dono é o principal (preço em `preco_link`, informado à
+  mão), as ofertas do Buscapé aparecem só como "Parecidos em outras lojas" e a foto de outro
+  produto não é usada (aparece uma sacola).
 - Falha nos desejos nunca pode impedir a publicação dos carros e imóveis.
 - Novos desejos: o dono manda o link no chat e o Claude acrescenta no `desejos.yaml`.
 

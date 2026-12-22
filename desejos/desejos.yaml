@@ -10,6 +10,7 @@
 #   quantidade, prioridade (alta, media, baixa), preco_alvo (R$), nota
 #   preco_min / preco_max: descartam ofertas fora da faixa
 #   comprado: true quando já comprou (sai da busca e vai para "Já comprados")
+#   exclusivo: true quando o produto só existe no seu link; preco_link: o preço dele
 
 fontes: [buscape, zoom]   # o Zoom só é usado se o Buscapé falhar
 ofertas_por_desejo: 8
@@ -23,3 +24,5 @@ desejos:
     sem: [air fryer, airfryer, gelo]
     quantidade: 1
     prioridade: media
+    exclusivo: true      # só existe neste anúncio: as ofertas do Buscapé são só parecidas
+    preco_link:          # preço no link (R$); em branco = ver no link

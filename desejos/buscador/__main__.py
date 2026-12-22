@@ -11,6 +11,7 @@ import shutil
 import sys
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 from . import buscape, comparar, historico
@@ -49,6 +50,27 @@ def coletar(desejo: Desejo, cfg: Config, cliente, debug, status: dict) -> list[b
     return None
 
 
+LOJAS_POR_DOMINIO = {
+    "mercadolivre": "Mercado Livre", "mercadolibre": "Mercado Livre", "amazon": "Amazon",
+    "shopee": "Shopee", "magazineluiza": "Magazine Luiza", "magalu": "Magazine Luiza",
+    "aliexpress": "AliExpress", "americanas": "Americanas", "casasbahia": "Casas Bahia",
+    "kabum": "KaBuM", "shein": "Shein", "temu": "Temu", "netshoes": "Netshoes",
+}
+
+
+def loja_do_link(link: str) -> str:
+    host = urlparse(link).hostname or ""
+    return next((nome for chave, nome in LOJAS_POR_DOMINIO.items() if chave in host), host.removeprefix("www."))
+
+
+def _principal_do_link(desejo: Desejo) -> dict | None:
+    """Produto exclusivo: o preço principal é o do link do dono, quando ele informou."""
+    if desejo.preco_link is None or not desejo.link:
+        return None
+    return {"nome": desejo.nome, "preco": desejo.preco_link, "loja": loja_do_link(desejo.link),
+            "link": desejo.link, "foto": desejo.foto, "fonte": "link"}
+
+
 def montar_desejo(desejo: Desejo, ofertas: list[buscape.Oferta] | None, antes: dict, hoje: str, agora: str) -> dict:
     if ofertas is None:  # busca falhou: mantém o que já sabíamos
         lista = antes.get("ofertas") or []
@@ -56,11 +78,21 @@ def montar_desejo(desejo: Desejo, ofertas: list[buscape.Oferta] | None, antes: d
     else:
         lista = [o.para_dict() for o in ofertas]
         atualizado = agora
-    melhor = lista[0] if lista else None
-    preco = melhor["preco"] if melhor and ofertas is not None else None
-    hist = historico.atualizar(antes.get("historico") or [], hoje, preco)
-    foto = desejo.foto or next((o["foto"] for o in lista if o.get("foto")), "") or antes.get("foto", "")
+    if desejo.exclusivo:
+        # As ofertas do comparador são só parecidas: não viram preço nem foto do desejo.
+        melhor = _principal_do_link(desejo)
+        preco = melhor["preco"] if melhor else None
+        base = antes.get("historico") if antes.get("exclusivo") else []
+        foto = desejo.foto
+    else:
+        melhor = lista[0] if lista else None
+        preco = melhor["preco"] if melhor and ofertas is not None else None
+        base = [] if antes.get("exclusivo") else antes.get("historico")
+        foto = desejo.foto or next((o["foto"] for o in lista if o.get("foto")), "") or antes.get("foto", "")
+    hist = historico.atualizar(base or [], hoje, preco)
     return {
+        "exclusivo": desejo.exclusivo,
+        "loja_link": loja_do_link(desejo.link) if desejo.link else "",
         "id": desejo.id,
         "nome": desejo.nome,
         "categoria": desejo.categoria,
