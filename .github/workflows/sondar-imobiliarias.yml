@@ -1,0 +1,30 @@
+# TEMPORÁRIO: só no branch de trabalho, para estudar sites antes de cadastrar. Não vai para o padrão.
+name: Sondar imobiliárias
+on:
+  push:
+    branches: [claude/magical-mendel-u847qb]
+    paths: ["imoveis/ferramentas/**", ".github/workflows/sondar-imobiliarias.yml"]
+permissions:
+  contents: read
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: imoveis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: robots.txt
+        run: |
+          for h in www.casamineira.com.br www.chavesnamao.com.br; do
+            echo "## ROBOTS $h"; curl -sS -m 20 -w '\n   status %{http_code}\n' "https://$h/robots.txt" | head -60 | sed 's/^/   /'
+          done
+      - run: >
+          python -m ferramentas.sondar --bruto
+          https://www.casamineira.com.br/venda/casa/sete-lagoas_mg
+          https://www.chavesnamao.com.br/casas-a-venda/mg-sete-lagoas/
