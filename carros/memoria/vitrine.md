@@ -23,8 +23,10 @@ ao nome que aparece nos anúncios. Vendedor sem cadastro aparece na aba Lojas me
 - Fora da região, não cadastrar: Imperial Veículos (Caeté), HS Curvelo, VS Motos.
 
 ## Falta o link do estoque
-- Stock Car (pedido do dono, 22/12/2026): cadastrada, 0 carros. Não achei site, Instagram nem
-  página em portal. A "Stock Car" da Webmotors é de Guarulhos (SP): não usar.
+- Stock Car (pedido do dono, 22/12/2026): filial nova da Stock Car de Curvelo, 0 carros. O
+  Facebook é da matriz. O estoque no iCarros (id 2408119) e no NaPista é de Curvelo: não pôr como
+  site, porque o leitor marcaria os carros como de Sete Lagoas. Falta o Instagram ou estoque da
+  filial. A "Stock Car" da Webmotors é de Guarulhos (SP): não usar.
 
 ## Descobertas sem endereço (18/12/2026)
 - Seven Car, Via Real, Rafa, Minas Car, CredCerto, Wagner Emídio (aparece só pelo nome da

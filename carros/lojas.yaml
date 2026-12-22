@@ -157,8 +157,9 @@ multimarcas:
     site: https://www.mobiauto.com.br/comprar/estoque/porto-veiculos-61326/mg-sete-lagoas
     apelidos: [porto, porto veiculos 7l]
   - nome: Stock Car Veículos
-    endereco: Rua Santa Juliana, 2844
-    apelidos: [stock car, stockcar, stock car automoveis, stock car multimarcas]
+    endereco: Rua Santa Juliana, 2844, Braz Filizola
+    facebook: https://www.facebook.com/stockcarcurvelo/
+    apelidos: [stock car, stockcar, stock car automoveis, stock car multimarcas, stock car veiculos sete lagoas]
   # Descobertas nos anúncios do Mobiauto e da Webmotors (dez/2026); endereço ainda não confirmado.
   - nome: Seven Car
     apelidos: [seven car, seven]

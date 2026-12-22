@@ -3,6 +3,7 @@
 ## 22/12/2026
 - Agente `especialista-carros` criado, com base em `especialista/` (fora de `carros/`, não republica
   o site). Stock Car: mais apelidos; falta o link do estoque.
+- Stock Car é filial da loja de Curvelo: endereço e Facebook no cadastro. Bona conferida: 5 carros.
 - Palio entrou nos favoritos, depois do Punto (que já estava na lista). Pedido do dono.
   Backup `claude/backup-site-2026-12-22b`. 135 testes. Nada pendente deste pedido.
 

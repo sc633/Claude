@@ -27,6 +27,8 @@
 - Hosts liberados: sites das lojas, Mobiauto, sc633.github.io, OLX (que bloqueia mesmo assim).
 
 ## Pontos de restauração (rollback)
+- 22/12/2026 (d): branch `claude/backup-site-2026-12-22d` (commit `08ed33c`). Guardada antes
+  de completar o cadastro da Stock Car.
 - 22/12/2026 (c): branch `claude/backup-site-2026-12-22c` (commit `15fabd1`). Guardada antes
   do agente especialista e dos apelidos da Stock Car.
 - 22/12/2026 (b): branch `claude/backup-site-2026-12-22b` (commit `a8e5ddc`). Guardada antes
