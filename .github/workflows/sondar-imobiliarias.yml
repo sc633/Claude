@@ -19,12 +19,32 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: robots.txt
+      - name: Chaves na Mao
         run: |
-          for h in www.casamineira.com.br www.chavesnamao.com.br; do
-            echo "## ROBOTS $h"; curl -sS -m 20 -w '\n   status %{http_code}\n' "https://$h/robots.txt" | head -60 | sed 's/^/   /'
-          done
-      - run: >
-          python -m ferramentas.sondar --bruto
-          https://www.casamineira.com.br/venda/casa/sete-lagoas_mg
-          https://www.chavesnamao.com.br/casas-a-venda/mg-sete-lagoas/
+          python - <<'PY'
+          import re, json
+          from buscador.http import Cliente
+          c = Cliente(pausa_s=2)
+          B = frozenset({403, 429})
+          print("## ROBOTS")
+          for l in c.get("https://www.chavesnamao.com.br/robots.txt", parar_em=B).splitlines()[55:]:
+              if l.strip(): print("   " + l)
+          for u in ("https://www.chavesnamao.com.br/casas-a-venda/mg-sete-lagoas/",
+                    "https://www.chavesnamao.com.br/apartamentos-a-venda/mg-sete-lagoas/",
+                    "https://www.chavesnamao.com.br/casas-a-venda/mg-sete-lagoas/progresso/"):
+              try: h = c.get(u, parar_em=B)
+              except Exception as e: print("##", u, "ERRO", str(e)[:200]); continue
+              t = h.replace('\\"', '"')
+              prev = set(re.findall(r'"listingPreview":\{[^{}]*?"id":(\d+)', t))
+              links = set(re.findall(r'/id-(\d+)/', t))
+              print("##", u, len(h), "previews", len(prev), "ids em links", len(links))
+              tit = re.search(r"<title>(.*?)</title>", h, re.S); print("   titulo:", tit and tit.group(1)[:120])
+              bairros = sorted(set(re.findall(r'(?:https://www\.chavesnamao\.com\.br)?(/(?:casas|apartamentos)-a-venda/mg-sete-lagoas/[a-z0-9-]+/)', t)))
+              print("   bairros:", len(bairros), bairros[:60])
+              pag = sorted(set(re.findall(r'href="([^"]*(?:pg=|pagina)[^"]*)"', h)))[:5]; print("   paginacao:", pag)
+              for b in re.findall(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', h, re.S):
+                  if "itemListElement" in b and "Offer" in b:
+                      o = json.loads(b).get("offers", {}).get("itemListElement", [])
+                      print("   ofertas LD:", len(o)); print("   OFERTA:", json.dumps(o[:1], ensure_ascii=False)[:1500]); break
+              m = re.search(r'"listingPreview":\{[^{}]*\}', t); print("   PREVIEW:", m and m.group(0)[:900])
+          PY
