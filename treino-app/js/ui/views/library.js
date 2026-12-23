@@ -45,7 +45,7 @@ function exerciseCard(ex) {
   },
   h('summary', null,
     ex.frames
-      ? h('img', { class: 'ex-thumb', src: ex.frames[0], alt: '', loading: 'lazy', decoding: 'async', width: 64, height: 43 })
+      ? exerciseAnimation(ex, { size: 'thumb' })
       : h('span', { class: 'ex-thumb placeholder', 'aria-hidden': 'true' }, '▶'),
     h('span', { class: 'ex-text' },
       h('span', { class: 'ex-name' }, ex.name),

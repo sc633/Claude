@@ -130,9 +130,9 @@ export function renderPlayer(ctx) {
     const exercise = EXERCISES_BY_ID[item.exerciseId];
     const doneCount = item.sets.filter((s) => s.done).length;
     const how = h('div', { class: 'pi-how', hidden: true },
-      exerciseAnimation(exercise, { size: 'small' }),
       exercise.how ? h('p', { class: 'how' }, exercise.how) : null,
       sourceLink(exercise));
+    const anim = exerciseAnimation(exercise, { size: 'small' });
     return h('li', { class: `player-item${doneCount === item.sets.length ? ' complete' : ''}` },
       h('div', { class: 'pi-head' },
         h('button', { class: 'pi-name', type: 'button', 'aria-expanded': 'false', onclick: (e) => {
@@ -140,6 +140,7 @@ export function renderPlayer(ctx) {
           e.currentTarget.setAttribute('aria-expanded', String(!how.hidden));
         } }, exercise.name, h('span', { class: 'pi-info' }, ' ⓘ')),
         h('span', { class: 'pi-target' }, `${item.sets.length} × ${formatTarget(exercise, item.sets[0].value)}`)),
+      anim,
       how,
       h('div', { class: 'pi-sets' },
         item.sets.map((set, setIdx) => h('button', {
