@@ -17,6 +17,8 @@
   uma) e o job `manter-agenda`.
 
 ## Lições aprendidas
+- Regra do dono (23/12): cada aba (carros, imóveis, desejos) tem o seu chat e projeto. Esta sessão
+  só mexe em `carros/`. O fluxo `.github/workflows/carros.yml` é compartilhado: não mexer sem pedido.
 - OLX uma vez por dia por site (dono, 23/12): carros na rodada do dia, imóveis na da noite; publicação não a
   visita. O 403 numa cidade encerra todas. Opção `--pular FONTE` no programa.
 - OLX no GitHub Actions: 403 a partir da página 2 (run de 21/12). Os carros da OLX no site

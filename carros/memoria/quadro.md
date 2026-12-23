@@ -40,20 +40,20 @@
 
 ## Análise de 23/12/2026 (site no ar, dados de 22/12 22:46)
 Erros:
-- [ ] E1 Repetidos: 24 carros aparecem 2x (mesmo modelo, ano, preço e km). A OLX não traz o nome
+- [x] E1 Repetidos (23/12, 430 → 404): 24 carros aparecem 2x (mesmo modelo, ano, preço e km). A OLX não traz o nome
       da loja, então o anúncio da loja na OLX não se junta ao da Webmotors/site (11 olx+webmotors,
       9 olx+lojas, 3 olx+mobiauto). Juntar também por marca+modelo+ano+preço+km quando há km.
-- [ ] E2 Agenda: o GitHub roda o cron atrasado e pula horários. O das 07h41 não roda há dias;
+- [x] E2 Agenda (feito pela outra sessão em 23/12: meia-noite e meio-dia): o GitHub roda o cron atrasado e pula horários. O das 07h41 não roda há dias;
       na prática são 2 publicações por dia, com 1 a 5 h de atraso. Último dado: 22/12 22:46.
-- [ ] E3 Publicação lenta: 23 a 45 min por run, porque carros, imóveis e desejos rodam no mesmo
+- [-] E3 Publicação lenta (o dono prefere não mexer no fluxo compartilhado; cada aba é de um chat): 23 a 45 min por run, porque carros, imóveis e desejos rodam no mesmo
       job. Carros prontos em ~8 min esperam os outros. Falha de outro projeto atrasa os carros.
 - [ ] E4 Instagram: código 10 em todas as 21 contas, a cada run (token sem a permissão certa).
 - [ ] E5 Renault Carmo: aparece com 0 carros; os carros estão em "Carmo Seminovos" (mesmo grupo).
 - [ ] E6 22 carros com km impossível para a idade (já avisados no cartão).
 Melhorias:
-- [ ] M1 Mostrar 30 carros por vez com "mostrar mais" (hoje 372 cartões, página de 198 mil px).
-- [ ] M2 Aviso do Instagram fora do ar aparece sempre no topo: trocar por nota discreta.
-- [ ] M3 Prévia no WhatsApp: falta descrição e imagem (meta description, og:image).
+- [x] M1 Mostrar 30 carros por vez com "mostrar mais" (hoje 372 cartões, página de 198 mil px).
+- [x] M2 Aviso do Instagram fora do ar aparece sempre no topo: trocar por nota discreta.
+- [x] M3 Prévia no WhatsApp (og.png): falta descrição e imagem (meta description, og:image).
 - [ ] M4 Lojas: 20 das 45 com 0 carros; 7 concessionárias sem link nenhum (Antonauto, Automark,
       CredH, Hyundai Tecar, Nissan Orient, Renault Carmo, Toyota Osaka). Faz parte da 2.2.
 - [ ] M5 Fonte nova: Chaves na Mão já funciona nos imóveis; verificar a seção de carros.

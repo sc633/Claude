@@ -6,6 +6,15 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1c1f24">
 <title>7L Carros: usados em Sete Lagoas</title>
+<meta name="description" content="Carros usados até R$ 60 mil em Sete Lagoas e região: OLX, Webmotors, Mobiauto e sites das lojas num lugar só, com nota, parcela e avisos de repasse.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="7L Carros: usados em Sete Lagoas">
+<meta property="og:description" content="Carros até R$ 60 mil em Sete Lagoas e região, atualizados todo dia, com nota de 1 a 5 e simulação de parcela.">
+<meta property="og:url" content="https://sc633.github.io/Claude/">
+<meta property="og:image" content="https://sc633.github.io/Claude/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -111,6 +120,9 @@
   .aviso[hidden] { display: none; }
 
   /* Cards */
+  .mais { display: flex; justify-content: center; padding: 18px 0 4px; }
+  .mais:empty { display: none; }
+  .mais .btn-sec { min-height: 48px; padding: 0 22px; font-weight: 700; }
   .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
   .card { background: var(--cartao); border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); border: 1px solid var(--risco); display: flex; flex-direction: column; }
   .foto { position: relative; aspect-ratio: 16 / 10; background: repeating-linear-gradient(135deg, var(--risco) 0 10px, transparent 10px 20px), var(--papel); display: grid; place-items: center; overflow: hidden; }
@@ -247,6 +259,7 @@
   </div>
   <div class="aviso so-carros" id="aviso" role="status" hidden></div>
   <div class="grade so-carros" id="grade" aria-busy="true"></div>
+  <div class="mais so-carros" id="mais"></div>
 </main>
 <footer id="rodape"></footer>
 
@@ -516,10 +529,17 @@ function estado(titulo, texto, botao) {
   return `<div class="estado"><h2>${esc(titulo)}</h2><p>${esc(texto)}</p>${botao || ""}</div>`;
 }
 
-function desenhar() {
+const POR_PAGINA = 30;
+let mostrando = POR_PAGINA;  // cartões visíveis; volta a 30 a cada nova busca ou filtro
+
+function desenhar(maisUma = false) {
+  mostrando = maisUma ? mostrando + POR_PAGINA : POR_PAGINA;
   guardar("prefs", { entrada: lerMilhar("entrada"), taxa: lerTaxa(), prazo: $("prazo").value, ordem: $("ordem").value, cidades: [...cidadesAtivas] });
   const lista = ordenar(filtrar());
-  $("grade").innerHTML = lista.map(card).join("")
+  const resto = lista.length - mostrando;
+  $("mais").innerHTML = resto > 0
+    ? `<button class="btn-sec" type="button" data-acao="mais">Mostrar mais ${Math.min(resto, POR_PAGINA)} carros (faltam ${resto})</button>` : "";
+  $("grade").innerHTML = lista.slice(0, mostrando).map(card).join("")
     || estado("Nenhum carro aqui", "Nada combina com a busca e os filtros atuais.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca e filtros</button>`);
   $("grade").setAttribute("aria-busy", "false");
   $("contagem").innerHTML = `${lista.length} carros <span>de ${dados.anuncios.length}</span>`
@@ -532,7 +552,8 @@ function desenhar() {
 
 function desenharAvisos() {
   const nome = (f) => NOME_FONTE[f] || (f === "lojas" ? "Sites das lojas" : f);
-  const falhas = (dados.fontes || []).filter((f) => !f.ok).map((f) => nome(f.fonte));
+  // Instagram depende do token da Meta: a falha dele fica só no rodapé, sem faixa no topo.
+  const falhas = (dados.fontes || []).filter((f) => !f.ok && f.fonte !== "instagram").map((f) => nome(f.fonte));
   $("aviso").hidden = falhas.length === 0;
   $("aviso").textContent = falhas.length
     ? `${falhas.join(" e ")} não ${falhas.length === 1 ? "respondeu" : "responderam"} na última atualização. Os anúncios vistos nos últimos dias continuam aqui.`
@@ -638,6 +659,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.matches(".painel input")) e.target.blur();
 });
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-acao=mais]")) { desenhar(true); return; }
   const chipCidade = e.target.closest("[data-cidade]");
   if (chipCidade) {
     const c = chipCidade.dataset.cidade;

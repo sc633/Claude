@@ -1,6 +1,8 @@
 # Diário (mais recente em cima)
 
 ## 23/12/2026
+- Repetidos entre fontes juntados (430 → 404), "mostrar mais" de 30 em 30, aviso do Instagram
+  só no rodapé, prévia no WhatsApp (og.png). Backup `claude/backup-site-2026-12-23e`.
 - Análise completa do site (Quadro, "Análise de 23/12"). Backup `claude/backup-site-2026-12-23`.
 
 ## 22/12/2026
