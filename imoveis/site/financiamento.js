@@ -102,7 +102,7 @@ function blocoFaixa(l, p) {
   const teto = l.teto({ ...p, renda: Math.min(l.rendaMax, 13000) });
   const minha = p.renda > 0 && !p.temImovel && l.id === Fin.faixaDe(p.renda) && p.renda <= l.rendaMax;
   // Bloco de preço: teto da linha ou, sem teto no site, todos os imóveis.
-  const cabem = dados.anuncios.filter((a) => a.preco <= teto).length;
+  const cabem = dados.anuncios.filter((a) => !ehTerreno(a) && a.preco <= teto).length;
   return `<article class="fin-faixa${minha ? " minha" : ""}" id="${esc(l.id)}">
     <header><h3>${esc(l.sub.startsWith("Faixa") || l.id === "classe-media" ? l.sub : l.nome)} <small>${esc(l.sub.startsWith("Faixa") || l.id === "classe-media" ? l.nome : l.sub)}</small></h3>${minha ? "<b>Sua faixa</b>" : ""}</header>
     <dl>
@@ -129,11 +129,17 @@ function desenharFontes() {
   $("finFontes").innerHTML = Fin.FONTES.map(([nome, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}</a></li>`).join("");
 }
 
+const abaDoEndereco = () => ({ "#financiamento": "financiamento", "#terrenos": "terrenos" })[location.hash] || "imoveis";
+
 function trocarAba(aba, rolar = true) {
   document.body.dataset.aba = aba;
   for (const b of document.querySelectorAll("[data-ir]")) b.setAttribute("aria-selected", String(b.dataset.ir === aba));
-  history.replaceState(null, "", aba === "financiamento" ? "#financiamento" : location.pathname + location.search);
+  history.replaceState(null, "", aba === "imoveis" ? location.pathname + location.search : "#" + aba);
   if (aba === "financiamento") desenharFinanciamento();
+  else if (aba !== abaLista) {  // de casas para terrenos: os filtros de uma não fazem sentido na outra
+    abaLista = aba;
+    if (dados.anuncios.length) limparFiltros();
+  }
   if (rolar) window.scrollTo({ top: 0 });
 }
 
@@ -144,7 +150,7 @@ function iniciarFinanciamento() {
   $("finCotista").value = s.cotista; $("finImovel").value = s.temImovel;
   $("finPrazo").value = String(s.prazo); $("finSistema").value = s.sistema; $("finNovas").checked = Boolean(s.novas);
   desenharFontes();
-  trocarAba(location.hash === "#financiamento" ? "financiamento" : "imoveis", false);
+  trocarAba(abaDoEndereco(), false);
 }
 
 $("secFinanciamento").addEventListener("input", (e) => {
@@ -164,11 +170,11 @@ document.addEventListener("click", (e) => {
   }
   const verAte = e.target.closest("[data-ver-ate]");
   if (verAte) {
+    trocarAba("imoveis");
     limparFiltros();
     $("precoMax").value = verAte.dataset.verAte;
-    trocarAba("imoveis");
     desenhar();
   }
 });
-window.addEventListener("hashchange", () => trocarAba(location.hash === "#financiamento" ? "financiamento" : "imoveis"));
+window.addEventListener("hashchange", () => trocarAba(abaDoEndereco()));
 iniciarFinanciamento();

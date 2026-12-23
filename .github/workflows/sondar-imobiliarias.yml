@@ -1,0 +1,41 @@
+# TEMPORÁRIO: só no branch de trabalho, para medir os terrenos. Não vai para o padrão.
+name: Sondar terrenos
+on:
+  push:
+    branches: [claude/magical-mendel-u847qb]
+    paths: ["imoveis/config.yaml", ".github/workflows/sondar-imobiliarias.yml"]
+permissions:
+  contents: read
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: imoveis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Busca sem a OLX, para nao pesar nela
+        run: |
+          python - <<'PY'
+          import json, logging
+          from collections import Counter
+          from datetime import datetime
+          from pathlib import Path
+          logging.basicConfig(level=logging.INFO)
+          from buscador import __main__ as app, config
+          from buscador.http import Cliente
+          cfg = config.carregar("config.yaml"); cfg.fontes["olx"]["ativo"] = False
+          d = app.executar(cfg, Path("_t"), None, Cliente(), lambda *_: None, datetime.now(app.FUSO))
+          T = [a for a in d["anuncios"] if a["tipo"] == "terreno"]
+          print("## total", len(d["anuncios"]), "terrenos", len(T), Counter(a["fonte"] for a in T), "sem area", sum(not a["area"] for a in T), "sem foto", sum(not a["foto"] for a in T))
+          print("## fav", Counter(a["favorito"] for a in T)); print("## bairros", Counter(a["bairro"] for a in T).most_common(12))
+          print("## vend", Counter(a["vendedor"] for a in T if a["fonte"] == "imobiliarias"))
+          print("## abaixo", sum(1 for a in T if (a["abaixo_pct"] or 0) >= 20 and a["abaixo_pct"] <= 60), "suspeitos", sum(1 for a in T if (a["abaixo_pct"] or 0) > 60), "avisos", sum(bool(a["aviso"]) for a in T))
+          for a in T[:12]: print("##", a["fonte"], a["preco"], a["area"], a["preco_m2"], a["m2_referencia"], a["referencia"], a["bairro"], "|", a["titulo"][:45])
+          for a in T: print("DADO " + json.dumps({k: a[k] for k in ("fonte","id","titulo","preco","url","tipo","cidade","bairro","area","vendedor","tipo_vendedor","favorito","aviso","preco_m2","m2_referencia","referencia","abaixo_pct")}, ensure_ascii=False))
+          PY

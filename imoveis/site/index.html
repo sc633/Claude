@@ -115,9 +115,10 @@
 
   /* Abas e financiamento */
   .abas { display: flex; gap: 4px; background: var(--mata-2); border-radius: 10px; padding: 4px; }
-  .aba { flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: #c3d0c8; font-weight: 600; cursor: pointer; }
+  .aba { flex: 1 1 auto; padding: 0 8px; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: #c3d0c8; font-weight: 600; cursor: pointer; }
   .aba[aria-selected="true"] { background: var(--mata-txt); color: var(--mata); }
-  [data-aba="financiamento"] .so-imoveis, [data-aba="imoveis"] .so-fin { display: none !important; }
+  [data-aba="financiamento"] .so-lista, body:not([data-aba="financiamento"]) .so-fin,
+  [data-aba="terrenos"] .so-casas, body:not([data-aba="terrenos"]) .so-terrenos { display: none !important; }
   .fin { max-width: 1200px; margin: 0 auto; padding: 16px 16px 40px; }
   .fin h2 { font: 700 26px/1.1 var(--display); margin: 28px 0 6px; }
   .fin h2:first-child { margin-top: 4px; }
@@ -194,9 +195,10 @@
     </div>
     <div class="abas" role="tablist" aria-label="Seções">
       <button class="aba" role="tab" type="button" data-ir="imoveis" aria-selected="true">Imóveis</button>
+      <button class="aba" role="tab" type="button" data-ir="terrenos" aria-selected="false">Terrenos</button>
       <button class="aba" role="tab" type="button" data-ir="financiamento" aria-selected="false">Financiamento</button>
     </div>
-    <div class="busca-linha so-imoveis">
+    <div class="busca-linha so-lista">
       <label class="busca">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <span class="sr">Buscar</span>
@@ -210,21 +212,22 @@
   </div>
 </header>
 
-<section class="painel so-imoveis" id="painel" hidden>
+<section class="painel so-lista" id="painel" hidden>
   <div class="painel-in">
     <div class="grupo">
       <h2>Filtrar</h2>
       <div class="campos">
         <label>Preço até (R$)<input type="number" id="precoMax" inputmode="numeric" step="10000"></label>
-        <label>Tipo<select id="tipo"><option value="">Todos</option></select></label>
-        <label>Quartos (mín.)<select id="quartosMin"><option value="">Qualquer</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label class="so-casas">Tipo<select id="tipo"><option value="">Todos</option></select></label>
+        <label class="so-casas">Quartos (mín.)<select id="quartosMin"><option value="">Qualquer</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
         <label>Área a partir de (m²)<input type="number" id="areaMin" inputmode="numeric" step="10" placeholder="qualquer"></label>
+        <label class="so-terrenos">Área até (m²)<input type="number" id="areaMax" inputmode="numeric" step="10" placeholder="qualquer"></label>
         <label>Anunciante
           <select id="vendedor"><option value="">Todos</option><option value="imobiliaria">Imobiliária</option><option value="particular">Particular</option></select>
         </label>
       </div>
     </div>
-    <div class="grupo">
+    <div class="grupo so-casas">
       <h2>Simulação de financiamento</h2>
       <div class="campos">
         <label>Entrada (% do valor)<input type="number" id="entrada" inputmode="decimal" step="5" min="0" max="100"></label>
@@ -238,7 +241,7 @@
   </div>
 </section>
 
-<nav class="chips-wrap so-imoveis" aria-label="Imóveis favoritos"><div class="chips" id="chips"></div></nav>
+<nav class="chips-wrap so-lista" aria-label="Imóveis favoritos"><div class="chips" id="chips"></div></nav>
 
 <section class="fin so-fin" id="secFinanciamento" aria-label="Financiamento">
   <h2>Simule na Caixa</h2>
@@ -278,7 +281,7 @@
   <ul class="fin-fontes" id="finFontes"></ul>
 </section>
 
-<main class="so-imoveis">
+<main class="so-lista">
   <div class="barra" id="barra">
     <div class="contagem" id="contagem" aria-live="polite"></div>
     <div class="seletores">
@@ -299,7 +302,7 @@
   <div class="aviso" id="aviso" role="status" hidden></div>
   <div class="grade" id="grade" aria-busy="true"></div>
 </main>
-<footer class="so-imoveis" id="rodape"></footer>
+<footer class="so-lista" id="rodape"></footer>
 
 <script src="financiamento-regras.js"></script>
 <script>
@@ -330,6 +333,11 @@ const K = (k) => "imoveis:" + k;
 
 let dados = { anuncios: [], favoritos: [] };
 let favAtivo = guardado(K("favAtivo"), "");
+// Imóveis e Terrenos usam a mesma lista na tela; muda só o que entra nela.
+let abaLista = location.hash === "#terrenos" ? "terrenos" : "imoveis";
+const ehTerreno = (a) => a.tipo === "terreno";
+const daAba = () => dados.anuncios.filter((a) => ehTerreno(a) === (abaLista === "terrenos"));
+const plural = (n) => (abaLista === "terrenos" ? (n === 1 ? "terreno" : "terrenos") : (n === 1 ? "imóvel" : "imóveis"));
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -360,7 +368,7 @@ function simular(preco) {
 }
 
 function filtrosAtivos() {
-  return Boolean($("tipo").value || $("quartosMin").value || $("areaMin").value || $("vendedor").value
+  return Boolean($("tipo").value || $("quartosMin").value || $("areaMin").value || $("areaMax").value || $("vendedor").value
     || (Number($("precoMax").value) && Number($("precoMax").value) !== dados.busca?.preco_max));
 }
 
@@ -370,9 +378,10 @@ function filtrar() {
   const tipo = $("tipo").value;
   const quartosMin = Number($("quartosMin").value) || 0;
   const areaMin = Number($("areaMin").value) || 0;
+  const areaMax = Number($("areaMax").value) || Infinity;
   const vend = $("vendedor").value;
   const cidade = $("cidade").value;
-  return dados.anuncios.filter((a) => {
+  return daAba().filter((a) => {
     if (cidade && normal(a.cidade) !== cidade) return false;
     if (favAtivo === "*" && !a.favorito) return false;
     if (favAtivo === "-" && !oportunidade(a)) return false;
@@ -381,6 +390,7 @@ function filtrar() {
     if (tipo && a.tipo !== tipo) return false;
     if (quartosMin && (a.quartos || 0) < quartosMin) return false;
     if (areaMin && (a.area || 0) < areaMin) return false;
+    if (areaMax !== Infinity && !(a.area && a.area <= areaMax)) return false;
     if (vend && a.tipo_vendedor !== vend) return false;
     const texto = normal([a.titulo, a.bairro, a.cidade, NOME_TIPO[a.tipo], a.vendedor, a.fonte].join(" "));
     return q.every((p) => texto.includes(p));
@@ -400,6 +410,14 @@ function ordenar(lista) {
     recentes: (a, b) => String(b.primeiro_visto).localeCompare(String(a.primeiro_visto)) || a.preco - b.preco,
   };
   return [...lista].sort(criterios[$("ordem").value] || criterios.prioridade);
+}
+
+// Terreno: o que se compara é o preço por m². As linhas da Caixa para casa pronta não servem para lote.
+function blocoTerreno(a) {
+  if (!a.preco_m2) return `<div class="parcela"><span>Área não informada no anúncio</span></div>`;
+  const comparacao = a.m2_referencia && a.abaixo_pct <= SUSPEITO_ACIMA
+    ? `<span>média ${a.referencia === "bairro" ? "no bairro" : "na cidade"}: ${brl.format(a.m2_referencia)}/m²</span>` : "";
+  return `<div class="parcela"><strong>${brl.format(a.preco_m2)}/m²</strong>${comparacao}</div>`;
 }
 
 function card(a) {
@@ -424,8 +442,8 @@ function card(a) {
     ? (a.abaixo_pct > SUSPEITO_ACIMA ? `<span class="alerta">muito abaixo da média ${onde}: confira a área</span>` : `média ${onde} ${brl.format(a.m2_referencia)}/m²`)
     : "";
   const custos = [
-    a.preco_m2 ? `${brl.format(a.preco_m2)}/m²` : "",
-    media,
+    a.preco_m2 && !ehTerreno(a) ? `${brl.format(a.preco_m2)}/m²` : "",
+    !ehTerreno(a) || a.abaixo_pct > SUSPEITO_ACIMA ? media : "",
     a.condominio ? `condomínio ${brl.format(a.condominio)}` : "",
     a.iptu ? `IPTU ${brl.format(a.iptu)}` : "",
   ].filter(Boolean).join(" · ");
@@ -449,7 +467,7 @@ function card(a) {
       ${specs ? `<div class="specs">${specs}</div>` : ""}
       ${custos ? `<div class="custos">${custos}</div>` : ""}
       ${a.aviso ? `<div class="aviso-imovel">⚠️ ${esc(a.aviso)}</div>` : ""}
-      <div class="parcela">${textoParcela}</div>
+      ${ehTerreno(a) ? blocoTerreno(a) : `<div class="parcela">${textoParcela}</div>`}
       ${["casa", "apartamento"].includes(a.tipo) ? `<button class="simular" type="button" data-simular="${Number(a.preco) || 0}">Comparar financiamentos da Caixa</button>` : ""}
       <div class="acoes">
         ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver no ${esc(NOME_FONTE[a.fonte] || "site")} ${ICONES.externo}</a>` : ""}
@@ -459,10 +477,11 @@ function card(a) {
 }
 
 function desenharChips() {
-  const contar = (f) => f === "" ? dados.anuncios.length
-    : f === "*" ? dados.anuncios.filter((a) => a.favorito).length
-    : f === "-" ? dados.anuncios.filter(oportunidade).length
-    : dados.anuncios.filter((a) => a.favorito === f).length;
+  const todos = daAba();
+  const contar = (f) => f === "" ? todos.length
+    : f === "*" ? todos.filter((a) => a.favorito).length
+    : f === "-" ? todos.filter(oportunidade).length
+    : todos.filter((a) => a.favorito === f).length;
   const opcoes = [["", "Todos"], ["-", "↓ Abaixo da média"], ["*", "★ Favoritos"], ...dados.favoritos.map((f) => [f, f])]
     .filter(([v]) => v === "" || v === favAtivo || contar(v) > 0);
   $("chips").innerHTML = opcoes.map(([v, rotulo]) =>
@@ -478,9 +497,9 @@ function desenhar() {
     sistema: $("sistema").value, ordem: $("ordem").value, cidade: $("cidade").value });
   const lista = ordenar(filtrar());
   $("grade").innerHTML = lista.map(card).join("")
-    || estado("Nenhum imóvel aqui", "Nada combina com a busca e os filtros atuais.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca e filtros</button>`);
+    || estado(`Nenhum ${plural(1)} aqui`, "Nada combina com a busca e os filtros atuais.", `<button class="btn-sec" type="button" data-acao="limpar">Limpar busca e filtros</button>`);
   $("grade").setAttribute("aria-busy", "false");
-  $("contagem").innerHTML = `${lista.length} imóveis <span>de ${dados.anuncios.length}</span>`;
+  $("contagem").innerHTML = `${lista.length} ${plural(lista.length)} <span>de ${daAba().length}</span>`;
   $("pontoFiltro").hidden = !filtrosAtivos();
   desenharChips();
 }
@@ -532,8 +551,8 @@ function iniciar(json) {
   $("taxa").value = prefs.taxa ?? fin.taxa_anual ?? 11.5;
   $("sistema").value = prefs.sistema ?? fin.sistema ?? "sac";
   $("ordem").value = prefs.ordem ?? "prioridade";
-  preencherCidades(json.anuncios, prefs.cidade);
-  preencherTipos(json.anuncios);
+  preencherCidades(daAba(), prefs.cidade);
+  preencherTipos(json.anuncios.filter((a) => !ehTerreno(a)));
   $("precoMax").value = json.busca?.preco_max ?? "";
   const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "?";
   const novos = json.anuncios.filter((a) => diasDesde(a.primeiro_visto) <= DIAS_NOVO).length;
@@ -544,11 +563,11 @@ function iniciar(json) {
 }
 
 function limparFiltros() {
-  ["q", "areaMin"].forEach((id) => { $(id).value = ""; });
+  ["q", "areaMin", "areaMax"].forEach((id) => { $(id).value = ""; });
   ["tipo", "quartosMin", "vendedor"].forEach((id) => { $(id).value = ""; });
   $("precoMax").value = dados.busca?.preco_max ?? "";
   favAtivo = ""; guardar(K("favAtivo"), favAtivo);
-  preencherCidades(dados.anuncios);
+  preencherCidades(daAba());
   desenhar();
 }
 

@@ -134,3 +134,31 @@ def test_config_bairros_normaliza_e_valida():
     assert cfg.favoritos[0].bairros == ("centro", "nossa senhora do carmo", "canaa")
     with pytest.raises(ConfigInvalida, match="lista de textos"):
         de_dict({"busca": {"preco_max": 1, "cidades": ["x"]}, "favoritos": [{"nome": "A", "bairros": 3}]})
+
+
+# ---------- terrenos ----------
+
+def _lote(quartos=None, **extra):
+    return _im(titulo="Lote", **extra).com(tipo="terreno", quartos=quartos)
+
+
+def test_mesmo_lote_com_zero_quartos_e_sem_quartos_vira_um():
+    cfg = config_base(tipos=["terreno"])
+    a, b = _lote(id="1", fonte="zap", quartos=0, area=360), _lote(id="2", fonte="olx", quartos=None, area=360)
+    (unico,) = filtros.aplicar([a, b], cfg)
+    assert unico.fonte == "zap" and unico.quartos is None
+
+
+def test_frente_do_terreno_no_lugar_da_area_e_descartada():
+    cfg = config_base(tipos=["terreno"])
+    frente, certo = filtros.aplicar([_lote(id="1", quartos=0, area=12), _lote(id="2", quartos=0, area=360)], cfg)
+    assert frente.area is None and certo.area == 360
+
+
+def test_config_do_site_busca_terrenos():
+    from buscador.config import carregar
+    from conftest import RAIZ
+    cfg = carregar(RAIZ / "config.yaml")
+    assert set(cfg.tipos) == {"casa", "apartamento", "terreno"}
+    lote = _lote(quartos=0, bairro="Boa Vista")
+    assert filtros.favorito_de(lote, cfg.favoritos) == "Terreno perto do centro"
