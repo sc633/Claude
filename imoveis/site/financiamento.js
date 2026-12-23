@@ -102,7 +102,7 @@ function blocoFaixa(l, p) {
   const teto = l.teto({ ...p, renda: Math.min(l.rendaMax, 13000) });
   const minha = p.renda > 0 && !p.temImovel && l.id === Fin.faixaDe(p.renda) && p.renda <= l.rendaMax;
   // Bloco de preço: teto da linha ou, sem teto no site, todos os imóveis.
-  const cabem = dados.anuncios.filter((a) => !ehTerreno(a) && a.preco <= teto).length;
+  const cabem = dados.anuncios.filter((a) => ehMoradia(a) && a.preco <= teto).length;
   return `<article class="fin-faixa${minha ? " minha" : ""}" id="${esc(l.id)}">
     <header><h3>${esc(l.sub.startsWith("Faixa") || l.id === "classe-media" ? l.sub : l.nome)} <small>${esc(l.sub.startsWith("Faixa") || l.id === "classe-media" ? l.nome : l.sub)}</small></h3>${minha ? "<b>Sua faixa</b>" : ""}</header>
     <dl>
@@ -129,7 +129,8 @@ function desenharFontes() {
   $("finFontes").innerHTML = Fin.FONTES.map(([nome, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}</a></li>`).join("");
 }
 
-const abaDoEndereco = () => ({ "#financiamento": "financiamento", "#terrenos": "terrenos" })[location.hash] || "imoveis";
+const ABAS = ["imoveis", "terrenos", "sitios", "financiamento"];
+const abaDoEndereco = () => (ABAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "imoveis");
 
 function trocarAba(aba, rolar = true) {
   document.body.dataset.aba = aba;

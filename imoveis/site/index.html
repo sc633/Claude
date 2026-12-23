@@ -115,10 +115,10 @@
 
   /* Abas e financiamento */
   .abas { display: flex; gap: 4px; background: var(--mata-2); border-radius: 10px; padding: 4px; }
-  .aba { flex: 1 1 auto; padding: 0 8px; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: #c3d0c8; font-weight: 600; cursor: pointer; }
+  .aba { flex: 1 1 auto; padding: 0 6px; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: #c3d0c8; font-weight: 600; cursor: pointer; }
   .aba[aria-selected="true"] { background: var(--mata-txt); color: var(--mata); }
   [data-aba="financiamento"] .so-lista, body:not([data-aba="financiamento"]) .so-fin,
-  [data-aba="terrenos"] .so-casas, body:not([data-aba="terrenos"]) .so-terrenos { display: none !important; }
+  body:not([data-aba="imoveis"]) .so-casas, [data-aba="terrenos"] .com-quartos, [data-aba="imoveis"] .so-area { display: none !important; }
   .fin { max-width: 1200px; margin: 0 auto; padding: 16px 16px 40px; }
   .fin h2 { font: 700 26px/1.1 var(--display); margin: 28px 0 6px; }
   .fin h2:first-child { margin-top: 4px; }
@@ -196,6 +196,7 @@
     <div class="abas" role="tablist" aria-label="Seções">
       <button class="aba" role="tab" type="button" data-ir="imoveis" aria-selected="true">Imóveis</button>
       <button class="aba" role="tab" type="button" data-ir="terrenos" aria-selected="false">Terrenos</button>
+      <button class="aba" role="tab" type="button" data-ir="sitios" aria-selected="false">Sítios</button>
       <button class="aba" role="tab" type="button" data-ir="financiamento" aria-selected="false">Financiamento</button>
     </div>
     <div class="busca-linha so-lista">
@@ -219,9 +220,9 @@
       <div class="campos">
         <label>Preço até (R$)<input type="number" id="precoMax" inputmode="numeric" step="10000"></label>
         <label class="so-casas">Tipo<select id="tipo"><option value="">Todos</option></select></label>
-        <label class="so-casas">Quartos (mín.)<select id="quartosMin"><option value="">Qualquer</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <label class="com-quartos">Quartos (mín.)<select id="quartosMin"><option value="">Qualquer</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
         <label>Área a partir de (m²)<input type="number" id="areaMin" inputmode="numeric" step="10" placeholder="qualquer"></label>
-        <label class="so-terrenos">Área até (m²)<input type="number" id="areaMax" inputmode="numeric" step="10" placeholder="qualquer"></label>
+        <label class="so-area">Área até (m²)<input type="number" id="areaMax" inputmode="numeric" step="10" placeholder="qualquer"></label>
         <label>Anunciante
           <select id="vendedor"><option value="">Todos</option><option value="imobiliaria">Imobiliária</option><option value="particular">Particular</option></select>
         </label>
@@ -333,11 +334,14 @@ const K = (k) => "imoveis:" + k;
 
 let dados = { anuncios: [], favoritos: [] };
 let favAtivo = guardado(K("favAtivo"), "");
-// Imóveis e Terrenos usam a mesma lista na tela; muda só o que entra nela.
-let abaLista = location.hash === "#terrenos" ? "terrenos" : "imoveis";
+// Imóveis, Terrenos e Sítios usam a mesma lista na tela; muda só o que entra nela.
+const LISTAS = { imoveis: ["imóvel", "imóveis"], terrenos: ["terreno", "terrenos"], sitios: ["sítio ou chácara", "sítios e chácaras"] };
+const listaDe = (a) => ({ terreno: "terrenos", rural: "sitios" })[a.tipo] || "imoveis";
+let abaLista = LISTAS[location.hash.slice(1)] ? location.hash.slice(1) : "imoveis";
 const ehTerreno = (a) => a.tipo === "terreno";
-const daAba = () => dados.anuncios.filter((a) => ehTerreno(a) === (abaLista === "terrenos"));
-const plural = (n) => (abaLista === "terrenos" ? (n === 1 ? "terreno" : "terrenos") : (n === 1 ? "imóvel" : "imóveis"));
+const ehMoradia = (a) => listaDe(a) === "imoveis";
+const daAba = () => dados.anuncios.filter((a) => listaDe(a) === abaLista);
+const plural = (n) => LISTAS[abaLista][n === 1 ? 0 : 1];
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -413,12 +417,14 @@ function ordenar(lista) {
   return [...lista].sort(criterios[$("ordem").value] || criterios.prioridade);
 }
 
-// Terreno: o que se compara é o preço por m². As linhas da Caixa para casa pronta não servem para lote.
+// Terreno e sítio: o que se compara é o preço por m². As linhas da aba Financiamento não servem para eles.
 function blocoTerreno(a) {
   if (!a.preco_m2) return `<div class="parcela"><span>Área não informada no anúncio</span></div>`;
   const comparacao = a.m2_referencia && a.abaixo_pct <= SUSPEITO_ACIMA
     ? `<span>média ${a.referencia === "bairro" ? "no bairro" : "na cidade"}: ${brl.format(a.m2_referencia)}/m²</span>` : "";
-  return `<div class="parcela"><strong>${brl.format(a.preco_m2)}/m²</strong>${comparacao}</div>`;
+  // Sítio é medido em hectares (1 ha = 10.000 m²).
+  const hectares = !ehTerreno(a) && a.area >= 5000 ? `<span>${(a.area / 10000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ha</span>` : "";
+  return `<div class="parcela"><strong>${brl.format(a.preco_m2)}/m²</strong>${comparacao}${hectares}</div>`;
 }
 
 function card(a) {
@@ -443,7 +449,7 @@ function card(a) {
     ? (a.abaixo_pct > SUSPEITO_ACIMA ? `<span class="alerta">muito abaixo da média ${onde}: confira a área${ehTerreno(a) ? " e a localização" : ""}</span>` : `média ${onde} ${brl.format(a.m2_referencia)}/m²`)
     : "";
   const custos = [
-    a.preco_m2 && !ehTerreno(a) ? `${brl.format(a.preco_m2)}/m²` : "",
+    a.preco_m2 && ehMoradia(a) ? `${brl.format(a.preco_m2)}/m²` : "",
     !ehTerreno(a) || a.abaixo_pct > SUSPEITO_ACIMA ? media : "",
     a.condominio ? `condomínio ${brl.format(a.condominio)}` : "",
     a.iptu ? `IPTU ${brl.format(a.iptu)}` : "",
@@ -468,7 +474,7 @@ function card(a) {
       ${specs ? `<div class="specs">${specs}</div>` : ""}
       ${custos ? `<div class="custos">${custos}</div>` : ""}
       ${a.aviso ? `<div class="aviso-imovel">⚠️ ${esc(a.aviso)}</div>` : ""}
-      ${ehTerreno(a) ? blocoTerreno(a) : `<div class="parcela">${textoParcela}</div>`}
+      ${!ehMoradia(a) ? blocoTerreno(a) : `<div class="parcela">${textoParcela}</div>`}
       ${["casa", "apartamento"].includes(a.tipo) ? `<button class="simular" type="button" data-simular="${Number(a.preco) || 0}">Comparar financiamentos da Caixa</button>` : ""}
       <div class="acoes">
         ${url ? `<a class="ver" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver no ${esc(NOME_FONTE[a.fonte] || "site")} ${ICONES.externo}</a>` : ""}
@@ -553,7 +559,7 @@ function iniciar(json) {
   $("sistema").value = prefs.sistema ?? fin.sistema ?? "sac";
   $("ordem").value = prefs.ordem ?? "prioridade";
   preencherCidades(daAba(), prefs.cidade);
-  preencherTipos(json.anuncios.filter((a) => !ehTerreno(a)));
+  preencherTipos(json.anuncios.filter(ehMoradia));
   $("precoMax").value = json.busca?.preco_max ?? "";
   const quando = json.gerado_em ? new Date(json.gerado_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "?";
   const novos = json.anuncios.filter((a) => diasDesde(a.primeiro_visto) <= DIAS_NOVO).length;

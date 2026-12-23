@@ -21,16 +21,19 @@ jobs:
       - run: pip install -r requirements.txt
       - run: |
           python - <<'PY'
-          import re
+          import json, logging
           from collections import Counter
+          from datetime import datetime
+          from pathlib import Path
+          logging.basicConfig(level=logging.INFO)
+          from buscador import __main__ as app, config
           from buscador.http import Cliente
-          from buscador.fontes import chavesnamao as cnm
-          c = Cliente(pausa_s=2); B = frozenset({403, 429})
-          h = c.get("https://www.chavesnamao.com.br/casas-a-venda/mg-sete-lagoas/", parar_em=B)
-          print("## tipos", sorted(set(re.findall(r"/([a-z-]+-a-venda)/", h)))[:60])
-          for t in ("sitios", "chacaras", "fazendas", "sitios-e-chacaras", "chacaras-e-sitios", "rurais", "imoveis-rurais"):
-              try:
-                  I, n = cnm.extrair(c.get(f"https://www.chavesnamao.com.br/{t}-a-venda/mg-sete-lagoas/", parar_em=B))
-                  print("##", t, n, len(I), Counter(i.tipo for i in I), Counter(i.cidade for i in I).most_common(4), [i.url[-90:] for i in I[:2]])
-              except Exception as e: print("##", t, "ERRO", str(e)[:110])
+          cfg = config.carregar("config.yaml")
+          for x in ("olx", "vivareal"): cfg.fontes[x]["ativo"] = False
+          C = cfg.fontes["chavesnamao"]; C["urls"] = [u for u in C["urls"] if "chacaras" in u or "fazendas" in u]
+          I = cfg.fontes["imobiliarias"]; I["urls"] = [u for u in I["urls"] if not u["url"].endswith(("casa", "apartamento", "lote"))]
+          d = app.executar(cfg, Path("_t"), None, Cliente(pausa_s=3), lambda *_: None, datetime.now(app.FUSO))
+          T = [a for a in d["anuncios"] if a["tipo"] == "rural"]
+          print("## rurais", len(T), Counter(a["fonte"] for a in T), "sem area", sum(not a["area"] for a in T))
+          for a in T: print("DADO " + json.dumps({k: v for k, v in a.items() if k != "foto"}, ensure_ascii=False))
           PY

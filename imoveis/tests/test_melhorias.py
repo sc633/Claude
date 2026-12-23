@@ -159,6 +159,6 @@ def test_config_do_site_busca_terrenos():
     from buscador.config import carregar
     from conftest import RAIZ
     cfg = carregar(RAIZ / "config.yaml")
-    assert set(cfg.tipos) == {"casa", "apartamento", "terreno"}
+    assert set(cfg.tipos) == {"casa", "apartamento", "terreno", "rural"}
     lote = _lote(quartos=0, bairro="Boa Vista")
     assert filtros.favorito_de(lote, cfg.favoritos) == "Terreno perto do centro"

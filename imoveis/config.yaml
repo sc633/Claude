@@ -5,8 +5,9 @@ busca:
   preco_min: 50000        # abaixo disso costuma ser cota, ágio ou isca
   # Tipos aceitos: casa, apartamento, terreno, rural, comercial, outro.
   # Deixe a lista vazia ([]) para aceitar todos.
-  # Casa e apartamento ficam na aba Imóveis; terreno tem aba própria (pedido do usuário em 23/12/2026).
-  tipos: [casa, apartamento, terreno]
+  # Casa e apartamento ficam na aba Imóveis; terreno e rural (sítio, chácara, fazenda) têm abas
+  # próprias (pedido do usuário em 23/12/2026).
+  tipos: [casa, apartamento, terreno, rural]
   quartos_min:            # em branco = qualquer (pedido do usuário em 21/12/2026)
   area_min:               # m²; em branco = qualquer
   # Só entram anúncios destas cidades (acentos e maiúsculas não importam).
@@ -110,6 +111,8 @@ fontes:
       - https://www.chavesnamao.com.br/casas-a-venda/mg-sete-lagoas/
       - https://www.chavesnamao.com.br/apartamentos-a-venda/mg-sete-lagoas/
       - https://www.chavesnamao.com.br/terrenos-a-venda/mg-sete-lagoas/
+      - https://www.chavesnamao.com.br/chacaras-a-venda/mg-sete-lagoas/
+      - https://www.chavesnamao.com.br/fazendas-a-venda/mg-sete-lagoas/
   # Sites de imobiliárias de Sete Lagoas (cadastrados em 21/12/2026).
   # "plataforma" diz como ler o site: imobibrasil, imobzi, detalhes ou jsonld (padrão).
   # Para estudar um site novo: python -m ferramentas.sondar URL (na pasta imoveis/).
@@ -140,6 +143,10 @@ fontes:
         detalhes: /detalhes-imovel/
         vendedor: Bemquerer Imóveis
       - url: https://www.bemquererimoveis.com.br/secao/venda/lote
+        plataforma: detalhes
+        detalhes: /detalhes-imovel/
+        vendedor: Bemquerer Imóveis
+      - url: https://www.bemquererimoveis.com.br/secao/venda/sitio
         plataforma: detalhes
         detalhes: /detalhes-imovel/
         vendedor: Bemquerer Imóveis

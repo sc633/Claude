@@ -17,11 +17,16 @@ AMOSTRA_MIN_CIDADE = 5
 TERRENO_FORA_DO_PADRAO = 0.40
 
 
+def _comparavel(imovel: Imovel) -> bool:
+    """Ágio puxaria a média para baixo; em sítio o m² de 1.000 m² e o de 20 hectares não se comparam."""
+    return bool(imovel.preco_m2 and not imovel.aviso and imovel.tipo != "rural")
+
+
 def _grupos(imoveis: list[Imovel]) -> tuple[dict, dict]:
     por_bairro: dict[tuple, list[int]] = defaultdict(list)
     por_cidade: dict[tuple, list[int]] = defaultdict(list)
     for i in imoveis:
-        if i.preco_m2 and not i.aviso:  # preço de ágio puxaria a média para baixo
+        if _comparavel(i):
             cidade = normalizar(i.cidade)
             por_cidade[(i.tipo, cidade)].append(i.preco_m2)
             if i.bairro:
@@ -57,8 +62,7 @@ def anotar(imoveis: list[Imovel]) -> list[dict]:
     por_bairro, por_cidade = _grupos(imoveis)
     resultado = []
     for imovel in imoveis:
-        comparavel = imovel.preco_m2 and not imovel.aviso
-        ref, onde = _referencia(imovel, por_bairro, por_cidade) if comparavel else (None, "")
+        ref, onde = _referencia(imovel, por_bairro, por_cidade) if _comparavel(imovel) else (None, "")
         abaixo = round((1 - imovel.preco_m2 / ref) * 100) if ref else None
         resultado.append({**imovel.para_dict(), "m2_referencia": ref, "referencia": onde, "abaixo_pct": abaixo})
     return resultado

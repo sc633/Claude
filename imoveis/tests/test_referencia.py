@@ -60,3 +60,8 @@ def test_terreno_muito_abaixo_da_cidade_perde_o_destaque_e_acusa():
 def test_casa_barata_no_bairro_nao_perde_o_destaque():
     casas = [_im(n, 300000, 100, bairro=f"B{n}") for n in range(8)] + [_im(9, 50000, 100).com(favorito="Casa")]
     assert referencia.sem_favorito_duvidoso(casas)[-1].favorito == "Casa"
+
+
+def test_sitio_nao_entra_na_comparacao_de_preco_por_m2():
+    sitios = [_im(n, 300000, 1000 * (n + 1), tipo="rural") for n in range(8)]
+    assert all(d["abaixo_pct"] is None and d["m2_referencia"] is None for d in referencia.anotar(sitios))
