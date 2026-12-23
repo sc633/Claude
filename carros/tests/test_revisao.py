@@ -185,3 +185,19 @@ def test_autocerto_le_link_com_pasta_da_unidade():
     anuncios = autocerto.extrair(com_pasta, "https://carmoseminovos.com.br/setelagoas/Veiculos", "Carmo")
     assert anuncios and len(anuncios) == len(autocerto.extrair(html, "https://x.com.br/Veiculos", "X"))
     assert anuncios[0].url.startswith("https://carmoseminovos.com.br/setelagoas/Veiculo/")
+
+
+def test_olx_bloqueada_numa_cidade_nao_tenta_as_outras():
+    from buscador.fontes import olx
+    from buscador.http import ErroHttp
+
+    urls = []
+
+    class Barrado:
+        def get(self, url, **_):
+            urls.append(url)
+            raise ErroHttp(f"{url}: HTTP 403 bloqueado")
+
+    with pytest.raises(ErroHttp):
+        olx.coletar(Barrado(), {"urls": ["https://olx/a", "https://olx/b"]}, lambda *_: None)
+    assert len(urls) == 1

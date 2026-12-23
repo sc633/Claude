@@ -10,6 +10,7 @@ import logging
 import shutil
 import sys
 from collections import Counter
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -23,6 +24,12 @@ from .modelos import Imovel
 log = logging.getLogger("buscador")
 FUSO = ZoneInfo("America/Sao_Paulo")
 PASTA_SITE = Path(__file__).resolve().parent.parent / "site"
+
+
+def sem_fontes(cfg: Config, puladas: list[str]) -> Config:
+    """Marca fontes que não serão lidas agora: os anúncios delas continuam vindo do histórico."""
+    fontes = {n: {**o, "pulada": True} if n in puladas else o for n, o in cfg.fontes.items()}
+    return replace(cfg, fontes=fontes)
 
 
 def _gravador_debug(pasta: Path | None):
@@ -41,6 +48,10 @@ def coletar_tudo(cfg: Config, cliente, debug) -> tuple[list[Imovel], list[dict]]
     for nome, coletar in FONTES.items():
         opcoes = cfg.fontes.get(nome) or {}
         if not opcoes.get("ativo", False):
+            continue
+        if opcoes.get("pulada"):
+            log.info("%s: não é a vez de ler nesta rodada", nome)
+            status.append({"fonte": nome, "ok": True, "coletados": 0, "pulada": True})
             continue
         opcoes = {"preco_max": cfg.preco_max, "preco_min": cfg.preco_min, "cidades": cfg.todas_as_cidades(), **opcoes}
         try:
@@ -98,10 +109,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--saida", default="_site")
     parser.add_argument("--anterior", help="URL ou caminho do anuncios.json anterior")
     parser.add_argument("--debug", help="pasta para salvar páginas brutas")
+    parser.add_argument("--pular", action="append", default=[], help="fonte que não é a vez de ler nesta rodada")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
-    cfg = carregar(args.config)
+    cfg = sem_fontes(carregar(args.config), args.pular)
     debug = _gravador_debug(Path(args.debug) if args.debug else None)
     try:
         dados = executar(cfg, Path(args.saida), args.anterior, Cliente(), debug, datetime.now(FUSO))
@@ -109,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
         log.error("Site publicado fora do ar (%s); nada foi publicado para não apagar o histórico", erro)
         return 2
     log.info("%d imóveis no site", len(dados.get("anuncios") or []))
-    return 0 if any(s["ok"] for s in dados["fontes"]) else 1
+    return 0 if any(s["ok"] and not s.get("pulada") for s in dados["fontes"]) else 1
 
 
 if __name__ == "__main__":

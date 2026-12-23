@@ -13,11 +13,14 @@
 - `historico.py`: o 404 do `anuncios.json` anterior é a primeira execução. Outra falha faz o
   programa sair com código 2 sem publicar nada.
 - `site/index.html`: página estática com chips de cidade e a aba Lojas.
-- `.github/workflows/carros.yml` (na raiz): cron `41 10,15,21 * * *` e o job `manter-agenda`.
+- `.github/workflows/carros.yml` (na raiz): cron à meia-noite e ao meio-dia (várias tentativas, o job `agenda` com `.github/agenda.py` deixa rodar
+  uma) e o job `manter-agenda`.
 
 ## Lições aprendidas
+- OLX uma vez por dia por site (dono, 23/12): carros na rodada do dia, imóveis na da noite; publicação não a
+  visita. O 403 numa cidade encerra todas. Opção `--pular FONTE` no programa.
 - OLX no GitHub Actions: 403 a partir da página 2 (run de 21/12). Os carros da OLX no site
-  vêm em boa parte do histórico (mantidos por 3 dias), não da coleta do dia.
+  vêm em boa parte do histórico (mantidos por 7 dias desde 23/12), não da coleta do dia.
 - Anúncio individual do Mobiauto dá 403. As páginas de busca e de estoque funcionam.
 - Motos aparecem no estoque de lojas: filtrar por marca e por modelo (`autocerto._e_moto`).
 - O `km` 0 no AutoCerto quer dizer "não informado".
@@ -30,6 +33,8 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 23/12/2026 (d): branch `claude/backup-site-2026-12-23d` (commit `80bf89f`). Guardada antes dos novos
+  horários, do revezamento da OLX e dos 7 dias de permanência (carros e imóveis).
 - 23/12/2026 (c): branch `claude/backup-site-2026-12-23c` (commit `c964c2f`), com as abas
   Terrenos e Sítios. Guardada antes dos sítios até R$ 1 milhão e dos terrenos da OLX.
 - 23/12/2026 (b): branch `claude/backup-site-2026-12-23b` (commit `f9647d3`), com a aba

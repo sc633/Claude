@@ -191,3 +191,21 @@ def test_executar_nao_mantem_copia_antiga_de_imovel_republicado(tmp_path):
     dados = app.executar(_cfg_completa(), tmp_path / "s", str(anterior), ClienteRoteado(), lambda *_: None, AGORA)
     chaves = [a["chave"] for a in dados["anuncios"]]
     assert "olx:velho" not in chaves and "olx:7002" in chaves
+
+
+def test_fonte_pulada_nao_e_visitada_e_mantem_os_anuncios_por_7_dias(tmp_path):
+    class SemOlx(ClienteRoteado):
+        def get(self, url, **k):
+            assert "olx" not in url
+            return super().get(url, **k)
+
+    anterior = tmp_path / "anterior.json"
+    anterior.write_text(json.dumps({"anuncios": [
+        {**_imovel(id="6d").para_dict(), "ultimo_visto": "2026-12-10"},
+        {**_imovel(id="8d").para_dict(), "ultimo_visto": "2026-12-08"}]}))
+    cfg = app.sem_fontes(_cfg_completa(), ["olx"])
+    dados = app.executar(cfg, tmp_path / "s", str(anterior), SemOlx(), lambda *_: None, AGORA)
+    chaves = {a["chave"] for a in dados["anuncios"]}
+    assert "olx:6d" in chaves and "olx:8d" not in chaves
+    olx = next(f for f in dados["fontes"] if f["fonte"] == "olx")
+    assert olx["ok"] and olx["pulada"] and olx["no_filtro"] == 1

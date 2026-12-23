@@ -8,6 +8,7 @@
       de imóveis. Não contornar bloqueio (sem proxy, sem trocar IP).
       21/12: 403 da OLX agora encerra na hora (sem 3 novas tentativas). Falta confirmar o
       parâmetro de ordenação "mais recentes" olhando a página salva (não chutar parâmetro).
+      23/12: feito o revezamento com os imóveis (uma visita por dia cada) e a parada total no 1º 403.
 - [~] 1.2 Sites de lojas com 0 carros: Lagoa Chevrolet, Recreio VW, Via Mondo, Akka, Carmo, PA,
       MotorSete. Descobrir a plataforma de cada um e escrever o leitor onde a leitura é permitida.
       21/12: Carmo consertada (AutoCerto com pasta /setelagoas/: 50 carros). PA já vem pelo Mobiauto.

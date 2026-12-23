@@ -130,7 +130,7 @@ def extrair(html: str) -> list[Anuncio]:
 
 
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
-    """Lê cada URL página a página. Erro numa página encerra só aquela URL; o que já veio fica."""
+    """Lê cada URL página a página. Bloqueio (403) encerra tudo; outro erro, só aquela URL. O que já veio fica."""
     resultado: list[Anuncio] = []
     vistos: set[str] = set()
     falhas: list[Exception] = []
@@ -146,6 +146,10 @@ def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
             except Exception as erro:  # bloqueio, captcha ou página em outro formato
                 falhas.append(erro)
                 log.warning("OLX URL %d parou na página %d (%s); %d anúncios até aqui", n, pagina, erro, len(resultado))
+                if isinstance(erro, ErroHttp) and "HTTP 403" in str(erro):  # barrou o robô: não tenta outra cidade
+                    if not resultado:
+                        raise
+                    return resultado
                 break
             if not novos:  # página vazia ou repetida: acabou
                 break

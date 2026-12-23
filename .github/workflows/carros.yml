@@ -2,8 +2,9 @@ name: Buscar carros, imóveis e desejos
 
 on:
   schedule:
-    # 07:41, 12:41 e 18:41 no horário de Brasília (UTC-3)
-    - cron: "41 10,15,21 * * *"
+    # Meia-noite e meio-dia de Brasília (UTC-3). O GitHub atrasa e pula horários, então há três
+    # tentativas para cada: 23:43, 0:43, 2:43 e 11:43, 12:43, 14:43. O job "agenda" deixa rodar só uma.
+    - cron: "43 2,3,5,14,15,17 * * *"
   workflow_dispatch:
   push:
     # Só a branch publicada roda (e só ela recebe os segredos).
@@ -13,6 +14,7 @@ on:
       - "imoveis/**"
       - "desejos/**"
       - ".github/workflows/carros.yml"
+      - ".github/agenda.py"
 
 permissions:
   contents: read
@@ -22,7 +24,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  agenda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      rodar: ${{ steps.decidir.outputs.rodar }}
+      olx: ${{ steps.decidir.outputs.olx }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: decidir
+        run: python3 .github/agenda.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   buscar:
+    needs: agenda
+    if: needs.agenda.outputs.rodar == 'sim'
     runs-on: ubuntu-latest
     timeout-minutes: 45  # carros + imóveis (com os sites das imobiliárias)
     defaults:
@@ -55,6 +75,7 @@ jobs:
           --config config.yaml
           --saida _site
           --debug _debug
+          ${{ needs.agenda.outputs.olx != 'carros' && '--pular olx' || '' }}
           --anterior "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/anuncios.json"
 
       - name: Resumo
@@ -100,6 +121,7 @@ jobs:
           pip install -r requirements-dev.txt
           python -m pytest -q
           python -m buscador --config config.yaml --saida ../carros/_site/imoveis --debug _debug \
+            ${{ needs.agenda.outputs.olx != 'imoveis' && '--pular olx' || '' }} \
             --anterior "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/imoveis/anuncios.json"
 
       - name: Imóveis falhou, mantém a página anterior

@@ -82,7 +82,7 @@ def test_mantem_anuncios_recentes_que_nao_vieram_agora(tmp_path):
     chaves = {a["chave"]: a for a in dados["anuncios"]}
     assert chaves["olx:9"]["primeiro_visto"] == "2026-12-10"
     assert chaves["olx:9"]["ultimo_visto"] == "2026-12-12"
-    assert "webmotors:1" not in chaves  # não visto há mais de 3 dias: saiu do site
+    assert "webmotors:1" not in chaves  # não visto há mais de 7 dias: saiu do site
 
 
 def test_site_da_bio_do_instagram_e_lido_e_vai_para_a_aba_lojas(monkeypatch, tmp_path):
@@ -108,3 +108,21 @@ def test_site_da_bio_do_instagram_e_lido_e_vai_para_a_aba_lojas(monkeypatch, tmp
     bona = next(l for l in dados["lojas"] if l["nome"] == "Bona Motors")
     assert bona["site"] == "https://bona.example" and bona["bio"] == "Seminovos"
     assert bona["carros"] > 0
+
+
+def test_fonte_pulada_nao_e_visitada_e_o_anuncio_fica_7_dias(tmp_path):
+    class SemOlx(ClienteRoteado):
+        def get(self, url, **k):
+            assert "olx" not in url
+            return super().get(url, **k)
+
+    base = {"fonte": "olx", "titulo": "Gol", "preco": 30000, "url": "https://x/1", "cidade": "Sete Lagoas"}
+    anterior = tmp_path / "anterior.json"
+    anterior.write_text(json.dumps({"anuncios": [
+        {**base, "chave": "olx:6", "id": "6", "ultimo_visto": "2026-12-08"},
+        {**base, "chave": "olx:8", "id": "8", "ultimo_visto": "2026-12-06"}]}))
+    cfg = app.sem_fontes(_cfg(), ["olx"])
+    dados = app.executar(cfg, tmp_path / "s", str(anterior), SemOlx(), lambda *_: None, AGORA)
+    chaves = {a["chave"] for a in dados["anuncios"]}
+    assert "olx:6" in chaves and "olx:8" not in chaves
+    assert next(f for f in dados["fontes"] if f["fonte"] == "olx")["pulada"]

@@ -4,7 +4,7 @@ Leia isto antes de mexer no projeto. Atualize ao final de cada sessão.
 
 ## Objetivo
 Site público (https://sc633.github.io/Claude/imoveis/) com imóveis à venda em Sete Lagoas
-e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
+e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros (mesmo workflow).
 
 ## Estrutura
 - Mesmo desenho de `../carros/`: `buscador/` (Python 3.12), `config.yaml`, `site/index.html`.
@@ -14,7 +14,7 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (208 passando em 23/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (221 passando em 23/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
 - Preferências do usuário: aba Imóveis só com casa e apartamento (19/12/2026), terrenos em aba própria
@@ -87,6 +87,10 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
   acaba, completa com outras: página sem nenhuma cidade da busca encerra a URL.
 - Bairros do centro: as coordenadas do Chaves na Mão põem Canaã a ~4 km e Jardim Cambuí a ~6 km do Centro.
   Perguntado ao usuário em 23/12/2026 se saem da lista.
+- Agenda (23/12/2026, pedido do usuário): `.github/agenda.py` decide se a rodada acontece (três tentativas por
+  janela, a primeira que chega roda) e de quem é a vez na OLX: imóveis na rodada da noite, carros na do dia.
+  Publicação (push) não visita a OLX. Teste em `tests/test_agenda.py`.
+- Anúncio não visto fica 7 dias (pedido do usuário) e a partir do 3º dia o cartão avisa "Visto há N dias".
 - Imovelweb (21/12/2026): 403 em todas as tentativas, inclusive a página do Olinto Alvim: fora. Site novo: `ferramentas/sondar.py`.
 - OLX: em 21/12/2026 bloqueou já na 1ª página numa rodada; o site mantém os anúncios por 3 dias.
   Desde 23/12/2026 os imóveis também param no 1º 403/429 da OLX, sem insistir, como os carros.
@@ -98,18 +102,8 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - 660 imóveis no site: casa 343, lote 159, apartamento 158. Todas as fontes funcionaram.
 
 ## Pendências
-O usuário pediu em 23/12/2026 para guardar estas três e resolver mais tarde:
-1. **Horários** (aprovado, falta fazer): duas rodadas por dia, meia-noite e meio-dia de Brasília; "não é
-   urgente". Hoje o cron é `41 10,15,21 * * *`, mas o GitHub atrasa de 1 a 5 horas e pula horários (na prática,
-   ~2 por dia). Plano: algumas tentativas por janela (ex.: 23h43, 0h43, 2h43 e 11h43, 12h43, 14h43) e uma trava
-   que pula a rodada se outra terminou bem ou está em andamento nas últimas 5 horas. Vale para o workflow
-   todo (carros, imóveis e desejos).
-2. **OLX**: ela recusa o robô conforme a quantidade de visitas; os carros a leem logo antes dos imóveis.
-   Regra do dono: não contornar bloqueio. Plano, ainda não aprovado: (a) não visitar a OLX em rodada de
-   publicação (push), que foi a maioria das visitas de 22/12; (b) revezar, uma rodada do dia para os carros e
-   outra para os imóveis; (c) link "ver direto na OLX" no site; (d) alertas de busca salva da própria OLX por
-   e-mail. Falta também entender por que só ~187 dos ~635 anúncios dela entram (ver o log "olx: tipos").
-3. **Token da Meta** (só o dono pode gerar): serve para o Instagram das lojas de carros, que está sem
+- OLX: entender por que só ~187 dos ~635 anúncios entravam (ver "olx: tipos" no log da próxima rodada da noite).
+- **Token da Meta** (só o dono pode gerar): serve para o Instagram das lojas de carros, que está sem
    permissão, e depois para Instagram e Facebook das imobiliárias. Passos no Cofre (`carros/memoria`).
 Pergunta em aberto: tirar Canaã e Jardim Cambuí de "perto do centro"?
 - Avaliação por imóvel além do preço/m² (estado, documentação) não iniciada.

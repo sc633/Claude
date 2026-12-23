@@ -35,7 +35,7 @@ Tudo fica em [`config.yaml`](config.yaml):
 | Sites de imobiliárias | dados estruturados JSON-LD (schema.org `RealEstateListing`, `House`, `Apartment`, `Offer`…) |
 
 Se uma fonte falhar (bloqueio, mudança de layout), as outras continuam, o site
-avisa e os anúncios vistos nos últimos 3 dias continuam aparecendo. As páginas
+avisa e os anúncios vistos nos últimos 7 dias continuam aparecendo. As páginas
 brutas de cada execução ficam no artefato `debug-imoveis` do Actions, para
 ajustar o leitor quando um portal mudar.
 

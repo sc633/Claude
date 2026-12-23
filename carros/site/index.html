@@ -127,6 +127,7 @@
   .opiniao { font-size: 13px; line-height: 1.45; }
   .opiniao summary { cursor: pointer; font-weight: 600; color: var(--azul); min-height: 28px; display: flex; align-items: center; }
   .opiniao p { margin: 6px 0 0; }
+  .sem-ver { font-size: 13px; color: var(--cinza); }
   .aviso-carro { background: #fff1d6; color: #7a3d00; border-left: 4px solid #e08a00; font-size: 13px; font-weight: 600; padding: 7px 9px; border-radius: 6px; line-height: 1.35; }
   .adesivo { position: absolute; left: 12px; bottom: 12px; background: var(--adesivo); color: var(--adesivo-tinta); font: 800 30px/1 var(--display); padding: 6px 12px 5px; border-radius: 6px; transform: rotate(-2.5deg); box-shadow: 0 3px 10px rgb(0 0 0 / .3); letter-spacing: .3px; }
   .adesivo small { display: block; font-size: 12px; font-weight: 700; text-decoration: line-through; opacity: .7; margin-bottom: 2px; }
@@ -405,6 +406,13 @@ function avaliacao(a) {
     + (textos ? `<details class="opiniao"><summary>Problemas comuns e opinião</summary>${textos}</details>` : "");
 }
 
+// Anúncio que a fonte não mostrou nas últimas rodadas fica até 7 dias; o cartão avisa, porque pode já ter vendido.
+const DIAS_SEM_VER = 3;
+function notaSemVer(a) {
+  const dias = Math.floor(diasDesde(a.ultimo_visto));
+  return Number.isFinite(dias) && dias >= DIAS_SEM_VER ? `<div class="sem-ver">Visto há ${dias} dias. Confirme se ainda está à venda.</div>` : "";
+}
+
 function card(a) {
   const foto = urlSegura(a.foto);
   const selos = [];
@@ -433,6 +441,7 @@ function card(a) {
     <div class="corpo">
       <h3 class="titulo">${esc(legivel(a.titulo))}</h3>
       <div class="specs">${specs}</div>
+      ${notaSemVer(a)}
       ${a.aviso ? `<div class="aviso-carro">⚠️ ${esc(a.aviso)}</div>` : ""}
       ${avaliacao(a)}
       <div class="parcela">${textoParcela}</div>

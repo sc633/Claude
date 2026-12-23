@@ -13,7 +13,7 @@ import requests
 from .modelos import Anuncio
 
 log = logging.getLogger(__name__)
-DIAS_TOLERANCIA = 3  # anúncio some do site após 3 dias sem ser visto
+DIAS_TOLERANCIA = 7  # anúncio some do site após 7 dias sem ser visto (pedido do dono, 23/12/2026)
 TENTATIVAS = 3
 PAUSA_S = 10.0
 

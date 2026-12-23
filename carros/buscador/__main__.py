@@ -9,6 +9,7 @@ import json
 import logging
 import shutil
 import sys
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -22,6 +23,12 @@ from .modelos import Anuncio
 log = logging.getLogger("buscador")
 FUSO = ZoneInfo("America/Sao_Paulo")
 PASTA_SITE = Path(__file__).resolve().parent.parent / "site"
+
+
+def sem_fontes(cfg: Config, puladas: list[str]) -> Config:
+    """Marca fontes que não serão lidas agora: os anúncios delas continuam vindo do histórico."""
+    fontes = {n: {**o, "pulada": True} if n in puladas else o for n, o in cfg.fontes.items()}
+    return replace(cfg, fontes=fontes)
 
 
 def _gravador_debug(pasta: Path | None):
@@ -67,6 +74,10 @@ def coletar_tudo(cfg: Config, cliente, debug, catalogo: list[dict] | None = None
     for nome, coletar in FONTES.items():
         opcoes = cfg.fontes.get(nome) or {}
         if nome == "instagram" or not opcoes.get("ativo", False):
+            continue
+        if opcoes.get("pulada"):
+            log.info("%s: não é a vez de ler nesta rodada", nome)
+            status.append({"fonte": nome, "ok": True, "coletados": 0, "pulada": True})
             continue
         if nome == "lojas" and opcoes.get("sites_do_cadastro", True):
             opcoes = {**opcoes, "urls": list(opcoes.get("urls") or []) + catalogo_lojas.sites_para_ler(catalogo)}
@@ -117,12 +128,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--saida", default="_site")
     parser.add_argument("--anterior", help="URL ou caminho do anuncios.json anterior")
     parser.add_argument("--debug", help="pasta para salvar páginas brutas")
+    parser.add_argument("--pular", action="append", default=[], help="fonte que não é a vez de ler nesta rodada")
     parser.add_argument("--lojas", default="lojas.yaml", help="cadastro de lojas")
     parser.add_argument("--modelos", default="modelos.yaml", help="confiabilidade e problemas por modelo")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
-    cfg = carregar(args.config)
+    cfg = sem_fontes(carregar(args.config), args.pular)
     debug = _gravador_debug(Path(args.debug) if args.debug else None)
     catalogo = catalogo_lojas.carregar(args.lojas)
     try:
@@ -132,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
         log.error("Site publicado fora do ar (%s); nada foi publicado para não apagar o histórico", erro)
         return 2
     log.info("%d anúncios no site", len(dados.get("anuncios") or []))
-    return 0 if any(s["ok"] for s in dados["fontes"]) else 1
+    return 0 if any(s["ok"] and not s.get("pulada") for s in dados["fontes"]) else 1
 
 
 if __name__ == "__main__":

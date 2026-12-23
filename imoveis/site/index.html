@@ -92,6 +92,7 @@
   .selo.baixa { background: #c4311e; color: #fff; }
   .selo.barato { background: #1d5a40; color: #fff; }
   .custos .alerta { color: var(--vermelho); font-weight: 600; }
+  .sem-ver { font-size: 13px; color: var(--cinza); }
   .aviso-imovel { background: #fff1d6; color: #7a3d00; border-left: 4px solid #e08a00; font-size: 13px; font-weight: 600; padding: 7px 9px; border-radius: 6px; line-height: 1.35; }
   @media (prefers-color-scheme: dark) { .aviso-imovel { background: #3a2a10; color: #ffcf8a; } }
   /* Preço como placa de "vende-se" */
@@ -428,6 +429,13 @@ function blocoTerreno(a) {
   return `<div class="parcela"><strong>${brl.format(a.preco_m2)}/m²</strong>${comparacao}${hectares}</div>`;
 }
 
+// Anúncio que a fonte não mostrou nas últimas rodadas fica até 7 dias; o cartão avisa, porque pode já ter vendido.
+const DIAS_SEM_VER = 3;
+function notaSemVer(a) {
+  const dias = Math.floor(diasDesde(a.ultimo_visto));
+  return Number.isFinite(dias) && dias >= DIAS_SEM_VER ? `<div class="sem-ver">Visto há ${dias} dias. Confirme se ainda está à venda.</div>` : "";
+}
+
 function card(a) {
   const foto = urlSegura(a.foto);
   const selos = [];
@@ -474,6 +482,7 @@ function card(a) {
       <h3 class="titulo">${esc(legivel(a.titulo))}</h3>
       ${specs ? `<div class="specs">${specs}</div>` : ""}
       ${custos ? `<div class="custos">${custos}</div>` : ""}
+      ${notaSemVer(a)}
       ${a.aviso ? `<div class="aviso-imovel">⚠️ ${esc(a.aviso)}</div>` : ""}
       ${!ehMoradia(a) ? blocoTerreno(a) : `<div class="parcela">${textoParcela}</div>`}
       ${["casa", "apartamento"].includes(a.tipo) ? `<button class="simular" type="button" data-simular="${Number(a.preco) || 0}">Comparar financiamentos da Caixa</button>` : ""}
