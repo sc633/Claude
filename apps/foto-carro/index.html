@@ -25,6 +25,10 @@ main{max-width:1100px;margin:auto;padding:20px 16px 60px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
 .shot{position:relative;aspect-ratio:4/3;border-radius:18px;background:var(--card);border:2px dashed var(--line);overflow:hidden;display:grid;place-items:center;text-align:center}
 .shot.has{border:0}
+.shot{cursor:pointer;gap:10px;align-content:center}
+.tap{font:700 22px "Barlow Condensed",sans-serif;color:var(--red)}
+@media(max-width:760px){.shot:not(.has){aspect-ratio:auto;min-height:58vh}}
+.shot:focus-within{outline:3px solid var(--red);outline-offset:2px}
 .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .shot svg{width:min(70%,340px);height:auto;color:var(--mute)}
 .scan{position:absolute;inset:0;pointer-events:none;display:none}
@@ -79,15 +83,17 @@ li{margin-bottom:8px}
 <main>
   <div class="hero">
     <div>
-      <div class="shot" id="shot">
+      <label class="shot" id="shot" for="cam" aria-label="Toque para fotografar">
         <svg viewBox="0 0 240 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M20 82h200v-14c0-8-6-12-14-14l-30-6-24-20c-4-3-8-4-13-4H82c-6 0-10 2-14 6L50 48l-20 4c-6 1-10 6-10 12z"/><circle cx="66" cy="86" r="16" fill="var(--card)"/><circle cx="178" cy="86" r="16" fill="var(--card)"/><path d="M72 46l14-14h28v14zM124 46V32h22l18 14z"/></svg>
+        <span class="tap">Toque para fotografar</span>
         <div class="scan"></div>
-      </div>
+      </label>
       <div class="btns">
         <label class="btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar foto<input id="cam" type="file" accept="image/*" capture="environment"></label>
-        <label class="btn alt">Escolher da galeria<input id="gal" type="file" accept="image/*"></label>
+        <label class="btn alt">Analisar fotos da galeria<input id="gal" type="file" accept="image/*" multiple></label>
       </div>
       <p class="status" id="status" role="status">Aponte a câmera para o carro, de frente ou de lado, com a placa visível se possível.</p>
+      <p class="note"><strong>Carro passando rápido?</strong> Fotografe com a câmera do celular pelo atalho da tela de bloqueio. Depois toque em <em>Analisar fotos da galeria</em> e escolha várias de uma vez.</p>
     </div>
     <div class="id" id="idBox">
       <h1>Fotografe um carro</h1>
@@ -283,13 +289,13 @@ async function handleFile(file) {
     $('info').innerHTML = ''; $('plateBox').classList.add('hide');
     $('shot').classList.add('busy');
     setStatus('Identificando o carro…');
-    ident = await sample.json(IDENT_PROMPT, { images: [toBlob(state.photo)], modelTier: 'default' });
+    ident = await sample.json(IDENT_PROMPT, { images: [toBlob(state.photo)], modelTier: 'quick' });
     state.ident = ident;
     renderIdent(ident);
   } catch (e) {
     setStatus(errMsg(e, 'Não consegui analisar a foto.'), true);
   } finally { $('shot').classList.remove('busy'); busy = false; snap(); }
-  if (ident && ident.e_carro) research();
+  if (ident && ident.e_carro) await research();
   else if (ident) setStatus('Nenhum carro reconhecido. Tente outra foto.', true);
 }
 
@@ -324,7 +330,15 @@ function restore() {
 }
 function snap() { window.claude?.hot?.snapshot?.(() => state); }
 
-for (const id of ['cam', 'gal']) $(id).addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+$('cam').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+$('gal').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  for (let i = 0; i < files.length; i++) {
+    if (files.length > 1) setStatus('Analisando foto ' + (i + 1) + ' de ' + files.length + '…');
+    await handleFile(files[i]);
+  }
+  if (files.length > 1) setStatus(files.length + ' fotos analisadas. Veja todas em Carros fotografados.');
+});
 
 function start(data) {
   if (data && data.photo) { state = data; restore(); }
