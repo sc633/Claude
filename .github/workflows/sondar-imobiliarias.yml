@@ -1,0 +1,36 @@
+# TEMPORÁRIO: só no branch de trabalho. Não vai para o padrão.
+name: Sondar
+on:
+  push:
+    branches: [claude/magical-mendel-u847qb]
+    paths: [".github/workflows/sondar-imobiliarias.yml"]
+permissions:
+  contents: read
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: imoveis
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: |
+          python - <<'PY'
+          import re
+          from collections import Counter
+          from buscador.http import Cliente
+          from buscador.fontes import chavesnamao as cnm
+          c = Cliente(pausa_s=2); B = frozenset({403, 429})
+          h = c.get("https://www.chavesnamao.com.br/casas-a-venda/mg-sete-lagoas/", parar_em=B)
+          print("## tipos", sorted(set(re.findall(r"/([a-z-]+-a-venda)/", h)))[:60])
+          for t in ("sitios", "chacaras", "fazendas", "sitios-e-chacaras", "chacaras-e-sitios", "rurais", "imoveis-rurais"):
+              try:
+                  I, n = cnm.extrair(c.get(f"https://www.chavesnamao.com.br/{t}-a-venda/mg-sete-lagoas/", parar_em=B))
+                  print("##", t, n, len(I), Counter(i.tipo for i in I), Counter(i.cidade for i in I).most_common(4), [i.url[-90:] for i in I[:2]])
+              except Exception as e: print("##", t, "ERRO", str(e)[:110])
+          PY
