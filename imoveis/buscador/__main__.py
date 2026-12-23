@@ -9,6 +9,7 @@ import json
 import logging
 import shutil
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -51,6 +52,8 @@ def coletar_tudo(cfg: Config, cliente, debug) -> tuple[list[Imovel], list[dict]]
         imoveis.extend(achados)
         status.append({"fonte": nome, "ok": True, "coletados": len(achados)})
         log.info("%s: %d anúncios coletados", nome, len(achados))
+        log.info("%s: tipos %s, cidades %s", nome, dict(Counter(i.tipo for i in achados)),
+                 dict(Counter(i.cidade for i in achados).most_common(4)))
     return imoveis, status
 
 
