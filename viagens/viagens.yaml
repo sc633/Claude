@@ -1,0 +1,266 @@
+# Viagens saindo de BH. A ordem das categorias é a ordem em que aparecem no site.
+#
+# destaque: id da rota que aparece no topo da página
+# Cada rota é um destino: id, origem, destino, uf, porque (por que ir) e opcoes.
+# paradas e roteiro são opcionais; cada item do roteiro tem titulo e texto.
+# Cada opção:
+#   categoria: aviao, onibus ou trem
+#   nome, saida, chegada, duracao_min, link (https), nota
+#   preco: menor preço conhecido por pessoa, só ida (R$)
+#   preco_fixo: true quando é tarifa de tabela; false quando é "a partir de"
+#   fonte: de onde veio o preço; visto_em: dia em que foi visto
+#   confirmado: true só quando o preço foi lido direto na página de venda
+
+categorias: [aviao, onibus, trem]
+destaque: vitoria
+
+rotas:
+  - id: vitoria
+    origem: Belo Horizonte
+    destino: Vitória
+    uf: ES
+    porque: Um dia inteiro de trem pela serra e pelo Rio Doce até o litoral capixaba.
+    paradas: [Belo Horizonte, Barão de Cocais, Rio Piracicaba, Nova Era, Ipatinga, Governador Valadares, Conselheiro Pena, Resplendor, Aimorés, Baixo Guandu, Colatina, Fundão, Pedro Nolasco]
+    roteiro:
+      - titulo: "Dia 1: o trem"
+        texto: Viagem de dia para ver a serra e o Rio Doce. A chegada em Cariacica é à noite, então deixe o transporte até o hotel combinado.
+      - titulo: "Dia 2: Vila Velha"
+        texto: Morro do Moreno cedo, antes do calor. Depois Convento da Penha, fábrica da Garoto e fim de tarde na Praia da Costa.
+      - titulo: "Dia 3: Vitória"
+        texto: Centro histórico de manhã, moqueca capixaba no almoço na Ilha das Caieiras e praia na Curva da Jurema ou na Ilha do Boi.
+      - titulo: "Dia 4: a volta"
+        texto: Trem de manhã para BH, ou avião se quiser ganhar o dia.
+    opcoes:
+      - categoria: trem
+        nome: Classe econômica
+        saida: Estação de Belo Horizonte, entre 7h e 7h30
+        chegada: Estação Pedro Nolasco, em Cariacica, por volta de 20h30
+        duracao_min: 780
+        preco: 87
+        preco_fixo: true
+        link: https://tremdepassageiros.vale.com/
+        fonte: tabela da Vale citada na imprensa
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O trem para em Cariacica, cidade vizinha. Falta o transporte até Vitória. A Vale trocou o sistema de venda em novembro de 2026 e pede cadastro novo. Em dezembro há também trem noturno, com saída de BH às 19h.
+      - categoria: trem
+        nome: Classe executiva
+        saida: Estação de Belo Horizonte, entre 7h e 7h30
+        chegada: Estação Pedro Nolasco, em Cariacica, por volta de 20h30
+        duracao_min: 780
+        preco: 125
+        preco_fixo: true
+        link: https://tremdepassageiros.vale.com/
+        fonte: tabela da Vale citada na imprensa
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O trem para em Cariacica, cidade vizinha. Falta o transporte até Vitória. A Vale trocou o sistema de venda em novembro de 2026 e pede cadastro novo. Em dezembro há também trem noturno, com saída de BH às 19h.
+
+  - id: balneario
+    origem: Belo Horizonte
+    destino: Balneário Camboriú
+    uf: SC
+    porque: Praia urbana, vida noturna e parques, com o Beto Carrero World por perto.
+    opcoes:
+      - categoria: aviao
+        nome: Voo até Navegantes
+        saida: Confins (CNF)
+        chegada: Navegantes (NVT)
+        duracao_min: 120
+        preco: 244
+        preco_fixo: false
+        link: https://www.google.com/travel/flights?q=voos%20de%20CNF%20para%20NVT
+        fonte: Momondo
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O tempo é do voo direto. Falta o transporte de Navegantes até Balneário.
+
+  - id: gramado
+    origem: Belo Horizonte
+    destino: Gramado e Canela
+    uf: RS
+    porque: Serra gaúcha, frio, chocolate e a Cascata do Caracol.
+    opcoes:
+      - categoria: aviao
+        nome: Voo até Porto Alegre
+        saida: Confins (CNF)
+        chegada: Porto Alegre (POA)
+        duracao_min: 137
+        preco: 218
+        preco_fixo: false
+        link: https://www.google.com/travel/flights?q=voos%20de%20CNF%20para%20POA
+        fonte: Azul
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O tempo é do voo direto. Falta subir a serra de ônibus, transfer ou carro.
+
+  - id: porto-seguro
+    origem: Belo Horizonte
+    destino: Porto Seguro
+    uf: BA
+    porque: Praias da Costa do Descobrimento, com Arraial d'Ajuda e Trancoso ao lado.
+    opcoes:
+      - categoria: aviao
+        nome: Voo direto
+        saida: Confins (CNF)
+        chegada: Porto Seguro (BPS)
+        duracao_min: 76
+        preco: 269
+        preco_fixo: false
+        link: https://www.google.com/travel/flights?q=voos%20de%20CNF%20para%20BPS
+        fonte: Kayak
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O tempo é do voo direto.
+
+  - id: inhotim
+    origem: Belo Horizonte
+    destino: Inhotim, em Brumadinho
+    uf: MG
+    porque: Arte contemporânea a céu aberto no meio de um jardim botânico. Bom para bate e volta.
+    opcoes:
+      - categoria: onibus
+        nome: Buser
+        saida: Expominas
+        chegada: Inhotim
+        duracao_min: 75
+        preco: 39.90
+        preco_fixo: false
+        link: https://www.buser.com.br/onibus/belo-horizonte-mg/inhotim-brumadinho-mg
+        fonte: Buser
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O ingresso do Inhotim é à parte. Veja os dias em que o museu abre.
+
+  - id: ouro-preto
+    origem: Belo Horizonte
+    destino: Ouro Preto
+    uf: MG
+    porque: Igrejas barrocas, ladeiras e minas de ouro. Mariana fica ao lado.
+    opcoes:
+      - categoria: onibus
+        nome: Pássaro Verde
+        saida: Belo Horizonte
+        chegada: Ouro Preto
+        duracao_min: 150
+        preco: 65.48
+        preco_fixo: false
+        link: https://deonibus.com/passagens-de-onibus/belo-horizonte-mg-todos-para-ouro-preto-mg-todos
+        fonte: DeÔnibus
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O preço ainda tem taxa. Dá para ir e voltar no mesmo dia, mas dormir lá rende mais.
+
+  - id: serra-do-cipo
+    origem: Belo Horizonte
+    destino: Serra do Cipó
+    uf: MG
+    porque: Cachoeiras e trilhas a cerca de 100 km de BH.
+    opcoes:
+      - categoria: onibus
+        nome: Ônibus de linha
+        saida: Belo Horizonte
+        chegada: Serra do Cipó
+        duracao_min: 150
+        preco: 49.43
+        preco_fixo: false
+        link: https://www.buson.com.br/passagem-de-onibus/belo-horizonte-mg/serra-do-cipo-mg
+        fonte: Buson
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: As cachoeiras ficam espalhadas. Veja como vai circular por lá.
+
+  - id: tiradentes
+    origem: Belo Horizonte
+    destino: São João del-Rei e Tiradentes
+    uf: MG
+    porque: Centro histórico charmoso e boa comida. As duas cidades são vizinhas.
+    opcoes:
+      - categoria: onibus
+        nome: Ônibus de linha
+        saida: Belo Horizonte
+        chegada: São João del-Rei
+        duracao_min: 263
+        preco: 109
+        preco_fixo: false
+        link: https://www.buser.com.br/onibus/belo-horizonte-mg/sao-joao-del-rei-mg
+        fonte: Buson e Omio
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: De São João del-Rei a Tiradentes é um trecho curto, pago à parte. O botão abre a Buser, que pode ter outro preço.
+
+  - id: capitolio
+    origem: Belo Horizonte
+    destino: Capitólio
+    uf: MG
+    porque: Cânions e passeio de lancha no Lago de Furnas.
+    opcoes:
+      - categoria: onibus
+        nome: Buser
+        saida: Belo Horizonte
+        chegada: Capitólio
+        duracao_min: 270
+        preco: 66.90
+        preco_fixo: false
+        link: https://www.buser.com.br/onibus/belo-horizonte-mg/capitolio-mg
+        fonte: Buser
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O passeio de lancha é à parte.
+
+  - id: diamantina
+    origem: Belo Horizonte
+    destino: Diamantina
+    uf: MG
+    porque: Cidade histórica no alto do Jequitinhonha, terra de JK.
+    opcoes:
+      - categoria: onibus
+        nome: Ônibus de linha
+        saida: Belo Horizonte
+        chegada: Diamantina
+        duracao_min: 345
+        preco: 120.02
+        preco_fixo: false
+        link: https://www.buson.com.br/passagem-de-onibus/belo-horizonte-mg/diamantina-mg
+        fonte: Buson
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: Pelo tempo de estrada, vale um fim de semana inteiro.
+
+  - id: rio
+    origem: Belo Horizonte
+    destino: Rio de Janeiro
+    uf: RJ
+    porque: Praia, Cristo e Pão de Açúcar. Dá para viajar de noite e chegar de manhã.
+    opcoes:
+      - categoria: onibus
+        nome: Útil ou Cometa
+        saida: Belo Horizonte
+        chegada: Rio de Janeiro
+        duracao_min: 458
+        preco: 81
+        preco_fixo: false
+        link: https://www.buser.com.br/onibus/belo-horizonte-mg/rio-de-janeiro-rj
+        fonte: Omio
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O botão abre a Buser, que pode ter outro preço.
+
+  - id: sao-paulo
+    origem: Belo Horizonte
+    destino: São Paulo
+    uf: SP
+    porque: Museus, shows, compras e comida do mundo todo.
+    opcoes:
+      - categoria: onibus
+        nome: Várias viações
+        saida: Belo Horizonte
+        chegada: São Paulo
+        duracao_min: 540
+        preco: 105.22
+        preco_fixo: false
+        link: https://www.buser.com.br/onibus/belo-horizonte-mg/sao-paulo-sp
+        fonte: DeÔnibus
+        visto_em: 2026-12-23
+        confirmado: false
+        nota: O preço ainda tem taxa. O botão abre a Buser, que pode ter outro preço.

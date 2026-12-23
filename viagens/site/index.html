@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viagens saindo de BH</title>
+<meta name="claude:search" content="Guia de viagens saindo de Belo Horizonte. Destaca o trem até Vitória e lista destinos de avião e de ônibus com preço, tempo e motivo para ir, com filtros de categoria, preço máximo e tempo máximo. Visual de cartaz de viagem com trem, serra e mar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c2230);--ink:light-dark(#0d2b3e,#eef7fa);--mute:light-dark(#4d6675,#a5c0cd);--line:light-dark(#cfdde4,#28465a);--mar:light-dark(#00708a,#5fd0e6);--soft:light-dark(#e3f4f7,#143548);--sol:light-dark(#c63d1e,#ff9474);--btn:#c63d1e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.pad{padding-inline:max(5vw,16px)}.wrap{max-width:1100px;margin:auto}
+header{background:#8fd6e4;color:#0d2b3e;position:relative}
+header .wrap{padding-block:28px 0}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;font-weight:700}
+header p{font-size:18px;margin-top:8px;max-width:46ch}
+#ir{margin-top:14px;background:#0d2b3e;color:#fff;border:0}#ir[hidden]{display:none}
+header svg{display:block;width:100%;height:clamp(190px,34vw,360px)}
+.filtros{display:grid;gap:18px;padding-block:22px;border-bottom:1px solid var(--line)}
+.abas{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px Outfit,system-ui,sans-serif;min-height:46px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.linha{display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end}
+label{display:grid;gap:4px;font-weight:500;flex:1 1 240px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--sol)}
+select{font:500 16px Outfit,system-ui,sans-serif;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:inherit;padding:0 12px}
+.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+section{padding-block:30px;border-bottom:1px solid var(--line)}
+h2{font-size:28px;line-height:1.1;display:flex;align-items:center;gap:12px;font-weight:700}
+h2 .i{width:38px;height:38px;color:var(--mar)}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;padding-block:20px;align-items:start}
+li+li{border-top:1px solid var(--line)}
+h3{font-size:20px;line-height:1.2;font-weight:600}
+.trajeto,.nota,.fonte{color:var(--mute);font-size:16px}.fonte{font-size:14px}
+.preco{text-align:right}.preco b{display:block;font-size:34px;line-height:1;font-weight:700}.preco span{font-size:14px;color:var(--mute)}
+.tempo{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center;font-weight:600}
+.tempo i{display:block;height:10px;border-radius:5px;background:var(--mar)}.tempo div{background:var(--soft);border-radius:5px}
+.pe{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.pe a{background:var(--btn);color:#fff;text-decoration:none;font-weight:600;min-height:46px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center}
+.mapa{display:flex;flex-wrap:wrap;gap:4px 18px;grid-column:1/-1}.mapa a{color:var(--mar);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.extra{background:var(--soft);border-radius:16px;padding:22px;margin-top:12px;display:grid;gap:22px}.extra h4{margin:0 0 4px;font-size:18px}
+.paradas{display:flex;flex-wrap:wrap;gap:4px 8px}.paradas span+span::before{content:"→";margin-right:8px;color:var(--mar)}
+.dias{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+.vazio{padding-block:32px}
+footer{padding-block:26px 44px;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<div class="pad"><div class="wrap"><h1>Viagens saindo de BH</h1><p id="resumo">Carregando as opções…</p><button type="button" id="ir" hidden>Ver essa viagem</button></div></div>
+<svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Trem atravessando a serra em direção ao mar">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd6e4"/><stop offset="1" stop-color="#fbe3b5"/></linearGradient><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1fa3b8"/><stop offset="1" stop-color="#00708a"/></linearGradient></defs>
+<path fill="url(#g)" d="M0 0h1200v360H0z"/><circle cx="800" cy="150" r="58" fill="#ff8a5c"/>
+<path fill="url(#m)" d="M560 208h640v152H560z"/><path stroke="#c9f0f3" stroke-width="4" stroke-linecap="round" d="M745 226h110M770 244h64M960 232h70M1040 252h90"/>
+<path fill="#6fb3b0" d="M0 150C90 90 150 70 230 120s120-10 200 20 130 70 240 82H0z"/>
+<path fill="#3f8f8c" d="M0 200c80-60 170-60 260-20s180 0 260 30 120 30 180 34v116H0z"/>
+<path fill="#1d6a6d" d="M0 262c200-30 420-10 640 4s380 0 560 14v80H0z"/>
+<path stroke="#0d2b3e" stroke-width="5" d="M0 300h1200"/><path fill="#0d2b3e" d="M0 303h1200v57H0z"/>
+<g><path fill="#c63d1e" d="M700 240h118c30 0 52 26 58 54H700z"/><path fill="#a02e14" d="M700 276h170l6 18H700z"/><path fill="#d9f3f6" d="M800 250h18c16 0 28 10 35 22h-53z"/><path fill="#d9f3f6" d="M714 250h28v20h-28zM754 250h28v20h-28z"/>
+<g id="v"><path fill="#f4efe2" d="M530 240h162v54H530z"/><path fill="#c63d1e" d="M530 276h162v18H530z"/><path fill="#2a5a70" d="M544 250h28v18h-28zM582 250h28v18h-28zM620 250h28v18h-28zM658 250h22v18h-22z"/></g><use href="#v" x="-170"/><use href="#v" x="-340"/><use href="#v" x="-510"/></g>
+</svg>
+</header>
+<main>
+<div class="pad"><div class="wrap filtros">
+<div class="abas" id="abas" role="group" aria-label="Categoria"></div>
+<div class="linha"><label for="teto"><span>Preço máximo: <output id="valor" for="teto"></output></span><input type="range" id="teto" step="10"></label>
+<label for="tempo">Tempo máximo<select id="tempo"><option value="9999">Qualquer tempo</option><option value="180">Até 3 horas</option><option value="300">Até 5 horas</option><option value="480">Até 8 horas</option><option value="600">Até 10 horas</option></select></label>
+<label for="ordem">Ordenar por<select id="ordem"><option value="preco">Menor preço</option><option value="duracao_min">Menor tempo</option></select></label></div>
+</div></div>
+<div class="pad"><div class="wrap" id="lista" aria-live="polite"></div></div>
+</main>
+<footer class="pad"><div class="wrap"><p>Preços por pessoa, só ida, vistos em páginas de comparação e ainda não conferidos na venda. Confira o valor final no site de venda antes de comprar.</p><p id="gerado"></p></div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const link=u=>/^https:\/\//.test(u||"")?esc(u):"#";
+const brl=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const dia=s=>String(s).split("-").reverse().join("/");
+const tempo=m=>`${Math.floor(m/60)}h${m%60?String(m%60).padStart(2,"0"):""}`;
+const icone=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const CAT={
+ aviao:["Avião",icone('<path d="M10.5 13.5 3 11l1.5-1.5 7 .5 4.6-4.6c1-1 2.8-1.500 3.400-.9s.1 2.400-.9 3.400L14 12.500l.5 7L13 21z"/><path d="m8 15-3 .5L8.500 19 9 16"/>')],
+ onibus:["Ônibus",icone('<rect x="4" y="4" width="16" height="14" rx="2.500"/><path d="M4 12h16M12 4v8M7 18v2M17 18v2M7.500 15h.01M16.500 15h.01"/>')],
+ trem:["Trem",icone('<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 11h14M9.500 6h5M8.500 14h.01M15.500 14h.01M8.500 17 6 21M15.500 17l2.500 4M7.500 19h9"/>')]};
+let dados,opcoes,cat="todas",maior=1;
+
+function opcao(o){
+ return `<li><div><h3>${esc(o.destino)}</h3><p>${esc(o.porque)}</p><p class="trajeto">${esc(o.nome)}: ${esc(o.saida)} → ${esc(o.chegada)}</p></div>
+<div class="preco"><span>${o.preco_fixo?"tarifa":"a partir de"}</span><b>${brl(o.preco)}</b></div>
+<div class="tempo"><div><i style="width:${Math.max(3,o.duracao_min/maior*100)}%"></i></div>${tempo(o.duracao_min)}</div>
+<p class="nota" style="grid-column:1/-1">${esc(o.nota)}</p>
+<div class="mapa"><a href="${mapa(o,"restaurantes")}" target="_blank" rel="noopener">Restaurantes no mapa</a><a href="${mapa(o,"hospedagem")}" target="_blank" rel="noopener">Hospedagem no mapa</a></div>
+<div class="pe"><span class="fonte">${o.confirmado?"Conferido":"A confirmar"}. Fonte: ${esc(o.fonte)}, ${dia(o.visto_em)}</span><a href="${link(o.link)}" target="_blank" rel="noopener">Ver no site</a></div></li>`;
+}
+const mapa=(o,q)=>`https://www.google.com/maps/search/${encodeURIComponent(q+" em "+o.destino+" "+o.uf)}`;
+function extra(r){
+ return `<div class="extra">${r.paradas.length?`<div><h4>Principais paradas</h4><p class="paradas">${r.paradas.map(p=>`<span>${esc(p)}</span>`).join("")}</p></div>`:""}
+${r.roteiro.length?`<div class="dias">${r.roteiro.map(d=>`<div><h4>${esc(d.titulo)}</h4><p>${esc(d.texto)}</p></div>`).join("")}</div>`:""}</div>`;
+}
+function desenhar(){
+ const teto=+$("teto").value,limite=+$("tempo").value,ordem=$("ordem").value;
+ $("valor").textContent=brl(teto);
+ $("abas").innerHTML=["todas",...dados.categorias].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${CAT[c]?CAT[c][1]+CAT[c][0]:"Todas"}</button>`).join("");
+ const html=dados.categorias.filter(c=>cat==="todas"||c===cat).map(c=>{
+  const os=opcoes.filter(o=>o.categoria===c&&o.preco<=teto&&o.duracao_min<=limite).sort((a,b)=>a[ordem]-b[ordem]);
+  return os.length?`<section><h2>${CAT[c][1]}${CAT[c][0]}</h2><ul>${os.map(opcao).join("")}</ul>${dados.rotas.filter(r=>(r.paradas.length||r.roteiro.length)&&os.some(o=>o.rota===r.id)).map(extra).join("")}</section>`:"";
+ }).join("");
+ $("lista").innerHTML=html||'<p class="vazio">Nenhuma viagem com esses filtros. Aumente o preço ou o tempo máximo para ver mais.</p>';
+}
+function iniciar(d){
+ dados=d;opcoes=d.rotas.flatMap(r=>r.opcoes.map(o=>({...o,rota:r.id,destino:r.destino,uf:r.uf,porque:r.porque})));
+ const precos=opcoes.map(o=>o.preco),topo=d.rotas.find(r=>r.id===d.destaque),o=topo.opcoes.reduce((a,b)=>b.preco<a.preco?b:a);
+ maior=Math.max(...opcoes.map(o=>o.duracao_min));
+ $("resumo").textContent=`Próxima da lista: ${CAT[o.categoria][0].toLowerCase()} até ${topo.destino}, ${brl(o.preco)} e ${tempo(o.duracao_min)} de viagem.`;
+ $("ir").hidden=false;$("ir").onclick=()=>{cat=o.categoria;$("teto").value=$("teto").max;$("tempo").value="9999";desenhar();$("abas").scrollIntoView()};
+ const t=$("teto");t.min=Math.floor(Math.min(...precos)/10)*10;t.max=Math.ceil(Math.max(...precos)/10)*10;t.value=t.max;
+ $("gerado").textContent=`Página gerada em ${dia(d.gerado_em.slice(0,10))}.`;
+ t.oninput=desenhar;$("ordem").onchange=$("tempo").onchange=desenhar;
+ $("abas").onclick=e=>{const b=e.target.closest("button");if(!b)return;cat=b.dataset.c;desenhar();$("abas").querySelector(`[data-c="${cat}"]`).focus()};
+ desenhar();
+}
+fetch("viagens.json").then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()}).then(iniciar)
+ .catch(e=>{$("resumo").textContent="Não consegui carregar as opções. Recarregue a página em instantes.";console.error(e)});
+}
+</script>
+</body>
+</html>

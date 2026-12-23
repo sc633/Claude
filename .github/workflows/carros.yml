@@ -12,6 +12,7 @@ on:
       - "carros/**"
       - "imoveis/**"
       - "desejos/**"
+      - "viagens/**"
       - ".github/workflows/carros.yml"
 
 permissions:
@@ -39,6 +40,7 @@ jobs:
             carros/requirements-dev.txt
             imoveis/requirements-dev.txt
             desejos/requirements-dev.txt
+            viagens/requirements-dev.txt
 
       - name: Instalar dependências
         run: pip install -r requirements-dev.txt
@@ -216,6 +218,24 @@ jobs:
           path: desejos/_debug
           retention-days: 7
           if-no-files-found: ignore
+
+      # Viagens: publicado em /viagens/. Se falhar, não derruba as outras páginas.
+      - name: Gerar guia de viagens
+        id: viagens
+        continue-on-error: true
+        working-directory: viagens
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q
+          python -m buscador --config viagens.yaml --saida ../carros/_site/viagens
+
+      - name: Viagens falhou, mantém a página anterior
+        if: steps.viagens.outcome == 'failure'
+        run: |
+          mkdir -p _site/viagens
+          cp -r ../viagens/site/. _site/viagens/
+          curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/viagens/viagens.json" \
+            -o _site/viagens/viagens.json || echo "Sem guia anterior de viagens"
 
       - uses: actions/upload-pages-artifact@v3
         with:
