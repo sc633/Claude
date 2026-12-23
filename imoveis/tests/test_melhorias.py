@@ -162,3 +162,9 @@ def test_config_do_site_busca_terrenos():
     assert set(cfg.tipos) == {"casa", "apartamento", "terreno", "rural"}
     lote = _lote(quartos=0, bairro="Boa Vista")
     assert filtros.favorito_de(lote, cfg.favoritos) == "Terreno perto do centro"
+
+
+def test_area_da_casa_no_sitio_nao_vale_como_area_do_terreno():
+    cfg = config_base(tipos=["rural"], preco_max=600000)
+    casa, sitio = filtros.aplicar([_im(id="1", area=150).com(tipo="rural"), _im(id="2", area=1440).com(tipo="rural")], cfg)
+    assert casa.area is None and sitio.area == 1440

@@ -121,8 +121,8 @@ def juntar_repetidos(imoveis: Iterable[Imovel]) -> list[Imovel]:
 AREA_MAX = {"apartamento": 1000, "casa": 10000, "comercial": 50000, "terreno": 1_000_000}
 
 
-# Abaixo disso, num terreno, é a medida da frente ("12") e não a área.
-AREA_MIN = {"terreno": 50}
+# Abaixo disso, num terreno é a medida da frente ("12"); num sítio, a área da casa.
+AREA_MIN = {"terreno": 50, "rural": 500}
 # Condomínio (mensal) e IPTU acima disso são outro valor digitado no campo errado.
 CUSTO_MAX = 10000
 CUSTO_MAX_FRACAO_PRECO = 0.02

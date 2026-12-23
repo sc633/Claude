@@ -419,7 +419,7 @@ function ordenar(lista) {
 
 // Terreno e sítio: o que se compara é o preço por m². As linhas da aba Financiamento não servem para eles.
 function blocoTerreno(a) {
-  if (!a.preco_m2) return `<div class="parcela"><span>Área não informada no anúncio</span></div>`;
+  if (!a.preco_m2) return `<div class="parcela"><span>Área do terreno não informada</span></div>`;
   const comparacao = a.m2_referencia && a.abaixo_pct <= SUSPEITO_ACIMA
     ? `<span>média ${a.referencia === "bairro" ? "no bairro" : "na cidade"}: ${brl.format(a.m2_referencia)}/m²</span>` : "";
   // Sítio é medido em hectares (1 ha = 10.000 m²).
