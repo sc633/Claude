@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
-from . import buscape, comparar, historico
+from . import buscape, comparar, historico, kabum
 from .config import Config, Desejo, carregar
 from .http import Cliente
 
@@ -32,22 +32,57 @@ def _gravador_debug(pasta: Path | None):
     return gravar
 
 
+COMPARADORES = ("buscape", "zoom")  # mesma empresa: o Zoom só entra se o Buscapé falhar
+
+
+def _tentar(fonte: str, buscar, desejo: Desejo, status: dict) -> list[buscape.Oferta] | None:
+    registro = status.setdefault(fonte, {"fonte": fonte, "ok": 0, "falhas": 0, "erro": ""})
+    try:
+        achadas = buscar()
+    except Exception as erro:
+        log.warning("%s falhou para '%s': %s", fonte, desejo.nome, erro)
+        registro["falhas"] += 1
+        registro["erro"] = str(erro)[:300]
+        return None
+    registro["ok"] += 1
+    log.info("%s: %d resultados para '%s'", fonte, len(achadas), desejo.nome)
+    return achadas
+
+
 def coletar(desejo: Desejo, cfg: Config, cliente, debug, status: dict) -> list[buscape.Oferta] | None:
-    """Ofertas do desejo na primeira fonte que responder. None se todas falharam."""
-    for fonte in cfg.fontes:
-        registro = status.setdefault(fonte, {"fonte": fonte, "ok": 0, "falhas": 0, "erro": ""})
-        try:
-            achadas = buscape.buscar(cliente, desejo.busca, fonte, debug)
-        except Exception as erro:
-            log.warning("%s falhou para '%s': %s", fonte, desejo.nome, erro)
-            registro["falhas"] += 1
-            registro["erro"] = str(erro)[:300]
-            continue
-        registro["ok"] += 1
-        escolhidas = comparar.escolher(desejo, achadas, cfg.ofertas_por_desejo)
-        log.info("%s: %d resultados, %d combinam com '%s'", fonte, len(achadas), len(escolhidas), desejo.nome)
-        return escolhidas
-    return None
+    """Ofertas de todas as fontes, pelo custo-benefício. None se todas falharam."""
+    achadas: list[buscape.Oferta] = []
+    respondeu = False
+    for termos in (desejo.busca, *desejo.mais_buscas):
+        for fonte in [f for f in cfg.fontes if f in COMPARADORES]:
+            resultado = _tentar(fonte, lambda f=fonte, t=termos: buscape.buscar_tudo(cliente, t, f, debug), desejo, status)
+            if resultado is not None:
+                achadas += resultado
+                respondeu = True
+                break
+        if "kabum" in cfg.fontes:
+            resultado = _tentar("kabum", lambda t=termos: kabum.buscar(cliente, t, debug), desejo, status)
+            if resultado is not None:
+                achadas += resultado
+                respondeu = True
+    if not respondeu:
+        return None
+    escolhidas = comparar.escolher(desejo, achadas, cfg.ofertas_por_desejo)
+    lojas = len({o.loja for o in escolhidas})
+    log.info("'%s': %d ofertas em %d lojas", desejo.nome, len(escolhidas), lojas)
+    return escolhidas
+
+
+def _oferta_dict(desejo: Desejo, oferta: buscape.Oferta) -> dict:
+    qtd = comparar.unidades(desejo, oferta.nome)
+    return {**oferta.para_dict(), "unidades": qtd, "preco_unidade": round(oferta.preco / qtd, 2) if qtd else None}
+
+
+def _custo(desejo: Desejo, oferta: dict) -> tuple:
+    """Mesma ordem de comparar.chave_custo, para dicts (o link do dono entra na disputa)."""
+    if desejo.conta:
+        return (0, oferta["preco_unidade"], oferta["preco"]) if oferta.get("preco_unidade") else (1, oferta["preco"], oferta["preco"])
+    return (0, oferta["preco"], oferta["preco"])
 
 
 REGRA_OFERTAS = "mesmo-produto"
@@ -68,8 +103,10 @@ def _principal_do_link(desejo: Desejo) -> dict | None:
     """Produto exclusivo: o preço principal é o do link do dono, quando ele informou."""
     if desejo.preco_link is None or not desejo.link:
         return None
+    qtd = desejo.unidades_link
     return {"nome": desejo.nome, "preco": desejo.preco_link, "loja": loja_do_link(desejo.link),
-            "link": desejo.link, "foto": desejo.foto, "fonte": "link"}
+            "link": desejo.link, "foto": desejo.foto, "fonte": "link", "unidades": qtd,
+            "preco_unidade": round(desejo.preco_link / qtd, 2) if qtd else None}
 
 
 def montar_desejo(desejo: Desejo, ofertas: list[buscape.Oferta] | None, antes: dict, hoje: str, agora: str) -> dict:
@@ -77,12 +114,12 @@ def montar_desejo(desejo: Desejo, ofertas: list[buscape.Oferta] | None, antes: d
         lista = antes.get("ofertas") or []
         atualizado = antes.get("atualizado_em") or ""
     else:
-        lista = [o.para_dict() for o in ofertas]
+        lista = [_oferta_dict(desejo, o) for o in ofertas]
         atualizado = agora
-    # Só entram ofertas do mesmo produto (comparar.combina); o link do dono concorre com elas.
+    # O link do dono concorre com as ofertas; vence o melhor custo-benefício.
     do_link = _principal_do_link(desejo)
     candidatos = ([do_link] if do_link else []) + lista
-    melhor = min(candidatos, key=lambda o: o["preco"]) if candidatos else None
+    melhor = min(candidatos, key=lambda o: _custo(desejo, o)) if candidatos else None
     # Se a busca falhou, oferta antiga não vira ponto novo no histórico.
     preco = melhor["preco"] if melhor and (ofertas is not None or melhor is do_link) else None
     # Histórico de antes da regra "mesmo produto" (23/12/2026) misturava parecidos: recomeça.
@@ -94,6 +131,8 @@ def montar_desejo(desejo: Desejo, ofertas: list[buscape.Oferta] | None, antes: d
         "exclusivo": desejo.exclusivo,
         "loja_link": loja_do_link(desejo.link) if desejo.link else "",
         "grupo": desejo.grupo,
+        "parecidos": desejo.parecidos,
+        "unidade_nome": desejo.unidade_nome,
         "id": desejo.id,
         "nome": desejo.nome,
         "categoria": desejo.categoria,

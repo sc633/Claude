@@ -9,7 +9,7 @@ from pathlib import Path
 import yaml
 
 PRIORIDADES = {"alta": 1, "media": 2, "média": 2, "baixa": 3}
-FONTES_VALIDAS = ("buscape", "zoom")
+FONTES_VALIDAS = ("buscape", "zoom", "kabum")
 
 
 class ConfigInvalida(ValueError):
@@ -68,6 +68,16 @@ class Desejo:
     preco_link: float | None = None
     # Desejos com o mesmo grupo são opções de uma compra só (ex.: "Garmin 55 ou 165").
     grupo: str = ""
+    # Custo-benefício (pedido em 23/12/2026): aceita produtos parecidos e ordena pelo preço por
+    # unidade. `conta` são as palavras da unidade ("cavidades", "picoles"); `vezes`, as que
+    # multiplicam ("formas", "kit"). Ex.: "kit 3 formas de 4 cavidades" = 12 picolés.
+    # Buscas extras: cada busca do Buscapé traz resultados diferentes; juntar acha mais opções.
+    mais_buscas: tuple[str, ...] = ()
+    parecidos: bool = False
+    conta: tuple[str, ...] = ()
+    vezes: tuple[str, ...] = ()
+    unidade_nome: str = ""
+    unidades_link: int | None = None
 
 
 @dataclass(frozen=True)
@@ -106,6 +116,12 @@ def _desejo(bruto: dict) -> Desejo:
         exclusivo=bool(bruto.get("exclusivo", False)),
         preco_link=_numero(bruto.get("preco_link"), "preco_link", nome),
         grupo=str(bruto.get("grupo") or "").strip(),
+        mais_buscas=tuple(str(b).strip() for b in (bruto.get("mais_buscas") or []) if str(b).strip()),
+        parecidos=bool(bruto.get("parecidos", False)),
+        conta=_lista(bruto.get("conta")),
+        vezes=_lista(bruto.get("vezes")),
+        unidade_nome=str(bruto.get("unidade_nome") or "").strip(),
+        unidades_link=int(bruto["unidades_link"]) if bruto.get("unidades_link") else None,
     )
 
 
