@@ -19,23 +19,17 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Busca sem a OLX, para nao pesar nela
-        run: |
+      - run: |
           python - <<'PY'
-          import json, logging
-          from collections import Counter
-          from datetime import datetime
-          from pathlib import Path
-          logging.basicConfig(level=logging.INFO)
-          from buscador import __main__ as app, config
+          import re
           from buscador.http import Cliente
-          cfg = config.carregar("config.yaml"); cfg.fontes["olx"]["ativo"] = False
-          d = app.executar(cfg, Path("_t"), None, Cliente(), lambda *_: None, datetime.now(app.FUSO))
-          T = [a for a in d["anuncios"] if a["tipo"] == "terreno"]
-          print("## total", len(d["anuncios"]), "terrenos", len(T), Counter(a["fonte"] for a in T), "sem area", sum(not a["area"] for a in T), "sem foto", sum(not a["foto"] for a in T))
-          print("## fav", Counter(a["favorito"] for a in T)); print("## bairros", Counter(a["bairro"] for a in T).most_common(12))
-          print("## vend", Counter(a["vendedor"] for a in T if a["fonte"] == "imobiliarias"))
-          print("## abaixo", sum(1 for a in T if (a["abaixo_pct"] or 0) >= 20 and a["abaixo_pct"] <= 60), "suspeitos", sum(1 for a in T if (a["abaixo_pct"] or 0) > 60), "avisos", sum(bool(a["aviso"]) for a in T))
-          for a in T[:12]: print("##", a["fonte"], a["preco"], a["area"], a["preco_m2"], a["m2_referencia"], a["referencia"], a["bairro"], "|", a["titulo"][:45])
-          for a in T: print("DADO " + json.dumps({k: a[k] for k in ("fonte","id","titulo","preco","url","tipo","cidade","bairro","area","vendedor","tipo_vendedor","favorito","aviso","preco_m2","m2_referencia","referencia","abaixo_pct")}, ensure_ascii=False))
+          c = Cliente(pausa_s=2); B = frozenset({403, 429})
+          for u in ("https://www.bemquererimoveis.com.br/secao/venda/lote", "https://www.bemquererimoveis.com.br/secao/venda/terreno"):
+              try: h = c.get(u, parar_em=B)
+              except Exception as e: print("##", u, str(e)[:120]); continue
+              L = list(dict.fromkeys(re.findall(r'href="([^"]*/detalhes-imovel/[^"]*)"', h))); print("##", u, len(h), len(L), L[:3])
+              for l in L[:1]:
+                  d = c.get("https://www.bemquererimoveis.com.br" + l if l.startswith("/") else l, parar_em=B)
+                  for b in re.findall(r'<script[^>]*ld.json[^>]*>(.*?)</script>', d, re.S): print("## LD", " ".join(b.split())[:300], "...", " ".join(b.split())[-600:])
+                  print("## preco", re.findall(r"Valor de venda.{0,90}", d)[:1], "area", re.findall(r".{0,60}m²", d)[:4])
           PY
