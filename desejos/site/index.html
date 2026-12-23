@@ -2,112 +2,114 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0f13">
 <title>Meus desejos</title>
-<meta name="description" content="Lista de desejos de compra com fotos e o menor preço encontrado, atualizado 3 vezes por dia.">
+<meta name="description" content="Vitrine da minha lista de desejos de compra, com foto, preço e as lojas que vendem o mesmo produto.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#15131c);--soft:light-dark(#f4f2fb,#1f1c2a);--ink:light-dark(#1d1b26,#f3f1fa);--mute:light-dark(#6c6880,#a9a4bd);
---line:light-dark(#e7e4f2,#2d2a3b);--vio:light-dark(#5b3df5,#9d8bff);--lila:light-dark(#efeaff,#241d45);--down:light-dark(#0b8a4c,#4fd18e);--up:light-dark(#c2362b,#ff8a7f)}
+:root{color-scheme:dark;--bg:#0e0f13;--s1:#17181e;--s2:#21232c;--ink:#f4f4f6;--mute:#9b9daa;--line:#2b2d38;--azul:#5aa9ff;--verde:#34d399;--alvo:#fbbf24}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p{margin:0}
-img{max-width:100%;display:block}
+img{display:block;max-width:100%}
 a{color:inherit}
-.pad{padding-inline:max(5vw,16px)}
-.wrap{max-width:1180px;margin:0 auto}
-button,.btn{font:600 15px "Plus Jakarta Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
-.cheio{background:var(--vio);color:#fff}
-.vazio{background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
-:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
-.topo{background:var(--lila);padding-block:22px 34px}
-.barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px}
-.marca{font-weight:800;font-size:20px}
-.att{font-size:14px;color:var(--mute)}
-.heroi{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
-.heroi .foto{background:#fff;border-radius:28px;aspect-ratio:1;display:grid;place-items:center;padding:8%;overflow:hidden}
-.heroi .foto img{width:100%;height:100%;object-fit:contain}
-.kicker{font-weight:600;color:var(--vio);margin-bottom:10px}
-.heroi h1{font-size:clamp(28px,4.2vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
-.valor{font-size:clamp(40px,6vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:20px}
-.onde{color:var(--mute);margin-top:8px}
-.selos{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.selos:empty{display:none}
-.selo{font-size:14px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--bg)}
-.selo.desce{color:var(--down)}.selo.sobe{color:var(--up)}.selo.alvo{background:var(--down);color:#fff}
-.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.linha{width:100%;height:56px;margin-top:20px;display:block}
-.resumo{display:flex;gap:clamp(18px,5vw,64px);flex-wrap:wrap;padding-block:26px 6px}
-.resumo b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em}
-.resumo span{color:var(--mute);font-size:14px}
-.filtros{display:flex;gap:8px;overflow-x:auto;padding-block:18px;position:sticky;top:0;background:var(--bg);z-index:2;scrollbar-width:none}
-.filtros button{flex:none;min-height:40px;background:var(--soft);color:var(--ink);font-weight:500}
-.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.busca{flex:none;min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:16px "Plus Jakarta Sans",sans-serif;padding:0 16px;width:200px}
-main{padding-bottom:60px}
-.cat h2{font-size:22px;font-weight:800;margin:22px 0 14px}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:22px 16px}
-.card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:20px}
-.card:focus-visible{outline:3px solid var(--vio);outline-offset:4px}
-.card .foto{background:var(--soft);border-radius:20px;aspect-ratio:1;display:grid;place-items:center;padding:10%;position:relative;overflow:hidden}
-.card .foto img{width:100%;height:100%;object-fit:contain;border-radius:8px}
-.card .foto .selo{position:absolute;left:10px;top:10px}
-.card h3{font-size:15px;font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
-.card .p{font-size:22px;font-weight:800;letter-spacing:-.02em}
-.card .l{font-size:14px;color:var(--mute)}
-.card.feito{opacity:.5}
-.sem{font-size:16px;color:var(--mute);font-weight:600}
-.vazio-lista{padding:50px 0;text-align:center;color:var(--mute)}
-dialog{border:0;padding:0;border-radius:28px;width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:rgb(15 10 30/.55)}
-.det{padding:22px;display:grid;gap:22px}
-.det-top{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;align-items:start}
-.det-top .foto{background:#fff;border:1.5px solid var(--line);border-radius:20px;aspect-ratio:1;display:grid;place-items:center;padding:10%}
-.det-top .foto img{width:100%;height:100%;object-fit:contain}
-.det h2{font-size:24px;font-weight:800;line-height:1.15;padding-right:40px}
-.det .valor{font-size:40px;margin-top:12px}
-.det h3{font-size:17px;font-weight:800}
-.aviso{background:var(--lila);border-radius:14px;padding:10px 14px;font-size:14px}
-.ofs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.ofs a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;border:1.5px solid var(--line);border-radius:16px;padding:8px 12px 8px 8px}
-.ofs a:hover{border-color:var(--vio)}
-.ofs img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px}
-.ofs .n{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ofs .s{font-size:13px;color:var(--mute)}
-.ofs b{font-size:18px;white-space:nowrap}
-.ofs li:first-child a{border-color:var(--vio);background:var(--lila)}
-.lojas{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.lojas a{min-height:40px;font-size:14px}
-.fechar{position:absolute;top:14px;right:14px;width:44px;padding:0;background:var(--soft);color:var(--ink);font-size:22px;z-index:1}
-.hist{width:100%;height:120px;display:block;margin-top:10px}
-footer{border-top:1.5px solid var(--line);padding-block:24px 40px;color:var(--mute);font-size:14px}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--azul);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw,env(safe-area-inset-left))}
+.topo{position:sticky;top:0;z-index:5;background:rgb(14 15 19/.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.barra{display:flex;align-items:center;gap:14px;padding-block:12px}
+.marca{font-weight:800;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.busca{flex:1;max-width:420px;margin-left:auto;position:relative}
+.busca input{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:16px Manrope,sans-serif;padding:0 14px 0 40px}
+.busca svg{position:absolute;left:13px;top:12px;width:18px;height:18px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.resumo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:540px;gap:8px;padding-block:16px 4px}
+.resumo div{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.resumo b{display:block;font-size:clamp(16px,4.6vw,20px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.resumo span{font-size:12px;color:var(--mute);line-height:1.25;display:block}
+.att{font-size:12px;color:var(--mute);margin:6px 0 0}
+main{padding-block:12px 70px}
+.cat{margin-top:22px}
+.cat h2{font-size:18px;font-weight:800;margin-bottom:12px;display:flex;gap:8px;align-items:baseline}
+.cat h2 small{font-size:13px;color:var(--mute);font-weight:600}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:12px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.card:hover{border-color:#3a3d4b}
+.foto{aspect-ratio:1;background:#fff;display:grid;place-items:center;position:relative;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:contain;padding:10%}
+.foto.sem{background:var(--s2);color:var(--mute);gap:6px;align-content:center;justify-items:center;font-size:13px;font-weight:600;text-align:center;padding:8px}
+.foto.sem svg{width:38%;height:auto}
+.selo{position:absolute;left:8px;top:8px;font-size:12px;font-weight:800;border-radius:8px;padding:3px 8px;background:var(--verde);color:#062a1d}
+.selo.alvo{background:var(--alvo);color:#2b1d00}
+.info{padding:10px 12px 13px;display:flex;flex-direction:column;gap:3px;flex:1}
+.loja{font-size:12px;color:var(--mute);font-weight:600}
+.nome{font-size:14px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.preco{margin-top:auto;padding-top:6px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.preco b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.preco s{font-size:13px;color:var(--mute)}
+.preco .ver{font-size:14px;font-weight:700;color:var(--azul)}
+.card.feito{opacity:.45}
+.nada{padding:60px 0;text-align:center;color:var(--mute)}
+dialog{border:0;padding:0;background:var(--s1);color:var(--ink);width:min(760px,100vw);max-width:100vw;max-height:92dvh;border-radius:22px;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(0 0 0/.65)}
+@media(max-width:640px){dialog{margin:auto 0 0;border-radius:22px 22px 0 0;width:100vw}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:sobe .22s ease-out}@keyframes sobe{from{transform:translateY(24px);opacity:.4}}}
+.ficha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;padding:20px 20px calc(24px + env(safe-area-inset-bottom))}
+.ficha .foto{border-radius:16px;align-self:start}
+@media(max-width:640px){.ficha{grid-template-columns:1fr}.ficha .foto{aspect-ratio:auto;height:min(42dvh,86vw)}}
+.fechar{position:absolute;right:12px;top:12px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgb(0 0 0/.55);color:#fff;font-size:22px;cursor:pointer}
+.ficha h2{font-size:21px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:2px}
+.grande{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:12px;line-height:1}
+.sub{color:var(--mute);font-size:14px;margin-top:6px}
+.etiquetas{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.etiquetas span{font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px;background:var(--s2)}
+.etiquetas .bom{background:rgb(52 211 153/.15);color:var(--verde)}
+.comprar{display:flex;align-items:center;justify-content:center;height:50px;border-radius:14px;background:var(--azul);color:#04121f;font-weight:800;font-size:16px;text-decoration:none;margin-top:18px}
+.comprar:hover{filter:brightness(1.08)}
+.bloco{margin-top:22px}
+.bloco h3{font-size:15px;font-weight:800;margin-bottom:8px}
+.lojas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lojas a{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;text-decoration:none;background:var(--s2);border-radius:12px;padding:8px 12px 8px 8px}
+.lojas img,.lojas i{width:48px;height:48px;border-radius:8px;background:#fff;object-fit:contain}
+.lojas .n{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lojas .l{font-size:12px;color:var(--mute)}
+.lojas b{font-size:16px;white-space:nowrap}
+.aviso{font-size:14px;color:var(--mute);background:var(--s2);border-radius:12px;padding:12px 14px}
+.grafico{width:100%;height:90px;display:block}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:8px 13px;text-decoration:none}
+.links a:hover{border-color:var(--azul)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding-block:22px 40px}
 footer p+p{margin-top:6px}
-@media(max-width:700px){.heroi{grid-template-columns:1fr}.heroi .foto{max-width:360px;width:100%;margin-inline:auto}.det-top{grid-template-columns:1fr}.det-top .foto{max-width:240px}}
-@media(prefers-reduced-motion:no-preference){.card .foto img{transition:transform .25s}.card:hover .foto img{transform:scale(1.04)}}
 </style>
 </head>
 <body>
-<header class="topo pad">
+<header class="topo">
  <div class="wrap">
-  <div class="barra"><span class="marca">Meus desejos</span><span class="att" id="att">Carregando preços…</span></div>
-  <section class="heroi" id="heroi" aria-live="polite"></section>
+  <div class="barra">
+   <span class="marca">Meus desejos</span>
+   <label class="busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="termo" type="search" placeholder="Buscar na lista" aria-label="Buscar na lista" autocomplete="off"></label>
+  </div>
+  <nav class="chips" id="chips" aria-label="Categorias"></nav>
  </div>
 </header>
-<div class="pad"><div class="wrap">
- <div class="resumo" id="resumo"></div>
- <nav class="filtros" id="filtros" aria-label="Categorias"></nav>
-</div></div>
-<main class="pad"><div class="wrap" id="lista"></div></main>
-<footer class="pad"><div class="wrap" id="rodape">
- <p>Os preços vêm do Buscapé, que compara Magalu, Amazon, Americanas, KaBuM e outras lojas, e são atualizados às 7h41, 12h41 e 18h41.</p>
- <p>Quando o produto exato não está nos comparadores, aparecem ofertas parecidas: confira o nome antes de comprar.</p>
+<div class="wrap"><div class="resumo" id="resumo"></div><p class="att" id="att"></p></div>
+<main class="wrap" id="vitrine"><p class="nada">Carregando a vitrine…</p></main>
+<footer><div class="wrap" id="rodape">
+ <p>O robô confere os preços às 7h41, 12h41 e 18h41 no Buscapé, que compara Magalu, Amazon, Americanas, KaBuM e outras lojas.</p>
+ <p>Só aparecem lojas que vendem o mesmo produto do seu link: mesmo nome e mesmas quantidades.</p>
 </div></footer>
 
-<dialog id="det" aria-labelledby="det-nome"><button class="fechar" id="fechar" type="button" aria-label="Fechar">×</button><div class="det" id="det-corpo"></div></dialog>
+<dialog id="ficha" aria-labelledby="ficha-nome"><button class="fechar" id="fechar" type="button" aria-label="Fechar">×</button><div class="ficha" id="ficha-corpo"></div></dialog>
 
 <script>
 {
@@ -116,113 +118,101 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const url=u=>/^https:\/\//.test(u||"")?u:"";
 const brl=n=>n==null?"":Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const dia=s=>{const[,m,d]=(s||"").split("-");return d?`${d}/${m}`:""};
-const LOJAS=[["Google Shopping",q=>"https://www.google.com/search?tbm=shop&q="+encodeURIComponent(q)],
- ["Mercado Livre",q=>"https://lista.mercadolivre.com.br/"+encodeURIComponent(q.replace(/\s+/g,"-"))],
+const SACOLA='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M12 22h40l-3 34H15Z"/><path d="M23 26v-8a9 9 0 0 1 18 0v8" stroke-linecap="round"/></svg>';
+const BUSCAS=[["Mercado Livre",q=>"https://lista.mercadolivre.com.br/"+encodeURIComponent(q.replace(/\s+/g,"-"))],
+ ["Shopee",q=>"https://shopee.com.br/search?keyword="+encodeURIComponent(q)],
  ["Amazon",q=>"https://www.amazon.com.br/s?k="+encodeURIComponent(q)],
- ["Shopee",q=>"https://shopee.com.br/search?keyword="+encodeURIComponent(q)]];
+ ["Google Shopping",q=>"https://www.google.com/search?tbm=shop&q="+encodeURIComponent(q)]];
 let todos=[],cat="Todos",termo="";
 
-function selos(d){
- const s=[];
- if(d.no_alvo)s.push('<span class="selo alvo">No preço-alvo</span>');
- if(d.variacao<0)s.push(`<span class="selo desce">Caiu ${brl(-d.variacao)}</span>`);
- else if(d.variacao>0)s.push(`<span class="selo sobe">Subiu ${brl(d.variacao)}</span>`);
- if(d.melhor&&d.menor_historico!=null&&d.melhor.preco<=d.menor_historico&&(d.historico||[]).length>2)s.push('<span class="selo desce">Menor preço já visto</span>');
- return s;
+const loja=d=>d.melhor?.loja||d.loja_link||"";
+const anterior=d=>d.variacao<0&&d.melhor?d.melhor.preco-d.variacao:null;
+const desconto=d=>{const a=anterior(d);return a?Math.round((1-d.melhor.preco/a)*100):0};
+const destino=d=>url(d.melhor?.link)||url(d.link);
+
+function foto(d,extra=""){
+ if(url(d.foto))return `<div class="foto"><img src="${esc(d.foto)}" alt="" loading="lazy" decoding="async">${extra}</div>`;
+ return `<div class="foto sem">${SACOLA}<span>${esc(d.loja_link?"Foto no "+d.loja_link:"Sem foto")}</span>${extra}</div>`;
 }
-function linha(h,w,ht){
- const ps=h.map(p=>p.preco),mn=Math.min(...ps),mx=Math.max(...ps),r=mx-mn||1;
- const pts=ps.map((p,i)=>`${(i/(ps.length-1)*w).toFixed(1)},${(ht-4-(p-mn)/r*(ht-8)).toFixed(1)}`).join(" ");
- return `<polyline points="${pts}" fill="none" stroke="var(--vio)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+function selo(d){
+ if(d.no_alvo)return '<span class="selo alvo">No seu preço</span>';
+ const p=desconto(d);return p>0?`<span class="selo">-${p}%</span>`:"";
 }
-const SACOLA=`<svg viewBox="0 0 120 120" width="62%" aria-hidden="true"><path d="M26 42h68l-6 62H32Z" fill="var(--vio)" opacity=".18"/><path d="M26 42h68l-6 62H32Z" fill="none" stroke="var(--vio)" stroke-width="4" stroke-linejoin="round"/><path d="M44 50V36a16 16 0 0 1 32 0v14" fill="none" stroke="var(--vio)" stroke-width="4" stroke-linecap="round"/></svg>`;
-function foto(d,lazy){return url(d.foto)?`<img src="${esc(d.foto)}" alt=""${lazy?' loading="lazy"':""}>`:SACOLA}
-function lojaLink(d){return d.loja_link||"loja"}
-function destaque(){
- const ab=todos.filter(d=>!d.comprado&&(d.melhor||d.exclusivo));
- return [...ab].sort((a,b)=>(b.no_alvo-a.no_alvo)||((a.variacao??0)-(b.variacao??0))||(a.prioridade-b.prioridade))[0]||null;
+function card(d){
+ const m=d.melhor,a=anterior(d);
+ return `<button class="card${d.comprado?" feito":""}" type="button" data-id="${esc(d.id)}">
+  ${foto(d,selo(d))}
+  <div class="info"><span class="loja">${esc(loja(d))}</span><span class="nome">${esc(d.nome)}</span>
+  <span class="preco">${m?`<b>${brl(m.preco)}</b>${a?`<s>${brl(a)}</s>`:""}`:`<span class="ver">Ver preço no ${esc(d.loja_link||"link")}</span>`}</span></div></button>`;
 }
-function heroi(){
- const d=destaque();
- if(!d){$("heroi").innerHTML=`<div><h1>Sua lista ainda está sem preços</h1><p class="onde">As ofertas aparecem aqui depois da próxima busca.</p></div>`;return}
- const m=d.melhor,h=d.historico||[];
- if(d.exclusivo){
-  $("heroi").innerHTML=`<div class="foto">${foto(d)}</div>
-  <div><p class="kicker">Só no seu link, no ${esc(lojaLink(d))}</p><h1>${esc(d.nome)}</h1>
-  ${m?`<p class="valor">${brl(m.preco)}</p><p class="onde">Preço no ${esc(lojaLink(d))}${d.quantidade>1?`. ${d.quantidade} unidades saem por ${brl(m.preco*d.quantidade)}`:""}</p>`:`<p class="onde" style="font-size:18px;margin-top:16px">Este produto não aparece nos comparadores. O preço fica no seu link.</p>`}
-  ${h.length>1?`<svg class="linha" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Histórico de preço">${linha(h,300,56)}</svg>`:""}
-  <div class="acoes">${url(d.link)?`<a class="btn cheio" href="${esc(d.link)}" target="_blank" rel="noopener">Abrir no ${esc(lojaLink(d))}</a>`:""}<button class="vazio" type="button" data-id="${esc(d.id)}">Ver parecidos</button></div></div>`;
-  return}
- $("heroi").innerHTML=`<div class="foto">${foto(d)}</div>
- <div><p class="kicker">${d.no_alvo?"Chegou no seu preço":d.variacao<0?"Ficou mais barato":"Seu desejo do momento"}</p>
-  <h1>${esc(d.nome)}</h1>
-  <p class="valor">${brl(m.preco)}</p>
-  <p class="onde">Menor preço agora, em ${esc(m.loja)}${d.quantidade>1?`. ${d.quantidade} unidades saem por ${brl(m.preco*d.quantidade)}`:""}</p>
-  <div class="selos">${selos(d).join("")}</div>
-  ${h.length>1?`<svg class="linha" viewBox="0 0 300 56" preserveAspectRatio="none" role="img" aria-label="Histórico de preço">${linha(h,300,56)}</svg>`:""}
-  <div class="acoes"><a class="btn cheio" href="${esc(url(m.link))}" target="_blank" rel="noopener">Ver oferta</a><button class="vazio" type="button" data-id="${esc(d.id)}">Comparar lojas</button></div></div>`;
+function visiveis(){
+ const t=termo.trim().toLowerCase();
+ return todos.filter(d=>(cat==="Já comprados"?d.comprado:!d.comprado&&(cat==="Todos"||d.categoria===cat))&&(!t||d.nome.toLowerCase().includes(t)))
+  .sort((a,b)=>a.prioridade-b.prioridade||desconto(b)-desconto(a)||(a.melhor?.preco??1e9)-(b.melhor?.preco??1e9));
 }
-function resumo(){
- const ab=todos.filter(d=>!d.comprado),total=ab.reduce((s,d)=>s+(d.melhor?d.melhor.preco*d.quantidade:0),0);
- const caiu=ab.filter(d=>d.variacao<0).length;
- const semPreco=ab.filter(d=>!d.melhor).length;
- $("resumo").innerHTML=[[ab.length,ab.length===1?"desejo":"desejos"],[semPreco===ab.length?"—":brl(total),semPreco?(semPreco===ab.length?"ver preço nos links":`para comprar tudo hoje, sem contar ${semPreco} sem preço`):"para comprar tudo hoje"],[caiu,caiu===1?"baixou de preço":"baixaram de preço"]]
-  .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
-}
-function filtros(){
+function chips(){
  const cats=[...new Set(todos.filter(d=>!d.comprado).map(d=>d.categoria))];
  const lista=["Todos",...cats,...(todos.some(d=>d.comprado)?["Já comprados"]:[])];
  if(!lista.includes(cat))cat="Todos";
- $("filtros").innerHTML=lista.map(c=>`<button type="button" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")+`<input class="busca" id="termo" type="search" placeholder="Procurar" aria-label="Procurar desejo" value="${esc(termo)}">`;
+ $("chips").innerHTML=lista.map(c=>`<button type="button" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
 }
-function card(d){
- const m=d.melhor,s=selos(d)[0]||"";
- return `<button class="card${d.comprado?" feito":""}" type="button" data-id="${esc(d.id)}">
-  <div class="foto">${foto(d,true)}${s}</div>
-  <h3>${esc(d.nome)}</h3>
-  ${m?`<span class="p">${brl(m.preco)}</span><span class="l">em ${esc(m.loja)}</span>`:d.exclusivo?`<span class="sem">Preço no ${esc(lojaLink(d))}</span><span class="l">só no seu link</span>`:`<span class="sem">Sem oferta ainda</span>`}</button>`;
+function resumo(gerado){
+ const ab=todos.filter(d=>!d.comprado),com=ab.filter(d=>d.melhor);
+ const total=com.reduce((s,d)=>s+d.melhor.preco*d.quantidade,0),baixou=ab.filter(d=>d.variacao<0).length;
+ const caixas=[[ab.length,ab.length===1?"desejo na lista":"desejos na lista"]];
+ if(com.length)caixas.push([brl(total),com.length<ab.length?`total de ${com.length} com preço`:"para levar tudo"]);
+ if(baixou)caixas.push([baixou,baixou===1?"baixou de preço":"baixaram de preço"]);
+ $("resumo").innerHTML=caixas.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+ $("att").textContent=gerado?`Preços conferidos em ${gerado}`:"";
 }
-function lista(){
- const t=termo.trim().toLowerCase();
- const vis=todos.filter(d=>(cat==="Já comprados"?d.comprado:!d.comprado&&(cat==="Todos"||d.categoria===cat))&&(!t||d.nome.toLowerCase().includes(t)))
-  .sort((a,b)=>a.prioridade-b.prioridade||(a.melhor?.preco??1e9)-(b.melhor?.preco??1e9));
- if(!vis.length){$("lista").innerHTML=`<p class="vazio-lista">Nenhum desejo aqui.</p>`;return}
- const grupos=cat==="Todos"?[...new Set(vis.map(d=>d.categoria))]:[cat];
- $("lista").innerHTML=grupos.map(g=>{const its=cat==="Todos"?vis.filter(d=>d.categoria===g):vis;return `<section class="cat"><h2>${esc(g)}</h2><div class="grade">${its.map(card).join("")}</div></section>`}).join("");
+function vitrine(){
+ const v=visiveis();
+ if(!v.length){$("vitrine").innerHTML=`<p class="nada">${termo?"Nada com esse nome na lista.":"Nenhum desejo aqui."}</p>`;return}
+ // Vitrine contínua, como numa loja: a categoria escolhida nos botões filtra a grade.
+ const titulo=cat==="Todos"?"Todos os desejos":cat;
+ $("vitrine").innerHTML=`<section class="cat"><h2>${esc(titulo)} <small>${v.length} ${v.length>1?"itens":"item"}</small></h2><div class="grade">${v.map(card).join("")}</div></section>`;
+}
+function grafico(h){
+ const ps=h.map(p=>p.preco),mn=Math.min(...ps),mx=Math.max(...ps),r=mx-mn||1,W=600,H=90;
+ const l=ps.map((p,i)=>`${(i/(ps.length-1)*W).toFixed(1)},${(H-8-(p-mn)/r*(H-16)).toFixed(1)}`).join(" ");
+ return `<svg class="grafico" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Menor preço por dia"><polygon points="0,${H} ${l} ${W},${H}" fill="rgb(90 169 255/.14)"/><polyline points="${l}" fill="none" stroke="var(--azul)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
 function abrir(id){
  const d=todos.find(x=>x.id===id);if(!d)return;
- const m=d.melhor,h=d.historico||[],at=d.atualizado_em||"";
- $("det-corpo").innerHTML=`<div class="det-top"><div class="foto">${foto(d)}</div>
-  <div><h2 id="det-nome">${esc(d.nome)}</h2>
-  ${m?`<p class="valor">${brl(m.preco)}</p><p class="onde">Menor preço, em ${esc(m.loja)}${d.preco_alvo!=null?`. Seu preço-alvo é ${brl(d.preco_alvo)}`:""}</p>`:d.exclusivo?`<p class="onde">Só existe no seu link. Abra para ver o preço de hoje no ${esc(lojaLink(d))}.</p>`:`<p class="onde">Nenhuma oferta encontrada na última busca.</p>`}
-  <div class="selos">${selos(d).join("")}</div>
-  ${d.nota?`<p class="onde">${esc(d.nota)}</p>`:""}
-  <div class="acoes">${d.exclusivo?(url(d.link)?`<a class="btn cheio" href="${esc(d.link)}" target="_blank" rel="noopener">Abrir no ${esc(lojaLink(d))}</a>`:""):`${m?`<a class="btn cheio" href="${esc(url(m.link))}" target="_blank" rel="noopener">Ver oferta</a>`:""}${url(d.link)?`<a class="btn vazio" href="${esc(d.link)}" target="_blank" rel="noopener">Meu link</a>`:""}`}</div></div></div>
-  ${d.falhou&&at?`<p class="aviso">A última busca falhou. Estes preços são de ${esc(at.slice(8,10)+"/"+at.slice(5,7))}.</p>`:""}
-  ${d.ofertas.length?`<div><h3>${d.exclusivo?"Parecidos em outras lojas":"Ofertas encontradas, da mais barata"}</h3><p class="onde">${d.exclusivo?"Não são o mesmo produto do seu link: confira a quantidade de peças antes de comparar o preço.":"Podem ser produtos parecidos com o seu: confira o nome."}</p><ul class="ofs">${d.ofertas.map(o=>`<li><a href="${esc(url(o.link))}" target="_blank" rel="noopener">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<span></span>"}<span><span class="n">${esc(o.nome)}</span><span class="s">${esc(o.loja)}</span></span><b>${brl(o.preco)}</b></a></li>`).join("")}</ul></div>`:""}
-  ${h.length>1?`<div><h3>Menor preço por dia</h3><svg class="hist" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="Histórico de preço">${linha(h,600,120)}</svg><p class="onde">Em ${esc(dia(h[0].data))}: ${brl(h[0].preco)}. Hoje: ${brl(h[h.length-1].preco)}. Menor de todos: ${brl(d.menor_historico)}.</p></div>`:""}
-  <div><h3>Procurar em outras lojas</h3><div class="lojas">${LOJAS.map(([n,f])=>`<a class="btn vazio" href="${esc(f(d.busca))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}<a class="btn vazio" href="${esc(url(d.busca_url))}" target="_blank" rel="noopener">Buscapé</a></div></div>`;
- $("det").showModal();
+ const m=d.melhor,a=anterior(d),h=d.historico||[],ir=destino(d);
+ const outras=(d.ofertas||[]).filter(o=>!m||o.link!==m.link);
+ const etq=[d.no_alvo?'<span class="bom">Chegou no seu preço</span>':"",a?`<span class="bom">Caiu ${brl(a-m.preco)} desde a última busca</span>`:"",
+  d.preco_alvo!=null?`<span>Seu preço: ${brl(d.preco_alvo)}</span>`:"",d.quantidade>1?`<span>${esc(d.quantidade)} unidades</span>`:""].join("");
+ $("ficha-corpo").innerHTML=`${foto(d)}<div>
+  <span class="loja">${esc(loja(d))}</span>
+  <h2 id="ficha-nome">${esc(d.nome)}</h2>
+  ${m?`<p class="grande">${brl(m.preco)}</p><p class="sub">${a?`Antes ${brl(a)}. `:""}Menor preço do mesmo produto, no ${esc(m.loja)}.</p>`:`<p class="sub" style="margin-top:12px">O preço deste produto fica no ${esc(d.loja_link||"seu link")}: o robô não consegue ler esse site.</p>`}
+  ${etq?`<div class="etiquetas">${etq}</div>`:""}
+  ${ir?`<a class="comprar" href="${esc(ir)}" target="_blank" rel="noopener">Comprar no ${esc(m?.loja||d.loja_link||"site")}</a>`:""}
+  ${d.nota?`<p class="sub">${esc(d.nota)}</p>`:""}
+  <div class="bloco"><h3>Outras lojas com o mesmo produto</h3>${outras.length?`<ul class="lojas">${outras.map(o=>`<li><a href="${esc(url(o.link))}" target="_blank" rel="noopener">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<i></i>"}<span><span class="n">${esc(o.nome)}</span><span class="l">${esc(o.loja)}</span></span><b>${brl(o.preco)}</b></a></li>`).join("")}</ul>`:`<p class="aviso">Nenhuma outra loja do Buscapé vende este mesmo produto${d.exclusivo?": ele é exclusivo do seu link":""}.</p>`}</div>
+  ${h.length>1?`<div class="bloco"><h3>Menor preço por dia</h3>${grafico(h)}<p class="sub">De ${esc(dia(h[0].data))} até hoje. O mais barato foi ${brl(d.menor_historico)}.</p></div>`:""}
+  ${url(d.link)&&ir!==d.link?`<div class="bloco"><h3>Seu link</h3><div class="links"><a href="${esc(d.link)}" target="_blank" rel="noopener">Abrir no ${esc(d.loja_link||"site")}</a></div></div>`:""}
+  <div class="bloco"><h3>Procurar você mesmo</h3><div class="links">${BUSCAS.map(([n,f])=>`<a href="${esc(f(d.busca||d.nome))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}</div></div>
+ </div>`;
+ $("ficha").showModal();$("ficha").scrollTop=0;
 }
-function tudo(){heroi();resumo();filtros();lista()}
 
 document.addEventListener("click",e=>{
- const c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;filtros();lista();return}
- const b=e.target.closest("button[data-id]");if(b)abrir(b.dataset.id);
+ const c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;chips();vitrine();return}
+ const b=e.target.closest(".card[data-id]");if(b)abrir(b.dataset.id);
 });
-document.addEventListener("input",e=>{if(e.target.id==="termo"){termo=e.target.value;lista()}});
-$("fechar").onclick=()=>$("det").close();
-$("det").addEventListener("click",e=>{if(e.target===$("det"))$("det").close()});
+$("termo").addEventListener("input",e=>{termo=e.target.value;vitrine()});
+$("fechar").onclick=()=>$("ficha").close();
+$("ficha").addEventListener("click",e=>{if(e.target===$("ficha"))$("ficha").close()});
 
 fetch("desejos.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
  todos=d.desejos||[];
- const g=new Date(d.gerado_em);
- if(!isNaN(g))$("att").textContent="Preços de "+g.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+g.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ const g=new Date(d.gerado_em),quando=isNaN(g)?"":g.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+", "+g.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
  const ruins=(d.fontes||[]).filter(f=>!f.ok);
- if(ruins.length)$("rodape").insertAdjacentHTML("beforeend",`<p>Falhou na última busca: ${ruins.map(f=>esc(f.fonte)).join(", ")}.</p>`);
- tudo();
-}).catch(()=>{$("att").textContent="Não consegui carregar os preços. Recarregue a página.";$("heroi").innerHTML=""});
+ if(ruins.length)$("rodape").insertAdjacentHTML("beforeend",`<p>A última busca falhou em: ${ruins.map(f=>esc(f.fonte)).join(", ")}. Os preços podem estar desatualizados.</p>`);
+ chips();resumo(quando);vitrine();
+}).catch(()=>{$("vitrine").innerHTML='<p class="nada">Não consegui carregar a lista. Recarregue a página.</p>'});
 }
 </script>
 </body>

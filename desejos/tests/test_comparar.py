@@ -58,3 +58,16 @@ def test_preco_absurdamente_baixo_sai_como_acessorio():
     nome = "Forma silicone picolé palitos"
     precos = [o.preco for o in comparar.escolher(d, [oferta(nome, 2), oferta(nome, 30), oferta(nome, 32), oferta(nome, 35)])]
     assert precos == [30, 32, 35]
+
+
+def test_numeros_do_nome_precisam_bater():
+    d = desejo(nome="Kit 5 formas de picolé com 250 palitos", busca="formas silicone picole palitos")
+    assert not comparar.combina(d, oferta("Forma silicone picolé 4 cavas com palitos", 18))
+    assert not comparar.combina(d, oferta("Kit 5 formas silicone picolé 50 palitos", 30))
+    assert comparar.combina(d, oferta("Kit 5 Formas Silicone Picolé com 250 Palitos e Tampa", 59))
+
+
+def test_semelhanca_baixa_fica_de_fora():
+    d = desejo(busca="fone bluetooth jbl tune 520", nome="Fone JBL Tune 520")
+    assert comparar.combina(d, oferta("Fone de Ouvido Bluetooth JBL Tune 520 Preto", 199))
+    assert not comparar.combina(d, oferta("Caixa de som JBL 520", 100))  # 2 de 5 palavras
