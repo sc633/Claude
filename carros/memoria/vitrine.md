@@ -15,6 +15,8 @@ ao nome que aparece nos anúncios. Vendedor sem cadastro aparece na aba Lojas me
 - CAR7: o link é o perfil da OLX.
 
 ## Regras
+- Carmo: "Carmo Renault e Seminovos" é uma loja só (concessionária Renault + seminovos), desde
+  23/12/2026, a pedido do dono. Apelidos cobrem os dois nomes antigos.
 - CredH: especialista em repasse de consórcio (aviso do dono em 20/12/2026). Tem `alerta` no
   `lojas.yaml`; o campo `alerta` aparece no cartão da loja e em todos os anúncios dela.
 - Sempre olhar a bio do Instagram: o site costuma estar lá (caso da Bona).

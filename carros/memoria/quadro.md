@@ -48,7 +48,7 @@ Erros:
 - [-] E3 Publicação lenta (o dono prefere não mexer no fluxo compartilhado; cada aba é de um chat): 23 a 45 min por run, porque carros, imóveis e desejos rodam no mesmo
       job. Carros prontos em ~8 min esperam os outros. Falha de outro projeto atrasa os carros.
 - [ ] E4 Instagram: código 10 em todas as 21 contas, a cada run (token sem a permissão certa).
-- [ ] E5 Renault Carmo: aparece com 0 carros; os carros estão em "Carmo Seminovos" (mesmo grupo).
+- [x] E5 Renault Carmo (23/12: juntada com a Carmo Seminovos, a pedido do dono): aparece com 0 carros; os carros estão em "Carmo Seminovos" (mesmo grupo).
 - [ ] E6 22 carros com km impossível para a idade (já avisados no cartão).
 Melhorias:
 - [x] M1 Mostrar 30 carros por vez com "mostrar mais" (hoje 372 cartões, página de 198 mil px).

@@ -22,10 +22,15 @@ concessionarias:
     telefone: "(31) 3775-6900"
     site: https://viamondofiat.com.br/
     apelidos: [via mondo]
-  - nome: Renault Carmo
+  # Grupo Carmo: a concessionária Renault (Av. Marechal Castelo Branco, 1340, São Jorge,
+  # (31) 3779-1800) vende os usados pela Carmo Seminovos. Uma loja só desde 23/12/2026.
+  - nome: Carmo Renault e Seminovos
     marcas: [Renault]
-    endereco: Av. Marechal Castelo Branco, 1340, São Jorge
-    telefone: "(31) 3779-1800"
+    endereco: Av. Marechal Castelo Branco, 2580, Santo Antônio (seminovos)
+    telefone: "(31) 3177-8692"
+    facebook: https://www.facebook.com/carmoseminovos7l/
+    site: https://carmoseminovos.com.br/setelagoas/
+    apelidos: [carmo seminovos, renault carmo, carmo, carmo renault]
   - nome: Hyundai Tecar
     marcas: [Hyundai]
     endereco: Av. Castelo Branco, 3600
@@ -60,11 +65,6 @@ concessionarias:
     apelidos: [guiauto, byd guiauto]
 
 multimarcas:
-  - nome: Carmo Seminovos
-    endereco: Av. Marechal Castelo Branco, 2580, Santo Antônio
-    telefone: "(31) 3177-8692"
-    facebook: https://www.facebook.com/carmoseminovos7l/
-    site: https://carmoseminovos.com.br/setelagoas/
   - nome: Óptima Veículos
     endereco: Av. Dr. Renato Azeredo, 248, Canaã
     telefone: "(31) 3775-5333"
