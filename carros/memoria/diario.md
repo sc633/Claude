@@ -1,5 +1,8 @@
 # Diário (mais recente em cima)
 
+## 23/12/2026
+- Análise completa do site (Quadro, "Análise de 23/12"). Backup `claude/backup-site-2026-12-23`.
+
 ## 22/12/2026
 - Agente `especialista-carros` criado, com base em `especialista/` (fora de `carros/`, não republica
   o site). Stock Car: mais apelidos; falta o link do estoque.
