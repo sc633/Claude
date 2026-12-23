@@ -50,6 +50,22 @@ export function rpePicker(initial, onChange) {
     caption);
 }
 
+/** Animação estilo GIF: alterna as fotos de início e fim do movimento. */
+export function exerciseAnimation(exercise, { size = 'large' } = {}) {
+  if (!exercise?.frames) return null;
+  const [start, end] = exercise.frames;
+  return h('figure', { class: `anim anim-${size}` },
+    h('img', { src: start, alt: `${exercise.name}: posição inicial`, loading: 'lazy', decoding: 'async', width: 480, height: 320 }),
+    h('img', { src: end, alt: '', 'aria-hidden': 'true', class: 'anim-end', loading: 'lazy', decoding: 'async', width: 480, height: 320 }));
+}
+
+/** Link para a demonstração em vídeo na página do exercício no SmartWorkout. */
+export function sourceLink(exercise) {
+  if (!exercise?.source) return null;
+  return h('a', { class: 'source-link', href: exercise.source, target: '_blank', rel: 'noopener noreferrer' },
+    'Ver vídeo de demonstração (SmartWorkout) ↗');
+}
+
 export function sectionTitle(text, action) {
   return h('div', { class: 'section-head' }, h('h2', { class: 'section-title' }, text), action ?? null);
 }

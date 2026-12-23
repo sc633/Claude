@@ -16,7 +16,10 @@ Training Club, Freeletics e Hevy, mas simples, em português e sem conta/servido
   em qualquer dia passado, com exercícios, séries, esforço e anotações.
 - **Calendário** — mês com os dias coloridos pela **carga** (minutos × esforço, método
   sRPE). Toque num dia para ver o que foi feito, excluir ou registrar.
-- **Exercícios** — 33 exercícios sem equipamento, por grupo e nível, com instruções e dicas.
+- **Exercícios** — 358 exercícios de calistenia e para fazer em casa, com busca e filtros
+  por grupo, nível, equipamento (sem nada, cadeira/sofá, barra fixa, paralelas) e
+  aquecimento. 83 têm animação (fotos de início e fim do movimento se alternando) e todos
+  os importados têm link para o vídeo de demonstração no SmartWorkout.
 - **Progresso** — sequência atual e recorde, dias por semana (8 semanas) vs. meta,
   séries por grupo muscular, ajuste do plano semanal e backup.
 
@@ -42,6 +45,17 @@ do celular use **"Adicionar à tela inicial"**.
 
 Tudo fica salvo no próprio aparelho (`localStorage`, chave `treino.v1`). Use
 **Progresso → Backup** para copiar seus dados e restaurá-los em outro aparelho.
+
+## Fontes da biblioteca
+
+- **Lista de exercícios** (nomes, grupo muscular e link): biblioteca pública do
+  [SmartWorkout](https://smartworkout.app/pt/biblioteca-de-exerc%C3%ADcios), categorias
+  peso corporal, alongamento/mobilidade, aquecimento e barra fixa. Os vídeos deles são
+  protegidos por direitos autorais, então **não são copiados**: cada exercício abre o
+  vídeo na página do site.
+- **Animações**: fotos do [Free Exercise DB](https://github.com/yuhonas/free-exercise-db),
+  em domínio público (Unlicense), reduzidas para 480 px em `media/`.
+- Para regenerar `js/data/library-extra.js`: veja `tools/build_library.py`.
 
 ## Estrutura
 

@@ -1,11 +1,11 @@
 // Service worker: guarda os arquivos do app para funcionar offline.
 // Ao mudar qualquer arquivo, aumente CACHE_VERSION para os aparelhos baixarem a versão nova.
 
-const CACHE_VERSION = 'treino-v1';
+const CACHE_VERSION = 'treino-v2';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './icons/icon.svg', './css/styles.css',
   './js/app.js', './js/core/dates.js', './js/core/stats.js', './js/core/store.js',
-  './js/data/exercises.js', './js/data/workouts.js', './js/ui/dom.js', './js/ui/components.js',
+  './js/data/exercises.js', './js/data/library-extra.js', './js/data/workouts.js', './js/ui/dom.js', './js/ui/components.js',
   './js/ui/views/today.js', './js/ui/views/player.js', './js/ui/views/calendar.js',
   './js/ui/views/log.js', './js/ui/views/library.js', './js/ui/views/progress.js',
 ];

@@ -1,7 +1,7 @@
 // Tela "Treinar": executa um treino com cronômetro, séries marcáveis e descanso automático.
 
 import { h, openSheet, toast, confirmButton } from '../dom.js';
-import { rpePicker } from '../components.js';
+import { rpePicker, exerciseAnimation, sourceLink } from '../components.js';
 import { WORKOUTS_BY_ID } from '../../data/workouts.js';
 import { EXERCISES_BY_ID, formatTarget } from '../../data/exercises.js';
 import { toKey, formatDuration } from '../../core/dates.js';
@@ -129,7 +129,10 @@ export function renderPlayer(ctx) {
   function renderItem(item, itemIdx) {
     const exercise = EXERCISES_BY_ID[item.exerciseId];
     const doneCount = item.sets.filter((s) => s.done).length;
-    const how = h('p', { class: 'how', hidden: true }, exercise.how);
+    const how = h('div', { class: 'pi-how', hidden: true },
+      exerciseAnimation(exercise, { size: 'small' }),
+      exercise.how ? h('p', { class: 'how' }, exercise.how) : null,
+      sourceLink(exercise));
     return h('li', { class: `player-item${doneCount === item.sets.length ? ' complete' : ''}` },
       h('div', { class: 'pi-head' },
         h('button', { class: 'pi-name', type: 'button', 'aria-expanded': 'false', onclick: (e) => {

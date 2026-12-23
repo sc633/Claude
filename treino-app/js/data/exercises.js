@@ -1,5 +1,8 @@
 // Biblioteca de exercícios de calistenia — só peso do corpo e móveis de casa.
 // level: 1 iniciante, 2 intermediário, 3 avançado. mode: 'reps' ou 'time' (segundos).
+// Os 32 primeiros têm instruções próprias; o restante vem de library-extra.js (gerado).
+
+import { EXTRA_EXERCISES, CURATED_LINKS } from './library-extra.js';
 
 export const GROUPS = {
   peito: 'Peito e tríceps',
@@ -14,9 +17,25 @@ export const GROUPS = {
 
 export const LEVELS = { 1: 'Iniciante', 2: 'Intermediário', 3: 'Avançado' };
 
-const ex = (id, name, group, level, mode, how, tips) => ({ id, name, group, level, mode, how, tips });
+export const EQUIPMENT = {
+  nenhum: 'Sem equipamento',
+  apoio: 'Cadeira, sofá ou parede',
+  barra: 'Barra fixa',
+  paralelas: 'Paralelas',
+};
 
-export const EXERCISES = [
+// Exercícios curados que usam um móvel como apoio
+const NEEDS_SUPPORT = new Set(['flexao-inclinada', 'mergulho-cadeira', 'remada-mesa', 'bulgaro', 'parede']);
+
+const ex = (id, name, group, level, mode, how, tips) => ({
+  id, name, group, level, mode, how, tips,
+  equipment: NEEDS_SUPPORT.has(id) ? 'apoio' : 'nenhum',
+  warmup: false,
+  frames: null,
+  ...(CURATED_LINKS[id] ?? {}),
+});
+
+const CURATED = [
   // Empurrar
   ex('flexao-inclinada', 'Flexão inclinada', 'peito', 1, 'reps',
     'Mãos apoiadas no sofá, mesa firme ou parede. Corpo reto da cabeça ao calcanhar; desça o peito até a borda e empurre.',
@@ -123,6 +142,10 @@ export const EXERCISES = [
     'Antebraço no batente da porta, dê um passo à frente até sentir o peito alongar. Tempo por lado.',
     []),
 ];
+
+const extra = (e) => ({ ...e, how: '', tips: [], frames: e.frames ?? null });
+
+export const EXERCISES = [...CURATED, ...EXTRA_EXERCISES.map(extra)];
 
 export const EXERCISES_BY_ID = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));
 
