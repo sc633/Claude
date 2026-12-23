@@ -98,5 +98,19 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - 660 imóveis no site: casa 343, lote 159, apartamento 158. Todas as fontes funcionaram.
 
 ## Pendências
+O usuário pediu em 23/12/2026 para guardar estas três e resolver mais tarde:
+1. **Horários** (aprovado, falta fazer): duas rodadas por dia, meia-noite e meio-dia de Brasília; "não é
+   urgente". Hoje o cron é `41 10,15,21 * * *`, mas o GitHub atrasa de 1 a 5 horas e pula horários (na prática,
+   ~2 por dia). Plano: algumas tentativas por janela (ex.: 23h43, 0h43, 2h43 e 11h43, 12h43, 14h43) e uma trava
+   que pula a rodada se outra terminou bem ou está em andamento nas últimas 5 horas. Vale para o workflow
+   todo (carros, imóveis e desejos).
+2. **OLX**: ela recusa o robô conforme a quantidade de visitas; os carros a leem logo antes dos imóveis.
+   Regra do dono: não contornar bloqueio. Plano, ainda não aprovado: (a) não visitar a OLX em rodada de
+   publicação (push), que foi a maioria das visitas de 22/12; (b) revezar, uma rodada do dia para os carros e
+   outra para os imóveis; (c) link "ver direto na OLX" no site; (d) alertas de busca salva da própria OLX por
+   e-mail. Falta também entender por que só ~187 dos ~635 anúncios dela entram (ver o log "olx: tipos").
+3. **Token da Meta** (só o dono pode gerar): serve para o Instagram das lojas de carros, que está sem
+   permissão, e depois para Instagram e Facebook das imobiliárias. Passos no Cofre (`carros/memoria`).
+Pergunta em aberto: tirar Canaã e Jardim Cambuí de "perto do centro"?
 - Avaliação por imóvel além do preço/m² (estado, documentação) não iniciada.
 - Cadastrar sites de imobiliárias de Sete Lagoas em `fontes.imobiliarias.urls`.
