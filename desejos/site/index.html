@@ -129,6 +129,9 @@ const loja=d=>d.melhor?.loja||d.loja_link||"";
 const anterior=d=>d.variacao<0&&d.melhor?d.melhor.preco-d.variacao:null;
 const desconto=d=>{const a=anterior(d);return a?Math.round((1-d.melhor.preco/a)*100):0};
 const destino=d=>url(d.melhor?.link)||url(d.link);
+// O Buscapé agrupa lojas ("3 lojas", "Várias lojas"): o texto não pode virar "no 3 lojas".
+const grupo=l=>/lojas$/i.test(l||"");
+const noLoja=l=>grupo(l)?`no Buscapé, entre ${l.toLowerCase()}`:`no ${l}`;
 
 function foto(d,extra=""){
  if(url(d.foto))return `<div class="foto"><img src="${esc(d.foto)}" alt="" loading="lazy" decoding="async">${extra}</div>`;
@@ -157,10 +160,14 @@ function chips(){
  $("chips").innerHTML=lista.map(c=>`<button type="button" aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
 }
 function resumo(gerado){
- const ab=todos.filter(d=>!d.comprado),com=ab.filter(d=>d.melhor);
- const total=com.reduce((s,d)=>s+d.melhor.preco*d.quantidade,0),baixou=ab.filter(d=>d.variacao<0).length;
- const caixas=[[ab.length,ab.length===1?"desejo na lista":"desejos na lista"]];
- if(com.length)caixas.push([brl(total),com.length<ab.length?`total de ${com.length} com preço`:"para levar tudo"]);
+ const ab=todos.filter(d=>!d.comprado),baixou=ab.filter(d=>d.variacao<0).length;
+ // Opções do mesmo grupo ("Garmin 55 ou 165") contam como uma compra: entra a mais barata.
+ const compras={};
+ for(const d of ab){const k=d.grupo||d.id;(compras[k]??=[]).push(d)}
+ const lista=Object.values(compras),comPreco=lista.map(g=>g.filter(d=>d.melhor).sort((a,b)=>a.melhor.preco*a.quantidade-b.melhor.preco*b.quantidade)[0]).filter(Boolean);
+ const total=comPreco.reduce((s,d)=>s+d.melhor.preco*d.quantidade,0);
+ const caixas=[[lista.length,lista.length===1?"compra na lista":"compras na lista"]];
+ if(comPreco.length)caixas.push([brl(total),comPreco.length<lista.length?`total de ${comPreco.length} com preço`:"para levar tudo"]);
  if(baixou)caixas.push([baixou,baixou===1?"baixou de preço":"baixaram de preço"]);
  $("resumo").innerHTML=caixas.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
  $("att").textContent=gerado?`Preços conferidos em ${gerado}`:"";
@@ -177,6 +184,11 @@ function grafico(h){
  const l=ps.map((p,i)=>`${(i/(ps.length-1)*W).toFixed(1)},${(H-8-(p-mn)/r*(H-16)).toFixed(1)}`).join(" ");
  return `<svg class="grafico" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Menor preço por dia"><polygon points="0,${H} ${l} ${W},${H}" fill="rgb(90 169 255/.14)"/><polyline points="${l}" fill="none" stroke="var(--azul)" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
 }
+function opcoes(d){
+ const outras=d.grupo?todos.filter(x=>x.grupo===d.grupo&&x.id!==d.id&&!x.comprado):[];
+ if(!outras.length)return "";
+ return `<div class="bloco"><h3>Outras opções deste desejo</h3><ul class="lojas">${outras.map(o=>`<li><a href="#" data-opcao="${esc(o.id)}">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<i></i>"}<span><span class="n">${esc(o.nome)}</span><span class="l">${o.melhor?esc(o.melhor.loja):"sem preço"}</span></span><b>${o.melhor?brl(o.melhor.preco):""}</b></a></li>`).join("")}</ul></div>`;
+}
 function abrir(id){
  const d=todos.find(x=>x.id===id);if(!d)return;
  const m=d.melhor,a=anterior(d),h=d.historico||[],ir=destino(d);
@@ -186,10 +198,11 @@ function abrir(id){
  $("ficha-corpo").innerHTML=`${foto(d)}<div>
   <span class="loja">${esc(loja(d))}</span>
   <h2 id="ficha-nome">${esc(d.nome)}</h2>
-  ${m?`<p class="grande">${brl(m.preco)}</p><p class="sub">${a?`Antes ${brl(a)}. `:""}Menor preço do mesmo produto, no ${esc(m.loja)}.</p>`:`<p class="sub" style="margin-top:12px">O preço deste produto fica no ${esc(d.loja_link||"seu link")}: o robô não consegue ler esse site.</p>`}
+  ${m?`<p class="grande">${brl(m.preco)}</p><p class="sub">${a?`Antes ${brl(a)}. `:""}Menor preço do mesmo produto, ${esc(noLoja(m.loja))}.</p>`:`<p class="sub" style="margin-top:12px">O preço deste produto fica no ${esc(d.loja_link||"seu link")}: o robô não consegue ler esse site.</p>`}
   ${etq?`<div class="etiquetas">${etq}</div>`:""}
-  ${ir?`<a class="comprar" href="${esc(ir)}" target="_blank" rel="noopener">Comprar no ${esc(m?.loja||d.loja_link||"site")}</a>`:""}
+  ${ir?`<a class="comprar" href="${esc(ir)}" target="_blank" rel="noopener">${m&&grupo(m.loja)?`Comparar as ${esc(m.loja.toLowerCase())}`:`Comprar no ${esc(m?.loja||d.loja_link||"site")}`}</a>`:""}
   ${d.nota?`<p class="sub">${esc(d.nota)}</p>`:""}
+  ${opcoes(d)}
   <div class="bloco"><h3>Outras lojas com o mesmo produto</h3>${outras.length?`<ul class="lojas">${outras.map(o=>`<li><a href="${esc(url(o.link))}" target="_blank" rel="noopener">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<i></i>"}<span><span class="n">${esc(o.nome)}</span><span class="l">${esc(o.loja)}</span></span><b>${brl(o.preco)}</b></a></li>`).join("")}</ul>`:`<p class="aviso">Nenhuma outra loja do Buscapé vende este mesmo produto${d.exclusivo?": ele é exclusivo do seu link":""}.</p>`}</div>
   ${h.length>1?`<div class="bloco"><h3>Menor preço por dia</h3>${grafico(h)}<p class="sub">De ${esc(dia(h[0].data))} até hoje. O mais barato foi ${brl(d.menor_historico)}.</p></div>`:""}
   ${url(d.link)&&ir!==d.link?`<div class="bloco"><h3>Seu link</h3><div class="links"><a href="${esc(d.link)}" target="_blank" rel="noopener">Abrir no ${esc(d.loja_link||"site")}</a></div></div>`:""}
@@ -200,6 +213,7 @@ function abrir(id){
 
 document.addEventListener("click",e=>{
  const c=e.target.closest("[data-cat]");if(c){cat=c.dataset.cat;chips();vitrine();return}
+ const op=e.target.closest("[data-opcao]");if(op){e.preventDefault();abrir(op.dataset.opcao);return}
  const b=e.target.closest(".card[data-id]");if(b)abrir(b.dataset.id);
 });
 $("termo").addEventListener("input",e=>{termo=e.target.value;vitrine()});

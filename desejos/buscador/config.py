@@ -66,6 +66,8 @@ class Desejo:
     # Produto que só existe no link do dono: as ofertas do comparador viram "parecidos".
     exclusivo: bool = False
     preco_link: float | None = None
+    # Desejos com o mesmo grupo são opções de uma compra só (ex.: "Garmin 55 ou 165").
+    grupo: str = ""
 
 
 @dataclass(frozen=True)
@@ -103,6 +105,7 @@ def _desejo(bruto: dict) -> Desejo:
         comprado=bool(bruto.get("comprado", False)),
         exclusivo=bool(bruto.get("exclusivo", False)),
         preco_link=_numero(bruto.get("preco_link"), "preco_link", nome),
+        grupo=str(bruto.get("grupo") or "").strip(),
     )
 
 
