@@ -1,4 +1,4 @@
-# Lista de desejos de compra. O robô procura o menor preço de cada item 3x por dia.
+# Lista de desejos de compra. O robô procura o menor preço de cada item 2x por dia (meia-noite e meio-dia).
 #
 # Campos de cada desejo:
 #   nome:        como aparece no site
