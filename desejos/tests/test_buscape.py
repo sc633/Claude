@@ -45,3 +45,36 @@ def test_buscar_monta_url_e_usa_o_zoom_quando_pedido():
     ofertas = buscape.buscar(cliente, "forma picolé", "zoom")
     assert cliente.urls == ["https://www.zoom.com.br/search?q=forma+picol%C3%A9"]
     assert ofertas and all(o.fonte == "zoom" for o in ofertas)
+
+
+def test_pagina_de_produto_traz_o_nome_real_de_cada_loja():
+    ofertas = buscape.ler_produto(ler("buscape_produto.html"))
+    assert [(o.loja, o.preco) for o in ofertas] == [("Magazine Luiza", 1589.42), ("Loja Exemplo", 1599.0),
+                                                    ("Magazine Luiza", 1589.42)]
+    assert ofertas[1].link == "https://www.buscape.com.br/lead?oid=1234567&channel=86"
+
+
+def test_pagina_de_produto_sem_dados_vira_lista_vazia():
+    assert buscape.ler_produto("<html></html>") == []
+    assert buscape.ler_produto('<script id="__NEXT_DATA__">{"props":{}}</script>') == []
+
+
+def test_buscar_tudo_le_duas_paginas_e_abre_os_grupos_de_lojas():
+    from buscador.http import ErroHttp
+
+    grupo = ('x data-testid="product-card" href="/smartwatch/relogio-x"><h2 data-testid="product-card::name">Relógio X</h2>'
+             '<div data-testid="product-card::price"><strong>R$ 1.500,00</strong></div> Compare em 3 lojas')
+    cliente = ClienteFalso([grupo, ErroHttp("pagina 2 caiu"), ler("buscape_produto.html")])
+    ofertas = buscape.buscar_tudo(cliente, "relogio x")
+    assert cliente.urls[1].endswith("&page=2")
+    assert cliente.urls[2] == "https://www.buscape.com.br/smartwatch/relogio-x"
+    assert {o.loja for o in ofertas} == {"Magazine Luiza", "Loja Exemplo"}  # o grupo virou as lojas
+
+
+def test_primeira_pagina_falhar_e_falha_da_fonte():
+    import pytest
+
+    from buscador.http import ErroHttp
+
+    with pytest.raises(ErroHttp):
+        buscape.buscar_tudo(ClienteFalso([ErroHttp("403")]), "x")

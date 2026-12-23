@@ -2,7 +2,11 @@ import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from conftest import ClienteFalso, ler
+from conftest import ClienteFalso as _ClienteFalso, ler
+
+
+def ClienteFalso(respostas):  # noqa: N802 - páginas extras (página 2, lojas) vêm vazias
+    return _ClienteFalso(respostas, padrao="<html></html>")
 
 from buscador.__main__ import executar
 from buscador.config import de_dict
@@ -32,7 +36,7 @@ def rodar(tmp_path, respostas, anterior=None):
 
 def test_gera_json_e_copia_o_site(tmp_path):
     dados, cliente = rodar(tmp_path, [ler("buscape_picole.html")])
-    assert len(cliente.urls) == 1  # comprado não é buscado
+    assert not any("panela" in u for u in cliente.urls)  # comprado não é buscado
     kit = dados["desejos"][0]
     assert kit["melhor"]["preco"] == min(o["preco"] for o in kit["ofertas"])
     assert kit["foto"].startswith("https://")
@@ -115,7 +119,8 @@ def test_produto_do_link_sem_igual_nas_lojas_fica_so_com_o_link(tmp_path):
     kit = dados["desejos"][0]
     assert kit["ofertas"] == []  # formas avulsas não são o kit de 5 com 250 palitos
     assert kit["melhor"] == {"nome": "Kit 5 formas picolé 250 palitos", "preco": 59.9, "loja": "Mercado Livre",
-                             "link": "https://www.mercadolivre.com.br/kit/up/MLBU1", "foto": "", "fonte": "link"}
+                             "link": "https://www.mercadolivre.com.br/kit/up/MLBU1", "foto": "", "fonte": "link",
+                             "unidades": None, "preco_unidade": None}
     assert kit["foto"] == ""
     assert kit["historico"] == [{"data": "2026-12-21", "preco": 59.9}]
     assert kit["loja_link"] == "Mercado Livre" and kit["regra"] == "mesmo-produto"
@@ -151,3 +156,30 @@ def test_loja_do_link_desconhecida_usa_o_dominio():
 
     assert loja_do_link("https://www.lojinha.com.br/p/1") == "lojinha.com.br"
     assert loja_do_link("https://produto.mercadolivre.com.br/MLB-1") == "Mercado Livre"
+
+
+def test_varias_fontes_e_buscas_extras_juntam_lojas(tmp_path):
+    cfg = de_dict({"fontes": ["buscape", "kabum"], "desejos": [
+        {"nome": "Relógio Garmin Forerunner 165", "busca": "garmin forerunner 165", "precisa": ["garmin"],
+         "mais_buscas": ["forerunner 165"]}]})
+    vazio = "<html></html>"
+    respostas = [vazio, vazio, ler("kabum_garmin165.json"),   # busca principal: 2 páginas + KaBuM
+                 vazio, vazio, ErroHttp("kabum caiu")]           # busca extra
+    cliente = ClienteFalso(respostas)
+    dados = executar(cfg, tmp_path / "s", None, cliente, None, AGORA)
+    d = dados["desejos"][0]
+    assert any("q=forerunner+165" in u for u in cliente.urls)
+    assert d["melhor"]["fonte"] == "kabum" and d["melhor"]["preco"] == 1880.48
+    assert {f["fonte"]: f["ok"] for f in dados["fontes"]} == {"buscape": True, "kabum": True}
+
+
+def test_preco_por_unidade_vai_para_o_site(tmp_path):
+    cfg = de_dict({"desejos": [{"nome": "Forma de picolé", "busca": "forma silicone picole palitos",
+                                "precisa": ["picole"], "parecidos": True, "conta": ["cavidades", "cavas"],
+                                "unidade_nome": "picolé"}]})
+    dados = executar(cfg, tmp_path / "s", None, ClienteFalso([ler("buscape_picole.html"), "<html></html>"]), None, AGORA)
+    d = dados["desejos"][0]
+    assert d["parecidos"] is True and d["unidade_nome"] == "picolé"
+    com_unidade = [o for o in d["ofertas"] if o["unidades"]]
+    assert com_unidade and all(o["preco_unidade"] == round(o["preco"] / o["unidades"], 2) for o in com_unidade)
+    assert d["melhor"] == min(com_unidade, key=lambda o: o["preco_unidade"])
