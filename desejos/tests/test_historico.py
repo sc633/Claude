@@ -87,3 +87,9 @@ def test_json_publicado_corrompido_ou_lista_vira_vazio(monkeypatch):
     assert historico.carregar_anterior("https://x/desejos.json") == {}
     monkeypatch.setattr(historico.requests, "get", lambda *a, **k: Resp(200, [1]))
     assert historico.carregar_anterior("https://x/desejos.json") == {}
+
+
+def test_config_le_grupo_de_opcoes():
+    cfg = de_dict({"desejos": [{"nome": "Garmin 55", "grupo": " Relógio "}, {"nome": "Garmin 165", "grupo": "Relógio"}]})
+    assert [d.grupo for d in cfg.desejos] == ["Relógio", "Relógio"]
+    assert de_dict({"desejos": [{"nome": "X"}]}).desejos[0].grupo == ""

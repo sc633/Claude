@@ -93,6 +93,7 @@ def montar_desejo(desejo: Desejo, ofertas: list[buscape.Oferta] | None, antes: d
         "regra": REGRA_OFERTAS,
         "exclusivo": desejo.exclusivo,
         "loja_link": loja_do_link(desejo.link) if desejo.link else "",
+        "grupo": desejo.grupo,
         "id": desejo.id,
         "nome": desejo.nome,
         "categoria": desejo.categoria,
