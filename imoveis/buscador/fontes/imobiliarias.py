@@ -24,6 +24,7 @@ _HREF = re.compile(r'href="([^"#]+)"', re.I)
 TIPOS_LD = {
     "house": "casa", "singlefamilyresidence": "casa",
     "apartment": "apartamento", "apartmentcomplex": "apartamento",
+    "land": "terreno",
     "residence": "", "accommodation": "", "realestatelisting": "", "product": "", "offer": "",
 }
 # Onde o imóvel em si costuma estar dentro de um RealEstateListing/Offer.

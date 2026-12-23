@@ -41,3 +41,22 @@ def test_area_impossivel_para_o_tipo_e_descartada(cfg):
     resultado = {i.id: i for i in filtros.aplicar([apto, casa, lote], config_base(tipos=[]))}
     assert resultado["1"].area is None and resultado["2"].area is None
     assert resultado["3"].area == 20000
+
+
+def _lote(id, preco_m2, bairro, favorito=""):
+    return _im(id, preco_m2 * 1000, 1000, bairro=bairro, tipo="terreno").com(quartos=None, favorito=favorito)
+
+
+def test_terreno_muito_abaixo_da_cidade_perde_o_destaque_e_acusa():
+    normais = [_lote(n, 600, f"B{n}") for n in range(8)]
+    falsos = [_lote(f"f{n}", 110, "Centro", "Terreno perto do centro") for n in range(4)]
+    certo = _lote("ok", 500, "Boa Vista", "Terreno perto do centro")
+    limpos = {i.id: i for i in referencia.sem_favorito_duvidoso(normais + falsos + [certo])}
+    assert limpos["f0"].favorito == "" and limpos["ok"].favorito == "Terreno perto do centro"
+    dado = next(d for d in referencia.anotar(normais + falsos + [certo]) if d["id"] == "f0")
+    assert dado["referencia"] == "cidade" and dado["abaixo_pct"] > 60  # não se compara com os outros falsos do bairro
+
+
+def test_casa_barata_no_bairro_nao_perde_o_destaque():
+    casas = [_im(n, 300000, 100, bairro=f"B{n}") for n in range(8)] + [_im(9, 50000, 100).com(favorito="Casa")]
+    assert referencia.sem_favorito_duvidoso(casas)[-1].favorito == "Casa"

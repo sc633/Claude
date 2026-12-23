@@ -14,10 +14,11 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (186 passando em 22/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (192 passando em 23/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
-- Preferências do usuário: só casa e apartamento (19/12/2026); até R$ 600 mil e sem mínimo de
+- Preferências do usuário: aba Imóveis só com casa e apartamento (19/12/2026), terrenos em aba própria
+  (23/12/2026); até R$ 600 mil e sem mínimo de
   quartos (21/12/2026);
   só Sete Lagoas e prioridade para bairros perto do centro (21/12/2026); Olinto Alvim acima de
   todos, nas duas grafias (os portais escrevem "Olinto Alvin"). Lista de bairros em
@@ -73,6 +74,10 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - PENDENTE: confirmar quando começam as taxas e tetos aprovados em 17/12/2026 (hoje são uma opção no
   simulador, desligada). Quando valerem, passar NOVAS para as tabelas e atualizar CONFERIDO_EM.
 - Taxa do SBPE (11,49%) vem de notícias: o site da Caixa recusou o acesso. gov.br e Agência Brasil abrem.
+- Aba Terrenos (23/12/2026): mesma lista da tela, filtrada por `daAba()`. Card mostra preço por m² em vez
+  de parcela (as linhas da aba Financiamento são para imóvel pronto). Terreno abaixo de 40% do preço/m² da
+  cidade perde o destaque e pede para conferir a localização (`referencia.TERRENO_FORA_DO_PADRAO`): o ZAP
+  põe no "Centro" lotes do Vale do Sol. Medição sem a OLX: 255 terrenos.
 - Imovelweb (21/12/2026): 403 em todas as tentativas, inclusive a página do Olinto Alvim: fora. Site novo: `ferramentas/sondar.py`.
 - OLX: em 21/12/2026 bloqueou já na 1ª página numa rodada; o site mantém os anúncios por 3 dias.
   Os carros passaram a parar no 1º 403 da OLX (`parar_em`); nos imóveis a OLX ainda tenta de novo

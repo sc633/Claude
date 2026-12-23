@@ -30,6 +30,8 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 23/12/2026: branch `claude/backup-site-2026-12-23` (commit `e0a33a1`). Guardada antes
+  da aba Terrenos nos imóveis.
 - 22/12/2026 (h): branch `claude/backup-site-2026-12-22h` (commit `2f4d364`). Guardada antes
   de detalhar cada faixa do financiamento.
 - 22/12/2026 (g): branch `claude/backup-site-2026-12-22g` (commit `d64048f`). Guardada antes

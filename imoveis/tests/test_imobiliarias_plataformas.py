@@ -79,3 +79,10 @@ def test_titulo_com_caractere_perdido_fica_legivel():
             '"offers": {"price": "320000"}}</script>')
     (casa,) = imobiliarias.extrair(html, "https://www.bemquererimoveis.com.br/detalhes-imovel/545-x.html")
     assert casa.titulo == "Venda de casa - Sete Lagoas - bairro Interlagos" and casa.bairro == "Interlagos"
+
+
+def test_lote_da_bemquerer_vem_como_land():
+    html = ('<script type="application/ld+json">{"@type": "Land", "name": "Venda de Oportunidade - Sete Lagoas", '
+            '"offers": {"price": "150000"}}</script>')
+    (lote,) = imobiliarias.extrair(html, "https://b.example/detalhes-imovel/1.html")
+    assert lote.tipo == "terreno"

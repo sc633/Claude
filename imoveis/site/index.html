@@ -399,7 +399,8 @@ function filtrar() {
 
 function ordenar(lista) {
   const prio = new Map(dados.favoritos.map((f, i) => [f, i]));
-  const p = (a) => prio.has(a.favorito) ? prio.get(a.favorito) : prio.size;
+  // Terreno com preço por m² estranho vai para o fim, senão abriria a lista por ser o mais barato.
+  const p = (a) => ehTerreno(a) && a.abaixo_pct > SUSPEITO_ACIMA ? prio.size + 1 : prio.has(a.favorito) ? prio.get(a.favorito) : prio.size;
   const criterios = {
     prioridade: (a, b) => p(a) - p(b) || a.preco - b.preco,
     preco: (a, b) => a.preco - b.preco,
@@ -439,7 +440,7 @@ function card(a) {
   ].join("");
   const onde = a.referencia === "bairro" ? "no bairro" : "na cidade";
   const media = a.m2_referencia
-    ? (a.abaixo_pct > SUSPEITO_ACIMA ? `<span class="alerta">muito abaixo da média ${onde}: confira a área</span>` : `média ${onde} ${brl.format(a.m2_referencia)}/m²`)
+    ? (a.abaixo_pct > SUSPEITO_ACIMA ? `<span class="alerta">muito abaixo da média ${onde}: confira a área${ehTerreno(a) ? " e a localização" : ""}</span>` : `média ${onde} ${brl.format(a.m2_referencia)}/m²`)
     : "";
   const custos = [
     a.preco_m2 && !ehTerreno(a) ? `${brl.format(a.preco_m2)}/m²` : "",
