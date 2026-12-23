@@ -57,7 +57,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--leaf);flex:none;m
 .stat div{background:var(--bg);border-radius:12px;padding:10px 6px;text-align:center}
 .stat b{display:block;font:700 26px Outfit,sans-serif}.stat span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
 .ex{border-top:1px solid var(--line);padding:14px 0}.ex:last-of-type{padding-bottom:4px}
-.exi{display:grid;grid-template-columns:92px 92px minmax(0,1fr);gap:8px;align-items:end;margin-top:10px}
+.exi{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;align-items:end;margin-top:10px}
 .sets{display:flex;gap:6px}.sets button{flex:1;max-width:60px;padding:8px 0}
 @media(max-width:400px){.exi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sets{grid-column:1/-1}.sets button{max-width:none}}
 #rest{position:sticky;bottom:10px;background:var(--waterd);color:#fff;border-radius:14px;padding:10px 16px;font:700 20px Outfit,sans-serif;text-align:center}
@@ -68,6 +68,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--leaf);flex:none;m
 .track{height:20px;background:var(--empty);border-radius:7px;overflow:hidden}.track div{height:100%;background:var(--water)}
 .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tips{margin:8px 0 0;padding-left:20px}.tips li{margin:6px 0}
+button.sm{font-size:14px;padding:4px 12px;margin-top:6px}button.sm[data-a=mal][aria-pressed=true]{background:var(--sweet)!important;border-color:var(--sweet)!important}
+.favs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fav{display:flex;border:1px solid var(--line);border-radius:12px;max-width:100%}
+.fav button:first-child{background:none;border:0;color:var(--ink);font:600 15px/1.3 Inter,sans-serif;text-align:left;padding:8px 0 8px 14px;min-height:44px;cursor:pointer}
+.clock{font:700 clamp(44px,12vw,64px) Outfit,sans-serif;line-height:1.1;color:var(--watert);font-variant-numeric:tabular-nums}
+.guide{text-align:center}.guide .row{justify-content:center}.guide input{text-align:center;max-width:130px}.guide label.f{justify-items:center;margin-top:12px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){#wfill{transition:y .6s ease,height .6s ease}}
 </style>
@@ -110,6 +115,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--leaf);flex:none;m
       <div class="row"><label class="mute" for="goal">Meta do dia</label>
         <select id="goal"><option value="2000">2 litros</option><option value="2500">2,5 litros</option><option value="3000">3 litros</option></select></div>
     </div>
+    <div class="card" id="crave"></div>
     <div class="card"><h2>Hábitos de hoje</h2><ul class="l" id="habits"></ul></div>
     <div class="card"><h2>Como está a pele hoje?</h2>
       <div class="row" id="skin"></div>
@@ -119,6 +125,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--leaf);flex:none;m
 
 <section id="v-comida" hidden>
   <div class="card"><h2>O que você comeu?</h2>
+    <div class="favs" id="favs"></div>
     <form id="mform" class="form">
       <label class="f">Refeição<select id="slot"></select></label>
       <label class="f">Alimentos<input id="food" maxlength="200" required placeholder="Ex.: arroz, feijão, frango e salada"></label>
@@ -131,7 +138,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--leaf);flex:none;m
       <li><b class="r">Corte:</b> refrigerante, suco de caixinha, biscoito, bolo, doce, salgadinho e café adoçado.</li>
       <li><b class="o">Diminua:</b> pão branco, macarrão comum, farinha e salgados de massa.</li>
       <li><b class="g">Mantenha:</b> arroz e feijão, aveia, fruta, batata e mandioca. São a energia do trabalho e do treino.</li>
-      <li><b class="g">Em toda refeição:</b> uma proteína (ovo, frango, peixe, carne magra, iogurte natural).</li>
+      <li><b class="g">Em toda refeição:</b> uma proteína (ovo, frango, peixe, carne magra ou feijão).</li>
     </ul>
     <p class="mute">Você não precisa emagrecer. Se cortar todo o carboidrato, falta energia e fica mais difícil ganhar músculo.</p>
     <p><a href="https://claude.ai/artifact/6VGGZcjg71sKiks3CxVtfp" style="color:var(--watert);font-weight:600">Abrir cardápio e receitas</a></p></div>
@@ -155,6 +162,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--leaf);flex:none;m
 <section id="v-evolucao" hidden>
   <div class="card"><h2>Últimos 30 dias</h2><div class="stat" id="stats"></div></div>
   <div class="card"><h2>Água nos últimos 7 dias</h2><div id="wbars"></div></div>
+  <div class="card"><h2>Vontade de doce</h2><div id="cravs"></div></div>
+  <div class="card"><h2>Leite e mal-estar</h2><div id="milk"></div></div>
   <div class="card"><h2>Peso</h2><div id="kgv"></div>
     <form class="row" id="kgform"><input id="kg" inputmode="decimal" placeholder="Peso em kg" aria-label="Peso em kg" style="width:150px"><button class="b pri">Salvar peso</button></form>
     <p class="mute">Pese 1 vez por semana, ao acordar.</p></div>
@@ -193,12 +202,13 @@ const today=()=>dkey(new Date());
 
 const SLOTS=[["cafe","Café da manhã"],["almoco","Almoço"],["lanche1","Lanche das 13h30"],["lanche2","Lanche da tarde"],["jantar","Jantar"],["ceia","Ceia"]];
 const PLAN=[["9h30",9.5,.1],["10h15",10.25,.2],["13h",13,.37],["14h",14,.47],["17h30",17.5,.73],["21h",21,.9],["22h",22,1]];
-const FLAGS=[["proteina","Tinha proteína","g"],["vegetal","Tinha verdura, legume ou fruta","g"],["acucar","Tinha açúcar ou doce","r"],["refinado","Tinha farinha branca ou industrializado","o"]];
-const FN={proteina:"proteína",vegetal:"vegetal",acucar:"açúcar",refinado:"refinado"};
-const HAB=[["agua","Bati a meta de água",1],["acucar","Sem açúcar adicionado",0],["refinado","Sem farinha branca e industrializado",0],["vegetal","Verdura, legume ou fruta em 2 refeições",1],["treino","Treinei",1],["pele","Lavei o rosto e passei protetor solar",0],["sono","Dormi 7 horas ou mais",0]];
+const FLAGS=[["proteina","Tinha proteína","g"],["vegetal","Tinha verdura, legume ou fruta","g"],["acucar","Tinha açúcar ou doce","r"],["leite","Tinha leite, queijo ou iogurte","o"],["refinado","Tinha farinha branca ou industrializado","o"]];
+const FN={proteina:"proteína",vegetal:"vegetal",acucar:"açúcar",leite:"leite",refinado:"refinado"};
+const HAB=[["agua","Bati a meta de água",1],["acucar","Sem açúcar adicionado",0],["refinado","Sem farinha branca e industrializado",0],["vegetal","Verdura, legume ou fruta em 2 refeições",1],["treino","Treinei",1],["leite","Sem leite, queijo e iogurte",1],["pele","Lavei o rosto e passei protetor solar",0],["sono","Dormi 7 horas ou mais",0]];
 const CH=[
  {id:"agua7",k:"agua",days:7,need:6,n:"Semana da água",d:"Bater a meta de água em 6 de 7 dias."},
  {id:"doce7",k:"acucar",days:7,need:6,n:"7 dias sem açúcar",d:"6 de 7 dias sem doce, refrigerante, biscoito e café adoçado. Fruta e leite podem."},
+ {id:"leite14",k:"leite",days:14,need:14,n:"Teste sem leite",d:"14 dias seguidos sem leite e derivados, para ver se o mal-estar some. Registre as refeições: o dia só conta com pelo menos uma. Depois, converse com o médico."},
  {id:"ref14",k:"refinado",days:14,need:11,n:"Carboidrato de verdade",d:"11 de 14 dias sem farinha branca e industrializado. Arroz, feijão e aveia podem."},
  {id:"verde14",k:"vegetal",days:14,need:11,n:"Prato colorido",d:"11 de 14 dias com vegetal ou fruta em 2 refeições."},
  {id:"treino28",k:"treino",days:28,need:12,n:"12 treinos em 4 semanas",d:"3 treinos por semana durante 4 semanas."},
@@ -229,20 +239,31 @@ academia:{
     ["stiff","Levantamento romeno com halteres",3,10,12,"rep","Quadril para trás, halteres perto das pernas.",1],
     ["rosca2","Rosca de bíceps",3,10,12,"rep","Cotovelos parados ao lado do corpo.",1]]}};
 
+// calistenia: cada família tem etapas, da mais fácil para a mais difícil
+const CAL={
+ push:["Empurrar",[["Flexão na parede",10,20,"rep","Mãos na parede, corpo reto. Aproxime o peito e empurre."],["Flexão no sofá",8,15,"rep","Mãos num apoio firme, encostado na parede. Corpo reto."],["Flexão com joelhos no chão",8,15,"rep","Quadril alinhado, sem empinar."],["Flexão completa",6,15,"rep","Desça o peito até perto do chão com a barriga firme."],["Flexão com pés elevados",6,12,"rep","Pés num apoio firme e baixo. Não deixe a lombar cair."]]],
+ pullb:["Puxar",[["Pendurar na barra",15,30,"seg","Ombros longe das orelhas. Teste se a barra está firme."],["Barra negativa",3,6,"rep","Suba com ajuda de um banco e desça em 3 a 5 segundos."],["Barra com apoio do pé",5,10,"rep","Um pé no banco ajuda só o necessário."],["Barra fixa completa",3,8,"rep","Do braço esticado até o queixo passar da barra, sem embalo."]]],
+ pulln:["Puxar",[["Remada com mochila",10,15,"rep","Tronco inclinado, costas retas. Puxe até a barriga.",1],["Remada com um braço",8,12,"rep","Apoie a outra mão no sofá. Faça os dois lados.",1],["Remada com pausa",8,12,"rep","Segure 2 segundos em cima e desça devagar.",1]]],
+ legs:["Pernas",[["Sentar e levantar da cadeira",10,15,"rep","Cadeira encostada na parede. Levante sem usar as mãos."],["Agachamento",12,20,"rep","Desça até onde conseguir com as costas retas."],["Afundo (cada perna)",8,12,"rep","Passo à frente e desça reto. Apoie na parede se precisar."],["Agachamento búlgaro (cada perna)",8,12,"rep","Pé de trás num apoio firme e baixo."],["Agachamento com uma perna na cadeira",5,10,"rep","Sente e levante com uma perna, devagar."]]],
+ core:["Barriga",[["Prancha com joelhos no chão",20,30,"seg","Cotovelos abaixo dos ombros, barriga firme."],["Prancha",20,45,"seg","Corpo reto da cabeça aos pés."],["Prancha lateral (cada lado)",15,30,"seg","Quadril alto. O tempo é por lado."],["Canoinha",15,30,"seg","Deitado, lombar colada no chão, ombros e pernas altos."]]],
+ post:["Quadril",[["Ponte de glúteo",12,20,"rep","Suba o quadril e segure 1 segundo."],["Ponte com uma perna",8,12,"rep","Quadril nivelado. Faça os dois lados."],["Ponte com uma perna no sofá",8,12,"rep","Pé no sofá firme, suba sem girar o quadril."]]]};
+const FAVS=[{id:"f1",text:"Arroz, feijão, frango e salada",fl:["proteina","vegetal"]},{id:"f2",text:"Pão integral com ovo e uma fruta",fl:["proteina","vegetal"]},{id:"f3",text:"Banana e amendoim",fl:["proteina","vegetal"]}];
+const TROCAS=["Coma uma banana ou outra fruta gelada.","Bata banana congelada com cacau. Vira um sorvete sem açúcar e sem leite.","Faça uma pipoca de panela.","Se pulou o lanche, coma comida de verdade: pão com ovo resolve.","Beba um copo de água e dê uma volta de 10 minutos."];
+
 /* ---------- dados ---------- */
 const HIST=120;
-let days={},cfg={goal:3000,place:"casa",ch:{},wins:[],sups:[],u:0};
+let days={},cfg={goal:3000,place:"casa",ch:{},wins:[],sups:[],favs:FAVS,lv:{},bar:false,u:0};
 let db=null,uid=null,view="hoje",flushing=false;
 const queue=new Map();
 const obj=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
 const arr=v=>Array.isArray(v)?v:[];
-const blank=k=>({date:k,u:0,water:[],meals:[],hab:{},sup:{}});
+const blank=k=>({date:k,u:0,water:[],meals:[],hab:{},sup:{},crave:[]});
 const oldFlags=m=>m.tag==="doce"?["acucar"]:m.tag==="ok2"?["refinado"]:[];
 const cleanDay=(k,v)=>({...blank(k),...obj(v),date:k,u:Number(obj(v).u)||0,
   water:arr(v.water).filter(w=>w&&Number(w.ml)>0).map(w=>({ml:Number(w.ml),t:Number(w.t)||0})),
   meals:arr(v.meals).filter(m=>m&&m.text).map(m=>({...m,id:String(m.id),text:String(m.text),t:Number(m.t)||0,fl:Array.isArray(m.fl)?m.fl.filter(f=>FN[f]):oldFlags(m)})),
-  hab:obj(v.hab),sup:obj(v.sup)});
-const cleanCfg=v=>({goal:Number(v.goal)>0?Number(v.goal):3000,place:v.place==="academia"?"academia":"casa",ch:obj(v.ch),wins:arr(v.wins),sups:arr(v.sups).filter(s=>s&&s.n),u:Number(v.u)||0});
+  hab:obj(v.hab),sup:obj(v.sup),crave:arr(v.crave).filter(c=>c&&Number(c.t)>0)});
+const cleanCfg=v=>({goal:Number(v.goal)>0?Number(v.goal):3000,place:["academia","calis"].includes(v.place)?v.place:"casa",favs:Array.isArray(v.favs)?v.favs.filter(f=>f&&f.text).map(f=>({id:String(f.id),text:String(f.text),fl:arr(f.fl).filter(x=>FN[x])})):FAVS,lv:obj(v.lv),bar:!!v.bar,ch:obj(v.ch),wins:arr(v.wins),sups:arr(v.sups).filter(s=>s&&s.n),u:Number(v.u)||0});
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem("diario:"+k))}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem("diario:"+k,JSON.stringify(v));return true}catch(e){return false}};
 const lsDays=()=>{try{return Object.keys(localStorage).filter(k=>/^diario:\d{4}-/.test(k)).map(k=>k.slice(7))}catch(e){return []}};
@@ -265,11 +286,12 @@ function setCfg(p){cfg={...cfg,...p,u:Date.now()};store("config","config",cfg);r
 
 /* ---------- regras ---------- */
 const total=d=>d?d.water.reduce((a,w)=>a+w.ml,0):0;
-const has=(d,f)=>d.meals.some(m=>m.fl.includes(f));
+const has=(d,f)=>d.meals.some(m=>m.fl.includes(f))||(f==="acucar"&&d.crave.some(c=>c.r==="comi"));
 function hab(d,k){
   if(!d)return false;
   if(k==="agua")return total(d)>=(d.goal||cfg.goal);
   if(k==="vegetal")return d.meals.filter(m=>m.fl.includes("vegetal")).length>=2;
+  if(k==="leite")return d.meals.some(m=>m.v===2)&&!has(d,"leite");
   if(k==="treino")return !!(d.w&&d.w.done);
   if(k==="acucar"||k==="refinado")return !!d.hab[k]&&!has(d,k);
   return !!d.hab[k];
@@ -285,30 +307,66 @@ function rHoje(){
   const now=new Date(),hr=now.getHours()+now.getMinutes()/60,p=PLAN.find(q=>q[1]>hr);
   const miss=p?Math.round(g*p[2])-t:g-t;
   $("next").textContent=t>=g?"Meta batida. Parabéns!":!p?"Já passou das 22h. Beba só se tiver sede e retome amanhã.":miss>0?`Faltam ${fmt(miss)} ml até ${p[0]}. Beba aos poucos.`:"Você está em dia.";
-  $("habits").innerHTML=HAB.map(([k,n,auto])=>{const y=hab(d,k),bad=(k==="acucar"||k==="refinado")&&has(d,k);
+  const pend=d.crave.find(c=>!c.r),nc=d.crave.filter(c=>c.r==="passou").length;
+  $("crave").innerHTML=pend?`<h2>Espere 10 minutos</h2><div class="clock" id="crv"></div><p>${TROCAS[Math.floor(pend.t/1000)%TROCAS.length]}</p><div class="row"><button class="b leaf" data-a="crave" data-x="passou">Passou</button><button class="b" data-a="crave" data-x="comi">Comi doce</button><button class="b" data-a="crave" data-x="">Cancelar</button></div>`
+    :`<h2>Bateu vontade de doce?</h2><p class="mute">${nc?`Você já segurou ${nc} hoje. `:""}Toque, espere 10 minutos e veja se passa.</p><div class="row"><button class="b pri" data-a="querDoce">Estou com vontade</button></div>`;
+  tick();
+  $("habits").innerHTML=HAB.filter(x=>x[0]!=="leite"||cfg.ch.leite14).map(([k,n,auto])=>{const y=hab(d,k),bad=["acucar","refinado","leite"].includes(k)&&has(d,k);
     if(auto||bad)return `<li><span>${n}</span><span class="st ${y?"g":bad?"o":"mute"}">${y?"Feito":bad?"Amanhã tem outra chance":"Automático"}</span></li>`;
     return `<li><label class="ck"><input type="checkbox" data-h="${k}" ${y?"checked":""}><span>${n}</span></label></li>`}).join("");
   $("skin").innerHTML=["Ruim","Regular","Boa","Ótima"].map((n,i)=>`<button class="b" data-a="pele" data-x="${i+1}" aria-pressed="${d.skin===i+1}">${n}</button>`).join("");
 }
 function rComida(){
   const d=cur();
-  $("meals").innerHTML="<h2>Hoje</h2>"+(d.meals.length?`<ul class="l">${[...d.meals].sort((a,b)=>a.t-b.t).map(m=>`<li><span>${esc(m.text)}<br><span class="mute">${esc((SLOTS.find(s=>s[0]===m.slot)||["","Refeição"])[1])}, ${hm(m.t)}</span> ${m.fl.map(f=>`<span class="st ${FLAGS.find(x=>x[0]===f)[2]}">${FN[f]}</span>`).join(" ")}</span><button class="x" data-a="delmeal" data-x="${esc(m.id)}" aria-label="Apagar refeição">×</button></li>`).join("")}</ul>`:'<p class="mute">Nada registrado ainda. Comece pela última refeição.</p>');
+  $("favs").innerHTML=cfg.favs.length?`<span class="mute" style="width:100%">Favoritas: um toque já salva.</span>`+cfg.favs.map(f=>`<span class="fav"><button data-a="usefav" data-x="${esc(f.id)}">${esc(f.text)}</button><button class="x" data-a="delfav" data-x="${esc(f.id)}" aria-label="Remover favorita ${esc(f.text)}">×</button></span>`).join(""):"";
+  $("meals").innerHTML="<h2>Hoje</h2>"+(d.meals.length?`<ul class="l">${[...d.meals].sort((a,b)=>a.t-b.t).map(m=>`<li><span>${esc(m.text)}<br><span class="mute">${esc((SLOTS.find(s=>s[0]===m.slot)||["","Refeição"])[1])}, ${hm(m.t)}</span> ${m.fl.map(f=>`<span class="st ${FLAGS.find(x=>x[0]===f)[2]}">${FN[f]}</span>`).join(" ")}<br><button class="b sm" data-a="mal" data-x="${esc(m.id)}" aria-pressed="${!!m.bad}">Passei mal</button> ${cfg.favs.some(f=>f.text===m.text)?"":`<button class="b sm" data-a="addfav" data-x="${esc(m.id)}">Favoritar</button>`}</span><button class="x" data-a="delmeal" data-x="${esc(m.id)}" aria-label="Apagar refeição">×</button></li>`).join("")}</ul>`:'<p class="mute">Nada registrado ainda. Comece pela última refeição.</p>');
 }
 const doneKeys=()=>Object.keys(days).filter(k=>days[k].w&&days[k].w.done).sort();
 function nextPlan(){const k=doneKeys().filter(x=>x<today()).pop();return k&&days[k].w.plan==="A"?"B":"A"}
 function lastEx(id){const k=Object.keys(days).filter(x=>x<today()&&days[x].w&&days[x].w.done&&obj(days[x].w.ex)[id]&&days[x].w.ex[id].s).sort().pop();return k?days[k].w.ex[id]:null}
-const curW=()=>{const w=cur().w;return w?{...w,ex:obj(w.ex)}:{plan:nextPlan(),place:cfg.place,ex:{},done:false}};
+const curW=()=>{const w=cur().w;return w?{...w,ex:obj(w.ex)}:{plan:cfg.place==="calis"?"C":nextPlan(),place:cfg.place,ex:{},done:false}};
 function setEx(id,p){const w=curW();setDay({w:{...w,ex:{...w.ex,[id]:{...obj(w.ex[id]),...p}}}})}
+const fams=()=>["push",cfg.bar?"pullb":"pulln","legs","core","post"];
+const lvl=f=>Math.min(Math.max(Number(cfg.lv[f])||0,0),CAL[f][1].length-1);
+// [id, nome, séries, mín., máx., unidade, dica, usa carga, família]
+function exList(w){
+  if(w.place!=="calis")return (EX[w.place]||EX.casa)[w.plan==="B"?"B":"A"];
+  const list=fams().map(f=>{const n=lvl(f),x=CAL[f][1][n];return [f+n,x[0],3,x[1],x[2],x[3],x[4],x[5]||0,f]});
+  return w.done?w.list?list.map((l,i)=>{const id=String(w.list[i]||""),f=id.slice(0,-1),x=CAL[f]&&CAL[f][1][Number(id.slice(-1))];return x?[id,x[0],3,x[1],x[2],x[3],x[4],x[5]||0,f]:l}):list:list;
+}
+const mastered=(id,s,b)=>doneKeys().filter(k=>{const e=obj(obj(days[k].w.ex)[id]);return e.s>=s&&Number(e.reps)>=b}).length>=2;
+let guide=null,hold=0;
+function exInfo([id,n,s,a,b,u,tip,load,fam]){
+  const l=lastEx(id),up=l&&l.s>=s&&Number(l.reps)>=b&&!fam;
+  return `<p style="margin-top:2px"><b>${s} séries de ${a} a ${b} ${u==="seg"?"segundos":"repetições"}</b></p><p class="mute" style="margin-top:2px">${tip}</p>${l?`<p class="st g" style="white-space:normal">Última vez: ${l.kg?esc(l.kg)+" kg, ":""}${l.s} séries${l.reps?" de "+esc(l.reps):""}.${up?(load?" Hora de subir um pouco a carga.":" Hora de fazer uma versão mais difícil."):""}</p>`:""}`;
+}
+function exInputs([id,n,s,a,b,u,tip,load],w){
+  const e=obj(w.ex[id]),l=lastEx(id);
+  return (load?`<label class="f">Carga (kg)<input inputmode="decimal" data-e="${id}" data-f="kg" value="${esc(e.kg??(l&&l.kg)??"")}"></label>`:"")+`<label class="f">${u==="seg"?"Segundos":"Repetições"}<input inputmode="numeric" data-e="${id}" data-f="reps" value="${esc(e.reps??"")}" placeholder="${a}"></label>`;
+}
+function rGuide(w,list){
+  guide=Math.min(guide,list.length-1);const x=list[guide],[id,n,s,,,u]=x,e=obj(w.ex[id]),done=e.s||0,all=list.every(y=>(obj(w.ex[y[0]]).s||0)>=y[2]),lastOne=guide===list.length-1;
+  $("wk").innerHTML=`<div class="guide"><p class="mute">Exercício ${guide+1} de ${list.length}</p><h2>${n}</h2>${exInfo(x)}
+   ${done>=s?'<p class="g"><b>Exercício completo.</b></p>':`<p class="big" style="margin-top:14px">Série ${done+1} de ${s}</p>${u==="seg"?'<div class="clock" id="hold">0</div>':""}`}
+   ${u==="seg"&&done<s?"":exInputs(x,w)}
+   <div class="row">${done<s?(u==="seg"?`<button class="b leaf" data-a="hold" data-x="${id}">${hold?"Parar e salvar":"Começar a contar"}</button>`:`<button class="b leaf" data-a="gset" data-x="${id}">Fiz a série</button>`):""}
+   ${all?'<button class="b leaf" data-a="fim">Concluir treino</button>':""}</div>
+   <div class="row">${guide?'<button class="b" data-a="gnav" data-x="-1">Anterior</button>':""}${lastOne?"":`<button class="b ${done>=s?"pri":""}" data-a="gnav" data-x="1">Próximo</button>`}<button class="b" data-a="gsai">Ver lista</button></div></div>`;
+  tick();
+}
 function rTreino(){
-  const w=curW(),list=(EX[w.place]||EX.casa)[w.plan==="B"?"B":"A"],started=Object.values(w.ex).some(e=>e.s);
+  const w=curW(),list=exList(w),cal=w.place==="calis",started=Object.values(w.ex).some(e=>e.s);
+  if(guide!==null&&!w.done)return rGuide(w,list);
   const sel=(a,v,on,n)=>`<button class="b" data-a="${a}" data-x="${v}" aria-pressed="${on}" ${started&&!on?"disabled style='opacity:.45'":""}>${n}</button>`;
-  $("wk").innerHTML=`<h2>Treino ${w.plan} de hoje</h2><p class="mute">Corpo inteiro, uns 35 a 45 minutos. Alterne A e B a cada treino.</p>
-   <div class="row">${sel("place","casa",w.place==="casa","Em casa")}${sel("place","academia",w.place==="academia","Academia")}${sel("plan","A",w.plan==="A","Treino A")}${sel("plan","B",w.plan==="B","Treino B")}</div>
-   <div style="margin-top:12px">${list.map(([id,n,s,a,b,u,tip,load])=>{const e=obj(w.ex[id]),l=lastEx(id),up=l&&l.s>=s&&Number(l.reps)>=b;
-    return `<div class="ex"><h3>${n}</h3><p style="margin-top:2px"><b>${s} séries de ${a} a ${b} ${u==="seg"?"segundos":"repetições"}</b></p><p class="mute" style="margin-top:2px">${tip}</p>
-    ${l?`<p class="st g" style="white-space:normal">Última vez: ${l.kg?esc(l.kg)+" kg, ":""}${l.s} séries${l.reps?" de "+esc(l.reps):""}.${up?(load?" Hora de subir um pouco a carga.":" Hora de fazer uma versão mais difícil."):""}</p>`:""}
-    <div class="exi">${load?`<label class="f">Carga (kg)<input inputmode="decimal" data-e="${id}" data-f="kg" value="${esc(e.kg??(l&&l.kg)??"")}"></label>`:"<span></span>"}
-    <label class="f">${u==="seg"?"Segundos":"Repetições"}<input inputmode="numeric" data-e="${id}" data-f="reps" value="${esc(e.reps??"")}" placeholder="${a}"></label>
+  const steps=x=>{const f=x[8];if(!f||w.done)return "";const i=lvl(f),L=CAL[f][1],nx=L[i+1],m=mastered(x[0],x[2],x[4]);
+    return `<p class="mute">${CAL[f][0]}: etapa ${i+1} de ${L.length}</p>${m&&nx?'<p class="st g" style="white-space:normal">Você dominou esta etapa em 2 treinos. Pode subir.</p>':""}<div class="row" style="margin-top:6px">${i?`<button class="b sm" data-a="lv" data-x="${f}" data-i="${i-1}">Mais fácil</button>`:""}${nx?`<button class="b sm ${m?"leaf":""}" data-a="lv" data-x="${f}" data-i="${i+1}">Próxima: ${nx[0]}</button>`:""}</div>`};
+  $("wk").innerHTML=`<h2>${cal?"Calistenia de hoje":`Treino ${w.plan} de hoje`}</h2><p class="mute">Corpo inteiro, uns 35 a 45 minutos.${cal?" Suba de etapa quando fizer o máximo em 2 treinos.":" Alterne A e B a cada treino."}</p>
+   <div class="row">${sel("place","calis",cal,"Calistenia")}${sel("place","casa",w.place==="casa","Casa com mochila")}${sel("place","academia",w.place==="academia","Academia")}</div>
+   <div class="row">${cal?`<button class="b" data-a="bar" aria-pressed="${cfg.bar}" ${started?"disabled style='opacity:.45'":""}>Tenho barra</button>`:sel("plan","A",w.plan==="A","Treino A")+sel("plan","B",w.plan==="B","Treino B")}</div>
+   ${w.done?"":`<div class="row"><button class="b pri" data-a="guiar">${started?"Continuar no modo guiado":"Começar no modo guiado"}</button></div>`}
+   <div style="margin-top:12px">${list.map(x=>{const [id,n,s]=x,e=obj(w.ex[id]);
+    return `<div class="ex"><h3>${n}</h3>${exInfo(x)}${steps(x)}
+    <div class="exi">${exInputs(x,w)}
     <div class="sets">${Array.from({length:s},(_,i)=>`<button class="b" data-a="set" data-x="${id}" data-i="${i+1}" aria-pressed="${(e.s||0)>i}" aria-label="Série ${i+1} de ${n}">${i+1}ª</button>`).join("")}</div></div></div>`}).join("")}</div>
    <div class="row">${w.done?'<b class="g">Treino concluído. Descanse amanhã.</b><button class="b" data-a="reabre">Reabrir</button>':`<button class="b leaf" data-a="fim" ${started?"":"disabled style='opacity:.45'"}>Concluir treino</button><span class="mute">Toque em cada série ao terminar.</span>`}</div>`;
 }
@@ -326,6 +384,11 @@ function rEvolucao(){
   $("stats").innerHTML=[["agua","dias na meta de água","var(--watert)"],["acucar","dias sem açúcar","var(--sweett)"],["treino","treinos feitos","var(--leaft)"]].map(x=>`<div><b style="color:${x[2]}">${c(x[0])}</b><span>${x[1]}</span></div>`).join("");
   const wk=lastDays(7),mx=Math.max(cfg.goal,...wk.map(k=>total(days[k])));
   $("wbars").innerHTML=wk.map(k=>{const t=total(days[k]);return `<div class="bar"><span>${dm(k)}</span><div class="track"><div style="width:${t/mx*100}%;${hab(days[k],"agua")?"background:var(--leaf)":""}"></div></div><span class="num">${(t/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})} L</span></div>`}).join("")+'<p class="mute">Verde: meta batida.</p>';
+  const cr=m.flatMap(d=>d.crave.filter(c=>c.r)),ok=cr.filter(c=>c.r==="passou").length;
+  const PER=[["Madrugada",0,6],["Manhã",6,12],["Tarde",12,18],["Noite",18,24]].map(p=>[p[0],cr.filter(c=>{const h=new Date(c.t).getHours();return h>=p[1]&&h<p[2]}).length]),top=Math.max(1,...PER.map(p=>p[1]));
+  $("cravs").innerHTML=cr.length?`<p><span class="big">${ok} de ${cr.length}</span> <span class="mute">vontades passaram em 30 dias</span></p>${PER.map(p=>`<div class="bar" style="grid-template-columns:84px minmax(0,1fr) 24px"><span>${p[0]}</span><div class="track"><div style="width:${p[1]/top*100}%"></div></div><span class="num">${p[1]}</span></div>`).join("")}${cr.length>=5?`<p class="mute">Seu horário mais difícil: ${PER.find(p=>p[1]===top)[0].toLowerCase()}. Deixe um lanche pronto antes.</p>`:""}`:'<p class="mute">Use o botão da aba Hoje quando bater a vontade. Aqui aparece o horário mais difícil.</p>';
+  const ml=m.flatMap(d=>d.meals.filter(x=>x.v===2)),com=ml.filter(x=>x.fl.includes("leite")),sem=ml.filter(x=>!x.fl.includes("leite")),bad=a=>a.filter(x=>x.bad).length;
+  $("milk").innerHTML=ml.length?`<div class="stat" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b style="color:var(--acct)">${bad(com)} de ${com.length}</b><span>refeições com leite deram mal-estar</span></div><div><b style="color:var(--leaft)">${bad(sem)} de ${sem.length}</b><span>refeições sem leite deram mal-estar</span></div></div><p class="mute">${com.length>=5&&sem.length>=5?(bad(com)/com.length>=bad(sem)/sem.length+.3?"O mal-estar aparece bem mais com leite. Mostre isso ao médico e pergunte sobre o teste de lactose.":"Por enquanto não há diferença clara entre os dois."):"Ainda é cedo para comparar. Registre pelo menos 5 refeições de cada tipo."} Isto é uma pista, não um diagnóstico.</p>`:'<p class="mute">Marque quando a refeição tiver leite e toque em "Passei mal" se sentir algo depois. Últimos 30 dias.</p>';
   const ks=Object.keys(days).filter(k=>Number(days[k].kg)>0).sort(),v=ks.map(k=>Number(days[k].kg));
   if(!v.length)$("kgv").innerHTML='<p class="mute">Registre o primeiro peso para acompanhar.</p>';
   else{const dif=v[v.length-1]-v[0],lo=Math.min(...v)-1,hi=Math.max(...v)+1;
@@ -341,22 +404,44 @@ function guess(){const h=new Date().getHours()+new Date().getMinutes()/60;return
 
 /* ---------- descanso ---------- */
 let restEnd=0;
-function tick(){const s=Math.ceil((restEnd-Date.now())/1000),el=$("rest");
+function tick(){
+  const cv=$("crv"),pd=cv&&cur().crave.find(c=>!c.r);
+  if(pd){const q=Math.ceil((pd.t+600000-Date.now())/1000);cv.textContent=q>0?Math.floor(q/60)+":"+pad(q%60):"E agora, passou?"}
+  if(hold&&$("hold"))$("hold").textContent=Math.floor((Date.now()-hold)/1000);
+  const s=Math.ceil((restEnd-Date.now())/1000),el=$("rest");
   if(!restEnd||s<-5){restEnd=0;el.hidden=true;return}
   el.hidden=false;el.textContent=s>0?`Descanse ${Math.floor(s/60)}:${pad(s%60)}`:"Próxima série!"}
 setInterval(tick,500);
 
 /* ---------- ações ---------- */
+function addMeal(text,fl){const tag=fl.includes("acucar")?"doce":fl.includes("refinado")?"ok2":"boa";
+  setDay({meals:[...cur().meals,{id:"m"+Date.now(),slot:$("slot").value,text,fl,tag,v:2,t:Date.now()}]})}
 const A={
   agua:x=>setDay({water:[...cur().water,{ml:Number(x),t:Date.now()}]}),
   desfaz:()=>{if(cur().water.length)setDay({water:cur().water.slice(0,-1)})},
   pele:x=>setDay({skin:Number(x)}),
   delmeal:x=>setDay({meals:cur().meals.filter(m=>m.id!==x)}),
-  place:x=>{const w=cur().w;setCfg({place:x});if(w)setDay({w:{...curW(),place:x}})},
+  place:x=>{const w=cur().w;setCfg({place:x});if(w)setDay({w:{...curW(),place:x,plan:x==="calis"?"C":nextPlan()}})},
   plan:x=>setDay({w:{...curW(),plan:x}}),
   set:(x,b)=>{const i=Number(b.dataset.i),w=curW(),e=obj(w.ex[x]),on=(e.s||0)>=i,l=lastEx(x);
     const kg=e.kg??(l&&l.kg);setEx(x,{s:on?i-1:i,...(kg?{kg}:{})});restEnd=on?0:Date.now()+75000;tick()},
-  fim:()=>{restEnd=0;tick();setDay({w:{...curW(),done:true,t:Date.now()}})},
+  querDoce:()=>setDay({crave:[...cur().crave,{t:Date.now()}]}),
+  crave:x=>setDay({crave:cur().crave.map(c=>c.r?c:x?{...c,r:x}:null).filter(Boolean)}),
+  mal:x=>setDay({meals:cur().meals.map(m=>m.id===x?{...m,bad:!m.bad}:m)}),
+  addfav:x=>{const m=cur().meals.find(y=>y.id===x);if(m)setCfg({favs:[...cfg.favs,{id:"f"+Date.now(),text:m.text,fl:m.fl}]})},
+  delfav:x=>setCfg({favs:cfg.favs.filter(f=>f.id!==x)}),
+  usefav:x=>{const f=cfg.favs.find(y=>y.id===x);if(f)addMeal(f.text,f.fl)},
+  bar:()=>setCfg({bar:!cfg.bar}),
+  lv:(x,b)=>setCfg({lv:{...cfg.lv,[x]:Number(b.dataset.i)}}),
+  guiar:()=>{const w=curW(),i=exList(w).findIndex(y=>(obj(w.ex[y[0]]).s||0)<y[2]);guide=i<0?exList(w).length-1:i;hold=0;render();scrollTo(0,0)},
+  gsai:()=>{guide=null;hold=0;render()},
+  gnav:x=>{guide=Math.max(0,guide+Number(x));hold=0;render()},
+  gset:x=>{const e=obj(curW().ex[x]);A.set(x,{dataset:{i:(e.s||0)+1}})},
+  hold:x=>{if(!hold){hold=Date.now();restEnd=0;render();return}
+    const sec=Math.floor((Date.now()-hold)/1000),e=obj(curW().ex[x]);hold=0;
+    if(sec<1){render();return}
+    setEx(x,{reps:e.s?Math.min(Number(e.reps)||sec,sec):sec,s:(e.s||0)+1});restEnd=Date.now()+75000;tick()},
+  fim:()=>{restEnd=0;guide=null;hold=0;tick();const w=curW();setDay({w:{...w,list:exList(w).map(x=>x[0]),done:true,t:Date.now()}})},
   reabre:()=>setDay({w:{...curW(),done:false}}),
   entra:x=>setCfg({ch:{...cfg.ch,[x]:today()}}),
   sai:x=>{const {[x]:_,...r}=cfg.ch;setCfg({ch:r})},
@@ -376,8 +461,7 @@ $("main").addEventListener("change",e=>{const t=e.target,s=t.dataset;
 });
 $("mform").addEventListener("submit",e=>{e.preventDefault();const text=$("food").value.trim();if(!text)return;
   const fl=[...document.querySelectorAll("#flags input:checked")].map(i=>i.value);
-  const tag=fl.includes("acucar")?"doce":fl.includes("refinado")?"ok2":"boa";
-  setDay({meals:[...cur().meals,{id:"m"+Date.now(),slot:$("slot").value,text,fl,tag,t:Date.now()}]});
+  addMeal(text,fl);
   e.target.reset();$("slot").value=guess()});
 $("kgform").addEventListener("submit",e=>{e.preventDefault();const n=parseFloat($("kg").value.replace(",","."));
   if(!(n>=30&&n<=300)){status("Digite um peso entre 30 e 300 kg.");return}setDay({kg:n});$("kg").value=""});
