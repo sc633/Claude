@@ -35,6 +35,8 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 23/12/2026 (e): `claude/backup-site-2026-12-23e` (`3651116`), ANTES de juntar repetidos e do
+  "mostrar mais". (f): `claude/backup-site-2026-12-23f` (`bf21746`), DEPOIS dessas melhorias.
 - 23/12/2026: branch `claude/backup-site-2026-12-23` (`4bc0244`), antes da análise do site.
 - 23/12/2026 (d): branch `claude/backup-site-2026-12-23d` (commit `80bf89f`). Guardada antes dos novos
   horários, do revezamento da OLX e dos 7 dias de permanência (carros e imóveis).
