@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | v2 (estável) | 2026-12-23 | `b7851ee` | `1797993362-20d1` | Visual de celular, figurinhas de comida, exercícios animados, desafios e medalhas |
 | v2.1 (teste) | 2026-12-23 | `3ef7f19` | `1797993583-b972` | v2 + proteína estimada do dia e leitura de rótulo por foto |
-| v2.2 (teste) | 2026-12-23 | commit mais recente | versão atual do link | v2.1 + mapa de habilidades, objetivo, recordes, comemoração, aquecimento e alongamento |
+| v2.2 (teste) | 2026-12-23 | `3190b08` | `1797993924-5a8f` | v2.1 + mapa de habilidades, objetivo, recordes, comemoração, aquecimento e alongamento |
+| v2.3 (teste) | 2026-12-23 | commit mais recente | versão atual do link | v2.2 + 62 exercícios em biblioteca, personagem novo, músculos destacados e mapa muscular da semana |
 
 Para voltar à v2: `git show b7851ee:apps/diario-saude/index.html > apps/diario-saude/index.html` e atualizar o artifact.
