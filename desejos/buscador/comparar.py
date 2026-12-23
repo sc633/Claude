@@ -8,7 +8,8 @@ from .config import Desejo, normalizar
 
 PALAVRAS_VAZIAS = {"de", "da", "do", "das", "dos", "com", "para", "pra", "e", "em", "o", "a",
                    "os", "as", "um", "uma", "kit", "c", "p"}
-SEMELHANCA_MIN = 0.6
+# O dono quer o mesmo produto do link, não parecidos (23/12/2026): exigência alta.
+SEMELHANCA_MIN = 0.75
 # Abaixo desta fração da mediana, quase sempre é acessório ou peça avulsa.
 FRACAO_MEDIANA_MIN = 0.35
 
@@ -31,8 +32,15 @@ def semelhanca(desejo: Desejo, nome_oferta: str) -> float:
     return sum(_tem(p, nome) for p in palavras) / len(palavras)
 
 
+def _numeros(texto: str) -> set[str]:
+    return {p for p in normalizar(texto).split() if p.isdigit()}
+
+
 def combina(desejo: Desejo, oferta: Oferta) -> bool:
     nome = normalizar(oferta.nome)
+    # Quantidades e modelos (5 formas, 250 palitos, Tune 520) têm que ser os mesmos.
+    if not _numeros(desejo.nome) <= set(nome.split()):
+        return False
     if any(not _tem(p, nome) for p in desejo.precisa):
         return False
     if any(p in nome for p in desejo.sem):

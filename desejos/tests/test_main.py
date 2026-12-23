@@ -52,7 +52,7 @@ def test_buscape_falhou_usa_zoom(tmp_path):
 
 def test_tudo_falhou_mantem_ofertas_e_historico_anteriores(tmp_path):
     antes = {"desejos": [{"id": "kit-formas-picole", "ofertas": [{"preco": 30.0, "foto": "https://f"}],
-                          "historico": [{"data": "2026-12-20", "preco": 30.0}], "foto": "https://f",
+                          "historico": [{"data": "2026-12-20", "preco": 30.0}], "foto": "https://f", "regra": "mesmo-produto",
                           "atualizado_em": "2026-12-20T18:41-03:00"}]}
     dados, _ = rodar(tmp_path, [ErroHttp("a"), ErroHttp("b")], antes)
     kit = dados["desejos"][0]
@@ -63,7 +63,7 @@ def test_tudo_falhou_mantem_ofertas_e_historico_anteriores(tmp_path):
 
 
 def test_variacao_com_dia_anterior(tmp_path):
-    antes = {"desejos": [{"id": "kit-formas-picole", "historico": [{"data": "2026-12-20", "preco": 99.0}]}]}
+    antes = {"desejos": [{"id": "kit-formas-picole", "regra": "mesmo-produto", "historico": [{"data": "2026-12-20", "preco": 99.0}]}]}
     dados, _ = rodar(tmp_path, [ler("buscape_picole.html")], antes)
     kit = dados["desejos"][0]
     assert kit["variacao"] == round(kit["melhor"]["preco"] - 99.0, 2)
@@ -105,31 +105,40 @@ def test_main_devolve_2_quando_historico_esta_fora_do_ar(tmp_path, monkeypatch):
 
 
 def _so_kit(**campos):
-    kit = {**CFG["desejos"][0], "exclusivo": True, **campos}
+    kit = {**CFG["desejos"][0], "nome": "Kit 5 formas picolé 250 palitos", "exclusivo": True, **campos}
     return de_dict({"fontes": ["buscape"], "desejos": [kit]})
 
 
-def test_exclusivo_usa_o_link_do_dono_como_preco_e_ofertas_como_parecidas(tmp_path):
+def test_produto_do_link_sem_igual_nas_lojas_fica_so_com_o_link(tmp_path):
     cliente = ClienteFalso([ler("buscape_picole.html")])
     dados = executar(_so_kit(preco_link=59.9), tmp_path / "s", None, cliente, None, AGORA)
     kit = dados["desejos"][0]
-    assert kit["exclusivo"] is True
-    assert kit["melhor"] == {"nome": "Kit formas picolé", "preco": 59.9, "loja": "Mercado Livre",
+    assert kit["ofertas"] == []  # formas avulsas não são o kit de 5 com 250 palitos
+    assert kit["melhor"] == {"nome": "Kit 5 formas picolé 250 palitos", "preco": 59.9, "loja": "Mercado Livre",
                              "link": "https://www.mercadolivre.com.br/kit/up/MLBU1", "foto": "", "fonte": "link"}
-    assert kit["ofertas"]  # continuam aparecendo, como parecidas
-    assert kit["foto"] == ""  # não usa foto de outro produto
+    assert kit["foto"] == ""
     assert kit["historico"] == [{"data": "2026-12-21", "preco": 59.9}]
-    assert kit["loja_link"] == "Mercado Livre"
+    assert kit["loja_link"] == "Mercado Livre" and kit["regra"] == "mesmo-produto"
 
 
-def test_exclusivo_sem_preco_informado_fica_sem_preco_principal(tmp_path):
+def test_mesmo_produto_mais_barato_em_outra_loja_vira_o_melhor(tmp_path):
+    cfg = de_dict({"desejos": [{"nome": "Forma picolé silicone", "busca": "forma silicone picole palitos",
+                                "precisa": ["picole"], "sem": ["air fryer"], "preco_link": 999,
+                                "link": "https://www.mercadolivre.com.br/x"}]})
+    dados = executar(cfg, tmp_path / "s", None, ClienteFalso([ler("buscape_picole.html")]), None, AGORA)
+    d = dados["desejos"][0]
+    assert d["ofertas"] and d["melhor"]["fonte"] == "buscape"
+    assert d["melhor"]["preco"] == min(o["preco"] for o in d["ofertas"])
+
+
+def test_sem_preco_no_link_e_sem_igual_fica_sem_preco(tmp_path):
     dados = executar(_so_kit(), tmp_path / "s", None, ClienteFalso([ler("buscape_picole.html")]), None, AGORA)
     kit = dados["desejos"][0]
     assert kit["melhor"] is None and kit["historico"] == [] and kit["no_alvo"] is False
 
 
-def test_virar_exclusivo_apaga_historico_dos_parecidos(tmp_path):
-    antes = {"desejos": [{"id": "kit-formas-picole", "historico": [{"data": "2026-12-20", "preco": 17.99}]}]}
+def test_historico_da_regra_antiga_recomeca(tmp_path):
+    antes = {"desejos": [{"id": "kit-5-formas-picole-250-palitos", "historico": [{"data": "2026-12-20", "preco": 17.99}]}]}
     origem = tmp_path / "a.json"
     origem.write_text(json.dumps(antes), encoding="utf-8")
     dados = executar(_so_kit(preco_link=59.9), tmp_path / "s", str(origem),

@@ -50,6 +50,7 @@ def coletar(desejo: Desejo, cfg: Config, cliente, debug, status: dict) -> list[b
     return None
 
 
+REGRA_OFERTAS = "mesmo-produto"
 LOJAS_POR_DOMINIO = {
     "mercadolivre": "Mercado Livre", "mercadolibre": "Mercado Livre", "amazon": "Amazon",
     "shopee": "Shopee", "magazineluiza": "Magazine Luiza", "magalu": "Magazine Luiza",
@@ -78,19 +79,18 @@ def montar_desejo(desejo: Desejo, ofertas: list[buscape.Oferta] | None, antes: d
     else:
         lista = [o.para_dict() for o in ofertas]
         atualizado = agora
-    if desejo.exclusivo:
-        # As ofertas do comparador são só parecidas: não viram preço nem foto do desejo.
-        melhor = _principal_do_link(desejo)
-        preco = melhor["preco"] if melhor else None
-        base = antes.get("historico") if antes.get("exclusivo") else []
-        foto = desejo.foto
-    else:
-        melhor = lista[0] if lista else None
-        preco = melhor["preco"] if melhor and ofertas is not None else None
-        base = [] if antes.get("exclusivo") else antes.get("historico")
-        foto = desejo.foto or next((o["foto"] for o in lista if o.get("foto")), "") or antes.get("foto", "")
+    # Só entram ofertas do mesmo produto (comparar.combina); o link do dono concorre com elas.
+    do_link = _principal_do_link(desejo)
+    candidatos = ([do_link] if do_link else []) + lista
+    melhor = min(candidatos, key=lambda o: o["preco"]) if candidatos else None
+    # Se a busca falhou, oferta antiga não vira ponto novo no histórico.
+    preco = melhor["preco"] if melhor and (ofertas is not None or melhor is do_link) else None
+    # Histórico de antes da regra "mesmo produto" (23/12/2026) misturava parecidos: recomeça.
+    base = antes.get("historico") if antes.get("regra") == REGRA_OFERTAS else []
+    foto = desejo.foto or next((o["foto"] for o in lista if o.get("foto")), "")
     hist = historico.atualizar(base or [], hoje, preco)
     return {
+        "regra": REGRA_OFERTAS,
         "exclusivo": desejo.exclusivo,
         "loja_link": loja_do_link(desejo.link) if desejo.link else "",
         "id": desejo.id,
