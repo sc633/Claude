@@ -18,9 +18,10 @@ def _contem_palavra(texto: str, termo: str) -> bool:
 
 def passa_filtros(imovel: Imovel, cfg: Config) -> bool:
     """Dado que falta (área, quartos) não elimina o anúncio: muito anúncio vem incompleto."""
-    if not cfg.preco_min <= imovel.preco <= cfg.preco_max:
+    regra = cfg.regra(imovel.tipo)
+    if not cfg.preco_min <= imovel.preco <= regra.preco_max:
         return False
-    if "*" not in cfg.cidades and normalizar(imovel.cidade) not in cfg.cidades:
+    if "*" not in regra.cidades and normalizar(imovel.cidade) not in regra.cidades:
         return False
     if cfg.tipos and imovel.tipo not in cfg.tipos:
         return False

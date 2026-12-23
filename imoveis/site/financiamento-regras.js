@@ -62,14 +62,14 @@
     {
       ...COMUM_MCMV, id: "faixa-3", sub: "Faixa 3", rendaMin: RENDA_FAIXA2, rendaMax: RENDA_FAIXA3, teto: () => TETO_FAIXA_3,
       degraus: [[RENDA_FAIXA2, NOVAS.faixa3Ate], [NOVAS.faixa3Ate, RENDA_FAIXA3]],
-      pontos: ["Aprovado em 17/12/2026: juros de 7% com FGTS e 7,5% sem, para renda até R$ 7.600. Falta confirmar o início."],
+      pontos: ["Aprovado em 17/12/2026: juros de 7% com FGTS e 7,5% sem, para renda até R$ 7.600. Ainda não vale; esperado para 2027."],
     },
     {
       id: "classe-media", nome: "Minha Casa Minha Vida", sub: "Classe Média", tipoTaxa: "nominal",
       rendaMin: 0, rendaMax: 13000, cota: { sac: 0.60, price: 0.60 }, semOutroImovel: true,
       teto: () => 600000, degraus: [[0, NOVAS.classeMediaAte], [NOVAS.classeMediaAte, 13000]],
       taxa: (p) => (p.novas && p.renda <= NOVAS.classeMediaAte ? NOVAS.classeMedia : 10.00),
-      pontos: ["Imóvel usado no Sudeste financia só 60%: a entrada é o dobro da Faixa 3.", "Ter FGTS não muda os juros, mas o saldo ajuda na entrada.", "Aprovado em 17/12/2026: juros de 9% para renda até R$ 11.600. Falta confirmar o início."],
+      pontos: ["Imóvel usado no Sudeste financia só 60%: a entrada é o dobro da Faixa 3.", "Ter FGTS não muda os juros, mas o saldo ajuda na entrada.", "Aprovado em 17/12/2026: juros de 9% para renda até R$ 11.600. Ainda não vale; esperado para 2027."],
     },
     {
       id: "pro-cotista", nome: "Pró-Cotista", sub: "Para quem tem FGTS", tipoTaxa: "nominal",

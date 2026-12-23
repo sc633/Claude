@@ -21,6 +21,13 @@ class Favorito:
 
 
 @dataclass(frozen=True)
+class RegraTipo:
+    """Limites próprios de um tipo (ex.: sítio pode custar mais e ficar em cidade vizinha)."""
+    preco_max: int
+    cidades: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class Config:
     preco_max: int
     preco_min: int
@@ -32,6 +39,13 @@ class Config:
     favoritos: tuple[Favorito, ...]
     financiamento: dict
     fontes: dict = field(default_factory=dict)
+    por_tipo: dict[str, RegraTipo] = field(default_factory=dict)
+
+    def regra(self, tipo: str) -> RegraTipo:
+        return self.por_tipo.get(tipo) or RegraTipo(self.preco_max, self.cidades)
+
+    def todas_as_cidades(self) -> set[str]:
+        return set(self.cidades).union(*(r.cidades for r in self.por_tipo.values()))
 
 
 class ConfigInvalida(ValueError):
@@ -71,6 +85,19 @@ def _favorito(item: dict) -> Favorito:
     )
 
 
+def _por_tipo(valor, preco_max: int, cidades: tuple[str, ...]) -> dict[str, RegraTipo]:
+    regras = {}
+    for tipo, item in (valor or {}).items():
+        onde = f"busca.por_tipo.{tipo}"
+        (nome,), item = _tipos([str(tipo)], onde), item or {}
+        teto = item.get("preco_max", preco_max)
+        if not isinstance(teto, int) or teto <= 0:
+            raise ConfigInvalida(f"{onde}.preco_max deve ser um inteiro positivo")
+        proprias = tuple(normalizar(c) for c in _lista(item.get("cidades"), f"{onde}.cidades"))
+        regras[nome] = RegraTipo(teto, proprias or cidades)
+    return regras
+
+
 def carregar(caminho: str | Path) -> Config:
     dados = yaml.safe_load(Path(caminho).read_text(encoding="utf-8")) or {}
     return de_dict(dados)
@@ -95,4 +122,5 @@ def de_dict(dados: dict) -> Config:
         favoritos=tuple(_favorito(f) for f in dados.get("favoritos") or []),
         financiamento=dict(dados.get("financiamento") or {}),
         fontes=dict(dados.get("fontes") or {}),
+        por_tipo=_por_tipo(busca.get("por_tipo"), preco_max, cidades),
     )

@@ -6,6 +6,7 @@ import logging
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from ..http import ErroHttp
 from ..modelos import Imovel
 from ..texto import area_de, normalizar, para_int, tipo_de
 
@@ -30,6 +31,10 @@ _PROPRIEDADES = {
 
 class PaginaInesperada(ValueError):
     pass
+
+
+# A OLX responde 403 quando barra o robô: para na hora, sem insistir nem tentar outra página.
+BLOQUEIO = frozenset({403, 429})
 
 
 def url_pagina(url_busca: str, pagina: int) -> str:
@@ -167,28 +172,37 @@ def extrair(html: str) -> list[Imovel]:
 
 
 def coletar(cliente, opcoes: dict, debug) -> list[Imovel]:
-    """Lê cada URL página a página. Erro numa página encerra só aquela URL; o que já veio fica."""
+    """Lê cada URL página a página. Se a OLX barrar o robô, para tudo e fica com o que já veio.
+
+    Quando os anúncios da cidade acabam, a OLX completa com outras cidades: página sem nenhum
+    anúncio das cidades da busca encerra a URL.
+    """
     resultado: list[Imovel] = []
     vistos: set[str] = set()
+    cidades = set(opcoes.get("cidades") or ())
     falhas: list[Exception] = []
     for n, entrada in enumerate(opcoes.get("urls") or [], start=1):
-        url_busca = entrada["url"] if isinstance(entrada, dict) else entrada
-        url_busca = com_faixa_de_preco(url_busca, opcoes.get("preco_min"), opcoes.get("preco_max"))
-        paginas = int((entrada.get("paginas") if isinstance(entrada, dict) else None) or opcoes.get("paginas", 5))
-        for pagina in range(1, paginas + 1):
+        dados = {**opcoes, **(entrada if isinstance(entrada, dict) else {"url": entrada})}
+        url_busca = com_faixa_de_preco(dados["url"], dados.get("preco_min"), dados.get("preco_max"))
+        for pagina in range(1, int(dados.get("paginas") or 5) + 1):
             try:
-                html = cliente.get(url_pagina(url_busca, pagina))
+                html = cliente.get(url_pagina(url_busca, pagina), parar_em=BLOQUEIO)
                 if pagina <= 2:
                     debug(f"{NOME}-u{n}-p{pagina}.html", html)
                 novos = [i for i in extrair(html) if i.id not in vistos]
-            except Exception as erro:  # bloqueio, captcha ou página em outro formato
+            except ErroHttp as erro:
+                log.warning("OLX parou na URL %d, página %d (%s); %d anúncios até aqui", n, pagina, erro, len(resultado))
+                if not resultado:
+                    raise
+                return resultado
+            except ValueError as erro:  # captcha ou página em outro formato
                 falhas.append(erro)
-                log.warning("OLX URL %d parou na página %d (%s); %d anúncios até aqui", n, pagina, erro, len(resultado))
-                break
-            if not novos:  # página vazia ou repetida: acabou
+                log.warning("OLX URL %d: página %d ilegível (%s)", n, pagina, erro)
                 break
             vistos.update(i.id for i in novos)
             resultado.extend(novos)
+            if not novos or (cidades and "*" not in cidades and not any(normalizar(i.cidade) in cidades for i in novos)):
+                break
     if not resultado and falhas:
         raise falhas[0]
     return resultado

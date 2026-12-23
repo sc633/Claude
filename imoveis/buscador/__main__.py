@@ -42,7 +42,7 @@ def coletar_tudo(cfg: Config, cliente, debug) -> tuple[list[Imovel], list[dict]]
         opcoes = cfg.fontes.get(nome) or {}
         if not opcoes.get("ativo", False):
             continue
-        opcoes = {"preco_max": cfg.preco_max, "preco_min": cfg.preco_min, **opcoes}
+        opcoes = {"preco_max": cfg.preco_max, "preco_min": cfg.preco_min, "cidades": cfg.todas_as_cidades(), **opcoes}
         try:
             achados = coletar(cliente, opcoes, debug)
         except Exception as erro:
@@ -63,7 +63,8 @@ def montar_dados(cfg: Config, imoveis: list[Imovel], status: list[dict], agora: 
         por_fonte[i.fonte] = por_fonte.get(i.fonte, 0) + 1
     return {
         "gerado_em": agora.isoformat(timespec="minutes"),
-        "busca": {"preco_max": cfg.preco_max, "cidades": list(cfg.cidades), "tipos": list(cfg.tipos)},
+        "busca": {"preco_max": cfg.preco_max, "cidades": list(cfg.cidades), "tipos": list(cfg.tipos),
+                  "por_tipo": {t: {"preco_max": r.preco_max} for t, r in cfg.por_tipo.items()}},
         "financiamento": cfg.financiamento,
         "favoritos": [f.nome for f in cfg.favoritos],
         "fontes": [{**s, "no_filtro": por_fonte.get(s["fonte"], 0)} for s in status],

@@ -14,6 +14,13 @@ busca:
   # Só Sete Lagoas, a pedido do usuário (21/12/2026).
   cidades:
     - Sete Lagoas
+  # Limites próprios de um tipo. Sítio costuma ser mais caro e ficar em cidade vizinha
+  # (combinado com o usuário em 23/12/2026). Não muda as outras abas.
+  por_tipo:
+    rural:
+      preco_max: 1000000
+      cidades: [Sete Lagoas, Prudente de Morais, Paraopeba, Capim Branco, Matozinhos, Funilândia,
+                Jequitibá, Caetanópolis, Inhaúma, Cachoeira da Prata, Fortuna de Minas, Baldim]
   # Anúncios com estas palavras no título são descartados.
   palavras_excluir:
     - leilao
@@ -87,6 +94,12 @@ fontes:
     paginas: 15
     urls:
       - https://www.olx.com.br/imoveis/venda/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/7-lagoas
+      # A OLX guarda terrenos e sítios em outra seção.
+      - url: https://www.olx.com.br/imoveis/terrenos/compra/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas/7-lagoas
+        paginas: 8
+      - url: https://www.olx.com.br/imoveis/terrenos/sitios-e-chacaras/compra/estado-mg/belo-horizonte-e-regiao/regiao-de-sete-lagoas
+        paginas: 5
+        preco_max: 1000000
   # ZAP Imóveis e Viva Real usam a mesma API. "buscas" = cidades.
   # Cada página traz 30 imóveis. Muitos se repetem entre os dois portais:
   # o site mostra cada imóvel uma vez só.
@@ -96,6 +109,19 @@ fontes:
     buscas:
       - cidade: Sete Lagoas
         estado: Minas Gerais
+      # Só para os sítios: Sete Lagoas acima do teto geral e as cidades vizinhas.
+      - {cidade: Sete Lagoas, estado: Minas Gerais, preco_min: 600001, preco_max: 1000000}
+      - {cidade: Prudente de Morais, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Paraopeba, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Capim Branco, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Matozinhos, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Funilândia, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Jequitibá, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Caetanópolis, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Inhaúma, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Cachoeira da Prata, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Fortuna de Minas, estado: Minas Gerais, preco_max: 1000000}
+      - {cidade: Baldim, estado: Minas Gerais, preco_max: 1000000}
   vivareal:
     ativo: true
     paginas: 34

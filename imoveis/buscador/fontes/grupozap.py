@@ -61,6 +61,7 @@ def url_api(portal: str, busca: dict, pagina: int, opcoes: dict) -> str:
         "size": POR_PAGINA,
         "from": (pagina - 1) * POR_PAGINA,
     }
+    opcoes = {**opcoes, **busca}  # a busca pode ter faixa de preço própria
     if opcoes.get("preco_max"):
         params["priceMax"] = opcoes["preco_max"]
     if opcoes.get("preco_min"):
