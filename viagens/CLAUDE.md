@@ -18,5 +18,8 @@ Leia antes de mexer. Atualize ao final de cada sessão.
 - Falha aqui nunca pode impedir a publicação de carros, imóveis e desejos.
 
 ## Pendências
-- Ler preços automaticamente (nenhum leitor existe ainda) e guardar histórico.
-- Conferir horários, tarifa e trem noturno de férias no site da Vale.
+- Avião: falta fonte automática. O robots.txt do Google Voos proíbe a busca: não raspar.
+- Ônibus: a ClickBus recusa robôs (403). Ouro Preto, São João del-Rei e Serra do Cipó
+  seguem com preço de pesquisa.
+- Trem: tarifa e horários exatos não aparecem em texto no site da Vale, só no login de compra.
+- Guardar histórico de preços.

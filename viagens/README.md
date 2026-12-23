@@ -3,9 +3,10 @@
 Guia de viagens com três categorias, nesta ordem: avião, ônibus e trem. O destaque
 é o trem Belo Horizonte–Vitória. Os destinos ficam em [`viagens.yaml`](viagens.yaml).
 
-Por enquanto os preços são digitados no arquivo e marcados como "A confirmar":
-vieram de pesquisa em sites de comparação, não da página de venda. Ainda não há
-leitura automática de preços.
+Opções com `leitor: buser` têm preço, saídas e duração lidos na página de rota da
+Buser a cada execução; se a leitura falhar, vale o preço do arquivo. As demais
+usam o preço digitado, marcado como "A confirmar". Use `--sem-rede` para gerar o
+site só com o arquivo.
 
 ```bash
 cd viagens

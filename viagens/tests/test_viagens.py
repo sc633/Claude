@@ -53,6 +53,8 @@ def test_opcao_sem_nota_ganha_nota_vazia_sem_alterar_a_entrada():
     ({"confirmado": "sim"}, "confirmado"),
     ({"visto_em": "ontem"}, "visto_em"),
     ({"nome": ""}, "nome"),
+    ({"leitor": "outro"}, "leitor"),
+    ({"leitor": "buser"}, "leitor"),
 ])
 def test_recusa_opcao_invalida(mudanca, trecho):
     with pytest.raises(ErroConfig, match=trecho):
@@ -70,7 +72,7 @@ def test_recusa_estrutura_invalida(dados):
 
 def test_gera_site_com_dados(tmp_path):
     saida = tmp_path / "_site"
-    assert main(["--config", str(RAIZ / "viagens.yaml"), "--saida", str(saida)]) == 0
+    assert main(["--config", str(RAIZ / "viagens.yaml"), "--saida", str(saida), "--sem-rede"]) == 0
     dados = json.loads((saida / "viagens.json").read_text(encoding="utf-8"))
     assert (saida / "index.html").exists()
     assert dados["gerado_em"]
@@ -80,7 +82,7 @@ def test_gera_site_com_dados(tmp_path):
 def test_config_invalida_devolve_erro_e_nao_gera_site(tmp_path):
     ruim = tmp_path / "ruim.yaml"
     ruim.write_text(yaml.safe_dump(com_opcao(preco=-5)), encoding="utf-8")
-    assert main(["--config", str(ruim), "--saida", str(tmp_path / "s")]) == 1
+    assert main(["--config", str(ruim), "--saida", str(tmp_path / "s"), "--sem-rede"]) == 1
     assert not (tmp_path / "s").exists()
 
 

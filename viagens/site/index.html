@@ -43,6 +43,7 @@ h3{font-size:20px;line-height:1.2;font-weight:600}
 .tempo i{display:block;height:10px;border-radius:5px;background:var(--mar)}.tempo div{background:var(--soft);border-radius:5px}
 .pe{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
 .pe a{background:var(--btn);color:#fff;text-decoration:none;font-weight:600;min-height:46px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center}
+.saidas{grid-column:1/-1;display:grid;gap:4px;font-size:16px}
 .mapa{display:flex;flex-wrap:wrap;gap:4px 18px;grid-column:1/-1}.mapa a{color:var(--mar);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
 .extra{background:var(--soft);border-radius:16px;padding:22px;margin-top:12px;display:grid;gap:22px}.extra h4{margin:0 0 4px;font-size:18px}
 .paradas{display:flex;flex-wrap:wrap;gap:4px 8px}.paradas span+span::before{content:"→";margin-right:8px;color:var(--mar)}
@@ -75,7 +76,7 @@ footer{padding-block:26px 44px;color:var(--mute);font-size:15px}
 </div></div>
 <div class="pad"><div class="wrap" id="lista" aria-live="polite"></div></div>
 </main>
-<footer class="pad"><div class="wrap"><p>Preços por pessoa, só ida, vistos em páginas de comparação e ainda não conferidos na venda. Confira o valor final no site de venda antes de comprar.</p><p id="gerado"></p></div></footer>
+<footer class="pad"><div class="wrap"><p>Preços por pessoa, só ida, e mudam o tempo todo. "Conferido" quer dizer lido no site de venda na data indicada; "a confirmar" veio de pesquisa. Veja o valor final antes de comprar.</p><p id="gerado"></p></div></footer>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -96,6 +97,7 @@ function opcao(o){
 <div class="preco"><span>${o.preco_fixo?"tarifa":"a partir de"}</span><b>${brl(o.preco)}</b></div>
 <div class="tempo"><div><i style="width:${Math.max(3,o.duracao_min/maior*100)}%"></i></div>${tempo(o.duracao_min)}</div>
 <p class="nota" style="grid-column:1/-1">${esc(o.nota)}</p>
+${o.saidas?`<div class="saidas"><b>Saídas mais baratas</b>${o.saidas.map(s=>`<span>${dia(s.data).slice(0,5)}, ${esc(s.hora)}, ${esc(s.embarque)}: <b>${brl(s.preco)}</b></span>`).join("")}</div>`:""}
 <div class="mapa"><a href="${mapa(o,"restaurantes")}" target="_blank" rel="noopener">Restaurantes no mapa</a><a href="${mapa(o,"hospedagem")}" target="_blank" rel="noopener">Hospedagem no mapa</a></div>
 <div class="pe"><span class="fonte">${o.confirmado?"Conferido":"A confirmar"}. Fonte: ${esc(o.fonte)}, ${dia(o.visto_em)}</span><a href="${link(o.link)}" target="_blank" rel="noopener">Ver no site</a></div></li>`;
 }

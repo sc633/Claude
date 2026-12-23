@@ -9,6 +9,7 @@
 #   preco: menor preço conhecido por pessoa, só ida (R$)
 #   preco_fixo: true quando é tarifa de tabela; false quando é "a partir de"
 #   fonte: de onde veio o preço; visto_em: dia em que foi visto
+#   leitor: buser faz o robô buscar o preço no link; se falhar, vale o preço daqui
 #   confirmado: true só quando o preço foi lido direto na página de venda
 
 categorias: [aviao, onibus, trem]
@@ -23,7 +24,7 @@ rotas:
     paradas: [Belo Horizonte, Barão de Cocais, Rio Piracicaba, Nova Era, Ipatinga, Governador Valadares, Conselheiro Pena, Resplendor, Aimorés, Baixo Guandu, Colatina, Fundão, Pedro Nolasco]
     roteiro:
       - titulo: "Dia 1: o trem"
-        texto: Viagem de dia para ver a serra e o Rio Doce. A chegada em Cariacica é à noite, então deixe o transporte até o hotel combinado.
+        texto: Viagem de dia para ver a serra e o Rio Doce. A chegada em Cariacica é à noite, então deixe o transporte até o hotel combinado. Leve documento com foto; cada pessoa pode levar 1 mala de até 35 kg e 1 bolsa.
       - titulo: "Dia 2: Vila Velha"
         texto: Morro do Moreno cedo, antes do calor. Depois Convento da Penha, fábrica da Garoto e fim de tarde na Praia da Costa.
       - titulo: "Dia 3: Vitória"
@@ -42,7 +43,7 @@ rotas:
         fonte: tabela da Vale citada na imprensa
         visto_em: 2026-12-23
         confirmado: false
-        nota: O trem para em Cariacica, cidade vizinha. Falta o transporte até Vitória. A Vale trocou o sistema de venda em novembro de 2026 e pede cadastro novo. Em dezembro há também trem noturno, com saída de BH às 19h.
+        nota: O trem para em Cariacica, cidade vizinha. Falta o transporte até Vitória. Poltronas em fileiras de quatro, ar-condicionado e carro-restaurante. Há trem noturno em janeiro, julho e dezembro, pela mesma tarifa.
       - categoria: trem
         nome: Classe executiva
         saida: Estação de Belo Horizonte, entre 7h e 7h30
@@ -54,7 +55,7 @@ rotas:
         fonte: tabela da Vale citada na imprensa
         visto_em: 2026-12-23
         confirmado: false
-        nota: O trem para em Cariacica, cidade vizinha. Falta o transporte até Vitória. A Vale trocou o sistema de venda em novembro de 2026 e pede cadastro novo. Em dezembro há também trem noturno, com saída de BH às 19h.
+        nota: O trem para em Cariacica, cidade vizinha. Falta o transporte até Vitória. Poltrona maior, que reclina mais, em fileiras de três, com apoio para os pés. Há trem noturno em janeiro, julho e dezembro, pela mesma tarifa.
 
   - id: balneario
     origem: Belo Horizonte
@@ -127,6 +128,7 @@ rotas:
         preco: 39.90
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/inhotim-brumadinho-mg
+        leitor: buser
         fonte: Buser
         visto_em: 2026-12-23
         confirmado: false
@@ -203,6 +205,7 @@ rotas:
         preco: 66.90
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/capitolio-mg
+        leitor: buser
         fonte: Buser
         visto_em: 2026-12-23
         confirmado: false
@@ -215,13 +218,14 @@ rotas:
     porque: Cidade histórica no alto do Jequitinhonha, terra de JK.
     opcoes:
       - categoria: onibus
-        nome: Ônibus de linha
+        nome: Buser
         saida: Belo Horizonte
         chegada: Diamantina
         duracao_min: 345
         preco: 120.02
         preco_fixo: false
-        link: https://www.buson.com.br/passagem-de-onibus/belo-horizonte-mg/diamantina-mg
+        link: https://www.buser.com.br/onibus/belo-horizonte-mg/diamantina-mg
+        leitor: buser
         fonte: Buson
         visto_em: 2026-12-23
         confirmado: false
@@ -234,17 +238,18 @@ rotas:
     porque: Praia, Cristo e Pão de Açúcar. Dá para viajar de noite e chegar de manhã.
     opcoes:
       - categoria: onibus
-        nome: Útil ou Cometa
+        nome: Buser
         saida: Belo Horizonte
         chegada: Rio de Janeiro
         duracao_min: 458
         preco: 81
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/rio-de-janeiro-rj
+        leitor: buser
         fonte: Omio
         visto_em: 2026-12-23
         confirmado: false
-        nota: O botão abre a Buser, que pode ter outro preço.
+        nota: O preço muda por dia e por poltrona. O ponto de embarque em BH também varia.
 
   - id: sao-paulo
     origem: Belo Horizonte
@@ -253,14 +258,15 @@ rotas:
     porque: Museus, shows, compras e comida do mundo todo.
     opcoes:
       - categoria: onibus
-        nome: Várias viações
+        nome: Buser e viações parceiras
         saida: Belo Horizonte
         chegada: São Paulo
         duracao_min: 540
         preco: 105.22
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/sao-paulo-sp
+        leitor: buser
         fonte: DeÔnibus
         visto_em: 2026-12-23
         confirmado: false
-        nota: O preço ainda tem taxa. O botão abre a Buser, que pode ter outro preço.
+        nota: O preço muda por dia e por poltrona. O ponto de embarque em BH também varia.

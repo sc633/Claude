@@ -6,7 +6,10 @@ from pathlib import Path
 
 import yaml
 
+from .buser import PREFIXO as PREFIXO_BUSER
+
 CATEGORIAS = ("aviao", "onibus", "trem")
+LEITORES = {"buser": PREFIXO_BUSER}
 TEXTOS_ROTA = ("id", "origem", "destino", "uf", "porque")
 TEXTOS_OPCAO = ("nome", "saida", "chegada", "fonte")
 
@@ -47,7 +50,10 @@ def _opcao(opcao, categorias: list[str], rota: str) -> dict:
             raise ErroConfig(f"{onde}: '{campo}' precisa ser true ou false")
     if not str(opcao.get("link") or "").startswith("https://"):
         raise ErroConfig(f"{onde}: 'link' precisa começar com https://")
-    return {**opcao, "visto_em": _data(opcao.get("visto_em"), onde), "nota": opcao.get("nota") or ""}
+    leitor = opcao.get("leitor") or ""
+    if leitor and (leitor not in LEITORES or not opcao["link"].startswith(LEITORES[leitor])):
+        raise ErroConfig(f"{onde}: 'leitor' desconhecido ou que não combina com o link")
+    return {**opcao, "leitor": leitor, "visto_em": _data(opcao.get("visto_em"), onde), "nota": opcao.get("nota") or ""}
 
 
 def _roteiro(itens, onde: str) -> list[dict]:
