@@ -6,7 +6,7 @@ e simulação de financiamento (SAC ou Price). Mesmo conceito do
 [buscador de carros](../carros/README.md).
 
 - **Site:** https://sc633.github.io/Claude/imoveis/ (link também no rodapé do site de carros)
-- **Atualização:** junto com os carros, 3x por dia, no workflow
+- **Atualização:** junto com os carros, 2x por dia (perto da meia-noite e do meio-dia), no workflow
   `.github/workflows/carros.yml` (*Actions → Buscar carros e imóveis*).
   Se a busca de imóveis falhar, o site de carros sai normalmente e a página de
   imóveis anterior é mantida.
