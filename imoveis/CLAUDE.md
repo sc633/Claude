@@ -14,7 +14,7 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (194 passando em 23/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (208 passando em 23/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
 - Preferências do usuário: aba Imóveis só com casa e apartamento (19/12/2026), terrenos em aba própria
@@ -71,7 +71,8 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
   Cada faixa é uma linha própria (faixa-1, faixa-2, faixa-3), a pedido do usuário; o simulador mostra só a
   da renda informada. Subsídio estimado pela fórmula dos arts. 53/54 da IN 48/2022 (MG, Capital Regional;
   usado recebe metade; pessoa sozinha, 30% disso), sem o fator de área para não prometer a mais.
-- PENDENTE: confirmar quando começam as taxas e tetos aprovados em 17/12/2026 (hoje são uma opção no
+- PENDENTE: em 23/12/2026 as taxas e tetos de 17/12 ainda não valiam (dependem de regulamentação, esperados
+  para 2027). Confirmar o início (hoje são uma opção no
   simulador, desligada). Quando valerem, passar NOVAS para as tabelas e atualizar CONFERIDO_EM.
 - Taxa do SBPE (11,49%) vem de notícias: o site da Caixa recusou o acesso. gov.br e Agência Brasil abrem.
 - Aba Terrenos (23/12/2026): mesma lista da tela, filtrada por `daAba()`. Card mostra preço por m² em vez
@@ -80,11 +81,15 @@ e região, atualizado 3x/dia junto com o site de carros (mesmo workflow).
   põe no "Centro" lotes do Vale do Sol. Medição sem a OLX: 255 terrenos.
 - Aba Sítios (23/12/2026, tipo `rural`): fora da média de preço por m² (tamanhos incomparáveis). Medição sem a
   OLX: 16, porque o teto de R$ 600 mil corta a maioria (no Chaves na Mão passaram 8 de 41).
+- Limites por tipo (`busca.por_tipo`, 23/12/2026): só `rural` vai a R$ 1 milhão e inclui 11 cidades vizinhas.
+  O ZAP tem buscas extras para isso. Medição: 98 sítios sem a OLX.
+- OLX guarda terrenos e sítios em `/imoveis/terrenos/compra/`, fora de `/imoveis/venda/`. Quando a cidade
+  acaba, completa com outras: página sem nenhuma cidade da busca encerra a URL.
+- Bairros do centro: as coordenadas do Chaves na Mão põem Canaã a ~4 km e Jardim Cambuí a ~6 km do Centro.
+  Perguntado ao usuário em 23/12/2026 se saem da lista.
 - Imovelweb (21/12/2026): 403 em todas as tentativas, inclusive a página do Olinto Alvim: fora. Site novo: `ferramentas/sondar.py`.
 - OLX: em 21/12/2026 bloqueou já na 1ª página numa rodada; o site mantém os anúncios por 3 dias.
-  Os carros passaram a parar no 1º 403 da OLX (`parar_em`); nos imóveis a OLX ainda tenta de novo
-  com pausa, porque nas rodadas de imóveis a 2ª tentativa recuperou várias páginas (20/12: 577).
-
+  Desde 23/12/2026 os imóveis também param no 1º 403/429 da OLX, sem insistir, como os carros.
 - Consórcio (21/12/2026): o usuário decidiu CONTINUAR ESCONDENDO anúncios com "consórcio"/"carta de
   crédito" (`palavras_excluir`), mesmo com aviso. Não propor de novo.
 

@@ -30,6 +30,8 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 23/12/2026 (c): branch `claude/backup-site-2026-12-23c` (commit `c964c2f`), com as abas
+  Terrenos e Sítios. Guardada antes dos sítios até R$ 1 milhão e dos terrenos da OLX.
 - 23/12/2026 (b): branch `claude/backup-site-2026-12-23b` (commit `f9647d3`), com a aba
   Terrenos. Guardada antes da aba Sítios.
 - 23/12/2026: branch `claude/backup-site-2026-12-23` (commit `e0a33a1`). Guardada antes
