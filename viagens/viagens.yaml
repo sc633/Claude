@@ -2,6 +2,7 @@
 #
 # destaque: id da rota que aparece no topo da página
 # Cada rota é um destino: id, origem, destino, uf, porque (por que ir) e opcoes.
+# foto: imagem em site/fotos com descricao, autor, licenca e link do original (crédito obrigatório)
 # paradas e roteiro são opcionais; cada item do roteiro tem titulo e texto.
 # Cada opção:
 #   categoria: aviao, onibus ou trem
@@ -10,6 +11,7 @@
 #   preco_fixo: true quando é tarifa de tabela; false quando é "a partir de"
 #   fonte: de onde veio o preço; visto_em: dia em que foi visto
 #   leitor: buser faz o robô buscar o preço no link; se falhar, vale o preço daqui
+#   fontes_voo: páginas da rota no kayak, momondo e mundi; o preço vira a média das três
 #   confirmado: true só quando o preço foi lido direto na página de venda
 
 categorias: [aviao, onibus, trem]
@@ -31,6 +33,12 @@ rotas:
         texto: Centro histórico de manhã, moqueca capixaba no almoço na Ilha das Caieiras e praia na Curva da Jurema ou na Ilha do Boi.
       - titulo: "Dia 4: a volta"
         texto: Trem de manhã para BH, ou avião se quiser ganhar o dia.
+    foto:
+      arquivo: fotos/vitoria.jpg
+      descricao: "Convento da Penha, em Vila Velha"
+      autor: "Tavelini"
+      licenca: CC BY-SA 4.0
+      link: https://commons.wikimedia.org/wiki/File:Convento_da_Penha_e_Terceira_Ponte_com_Mar_e_Vit%C3%B3ria_ao_fundo.jpg
     opcoes:
       - categoria: trem
         nome: Classe econômica
@@ -62,63 +70,114 @@ rotas:
     destino: Balneário Camboriú
     uf: SC
     porque: Praia urbana, vida noturna e parques, com o Beto Carrero World por perto.
+    foto:
+      arquivo: fotos/balneario.jpg
+      descricao: "Balneário Camboriú vista do mar"
+      autor: "Pedro Lucas"
+      licenca: Pexels
+      link: https://www.pexels.com/photo/high-rise-city-building-near-the-sea-12795973/
     opcoes:
       - categoria: aviao
         nome: Voo até Navegantes
         saida: Confins (CNF)
         chegada: Navegantes (NVT)
-        duracao_min: 120
-        preco: 244
+        duracao_min: 240
+        preco: 278
         preco_fixo: false
-        link: https://www.google.com/travel/flights?q=voos%20de%20CNF%20para%20NVT
-        fonte: Momondo
+        link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT
+        fontes_voo:
+          kayak: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT
+          momondo: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/navegantes
+          mundi: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT.ksp
+        fonte: média de Kayak, Momondo e Mundi
         visto_em: 2026-12-23
         confirmado: false
-        nota: O tempo é do voo direto. Falta o transporte de Navegantes até Balneário.
+        nota: Hoje não há voo direto. O tempo é aproximado, com 1 escala. Falta o transporte de Navegantes até Balneário.
+        ida_volta: {menor: 662, normal_de: 856, normal_ate: 1398}
+        comparacao:
+          - {nome: Kayak, ida: 278, ida_volta: 658, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT}
+          - {nome: Momondo, ida: 278, ida_volta: 664, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/navegantes}
+          - {nome: Mundi, ida: 278, ida_volta: 664, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT.ksp}
 
   - id: gramado
     origem: Belo Horizonte
     destino: Gramado e Canela
     uf: RS
     porque: Serra gaúcha, frio, chocolate e a Cascata do Caracol.
+    foto:
+      arquivo: fotos/gramado.jpg
+      descricao: "Avenida Borges de Medeiros, em Gramado"
+      autor: "Fronteira"
+      licenca: CC BY-SA 4.0
+      link: https://commons.wikimedia.org/wiki/File:Av._Borges_de_Medeiros_%282%29%2C_Gramado%2C_junho_de_2021.jpg
     opcoes:
       - categoria: aviao
         nome: Voo até Porto Alegre
         saida: Confins (CNF)
         chegada: Porto Alegre (POA)
         duracao_min: 137
-        preco: 218
+        preco: 289
         preco_fixo: false
-        link: https://www.google.com/travel/flights?q=voos%20de%20CNF%20para%20POA
-        fonte: Azul
+        link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA
+        fontes_voo:
+          kayak: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA
+          momondo: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-alegre
+          mundi: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA.ksp
+        fonte: média de Kayak, Momondo e Mundi
         visto_em: 2026-12-23
         confirmado: false
-        nota: O tempo é do voo direto. Falta subir a serra de ônibus, transfer ou carro.
+        nota: O tempo é do voo direto, mas o menor preço pode ter escala. Falta subir a serra de ônibus, transfer ou carro.
+        ida_volta: {menor: 520, normal_de: 693, normal_ate: 1161}
+        comparacao:
+          - {nome: Kayak, ida: 289, ida_volta: 516, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA}
+          - {nome: Momondo, ida: 289, ida_volta: 522, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-alegre}
+          - {nome: Mundi, ida: 289, ida_volta: 522, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA.ksp}
 
   - id: porto-seguro
     origem: Belo Horizonte
     destino: Porto Seguro
     uf: BA
     porque: Praias da Costa do Descobrimento, com Arraial d'Ajuda e Trancoso ao lado.
+    foto:
+      arquivo: fotos/porto-seguro.jpg
+      descricao: "Praia do Espelho, em Porto Seguro"
+      autor: "Renan Barbosa da Rocha"
+      licenca: CC BY-SA 3.0
+      link: https://commons.wikimedia.org/wiki/File:As_cabanas_-_Praia_do_espelho%2C_Porto_Seguro%2C_Bahia%2C_Brasil.jpg
     opcoes:
       - categoria: aviao
         nome: Voo direto
         saida: Confins (CNF)
         chegada: Porto Seguro (BPS)
         duracao_min: 76
-        preco: 269
+        preco: 416
         preco_fixo: false
-        link: https://www.google.com/travel/flights?q=voos%20de%20CNF%20para%20BPS
-        fonte: Kayak
+        link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS
+        fontes_voo:
+          kayak: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS
+          momondo: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-seguro
+          mundi: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS.ksp
+        fonte: média de Kayak, Momondo e Mundi
         visto_em: 2026-12-23
         confirmado: false
-        nota: O tempo é do voo direto.
+        nota: O tempo é do voo direto, mas o menor preço pode ter escala.
+        ida_volta: {menor: 779, normal_de: 988, normal_ate: 1699}
+        comparacao:
+          - {nome: Kayak, ida: 420, ida_volta: 777, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS}
+          - {nome: Momondo, ida: 420, ida_volta: 777, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-seguro}
+          - {nome: Mundi, ida: 408, ida_volta: 783, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS.ksp}
 
   - id: inhotim
     origem: Belo Horizonte
     destino: Inhotim, em Brumadinho
     uf: MG
     porque: Arte contemporânea a céu aberto no meio de um jardim botânico. Bom para bate e volta.
+    foto:
+      arquivo: fotos/inhotim.jpg
+      descricao: "Pavilhão à beira do lago, no Inhotim"
+      autor: "Andre Moura"
+      licenca: Pexels
+      link: https://www.pexels.com/photo/modern-architectural-pavilion-in-lush-brazilian-landscape-32786895/
     opcoes:
       - categoria: onibus
         nome: Buser
@@ -139,6 +198,12 @@ rotas:
     destino: Ouro Preto
     uf: MG
     porque: Igrejas barrocas, ladeiras e minas de ouro. Mariana fica ao lado.
+    foto:
+      arquivo: fotos/ouro-preto.jpg
+      descricao: "Vista de Ouro Preto"
+      autor: "Sofia Fraire"
+      licenca: Pexels
+      link: https://www.pexels.com/photo/picturesque-view-of-ouro-preto-brazil-31038107/
     opcoes:
       - categoria: onibus
         nome: Pássaro Verde
@@ -158,6 +223,12 @@ rotas:
     destino: Serra do Cipó
     uf: MG
     porque: Cachoeiras e trilhas a cerca de 100 km de BH.
+    foto:
+      arquivo: fotos/serra-do-cipo.jpg
+      descricao: "Paisagem da Serra do Cipó"
+      autor: "Maria Daniela Donoso"
+      licenca: CC BY-SA 3.0
+      link: https://commons.wikimedia.org/wiki/File:Paisagem_da_Serra_do_Cip%C3%B3.JPG
     opcoes:
       - categoria: onibus
         nome: Ônibus de linha
@@ -177,6 +248,12 @@ rotas:
     destino: São João del-Rei e Tiradentes
     uf: MG
     porque: Centro histórico charmoso e boa comida. As duas cidades são vizinhas.
+    foto:
+      arquivo: fotos/tiradentes.jpg
+      descricao: "Centro histórico de Tiradentes"
+      autor: "Alex costa maciel"
+      licenca: CC BY-SA 4.0
+      link: https://commons.wikimedia.org/wiki/File:Centro_hist%C3%B3rico_de_Tiradentes-MG%2C_vista_da_Igreja_Matriz.jpg
     opcoes:
       - categoria: onibus
         nome: Ônibus de linha
@@ -196,6 +273,12 @@ rotas:
     destino: Capitólio
     uf: MG
     porque: Cânions e passeio de lancha no Lago de Furnas.
+    foto:
+      arquivo: fotos/capitolio.jpg
+      descricao: "Cânion do Lago de Furnas, em Capitólio"
+      autor: "Paulo Freitas"
+      licenca: Pexels
+      link: https://www.pexels.com/photo/aerial-view-of-a-bay-surrounded-by-tall-cliffs-14786565/
     opcoes:
       - categoria: onibus
         nome: Buser
@@ -216,6 +299,12 @@ rotas:
     destino: Diamantina
     uf: MG
     porque: Cidade histórica no alto do Jequitinhonha, terra de JK.
+    foto:
+      arquivo: fotos/diamantina.jpg
+      descricao: "Vista de Diamantina"
+      autor: "Leandro Neumann Ciuffo"
+      licenca: CC BY 2.0
+      link: https://commons.wikimedia.org/wiki/File:Diamantina_vista_do_Cruzeiro.jpg
     opcoes:
       - categoria: onibus
         nome: Buser
@@ -236,6 +325,12 @@ rotas:
     destino: Rio de Janeiro
     uf: RJ
     porque: Praia, Cristo e Pão de Açúcar. Dá para viajar de noite e chegar de manhã.
+    foto:
+      arquivo: fotos/rio.jpg
+      descricao: "Praia de Botafogo e Pão de Açúcar"
+      autor: "Donatas Dabravolskas"
+      licenca: CC BY-SA 4.0
+      link: https://commons.wikimedia.org/wiki/File:Botafogo_Beach_Aerial_View_and_Sugarloaf_Mountain.jpg
     opcoes:
       - categoria: onibus
         nome: Buser
@@ -256,6 +351,12 @@ rotas:
     destino: São Paulo
     uf: SP
     porque: Museus, shows, compras e comida do mundo todo.
+    foto:
+      arquivo: fotos/sao-paulo.jpg
+      descricao: "Ponte Octávio Frias de Oliveira, em São Paulo"
+      autor: "Marcosleal"
+      licenca: CC BY-SA 3.0
+      link: https://commons.wikimedia.org/wiki/File:Ponte_estaiada_Octavio_Frias_-_Sao_Paulo.jpg
     opcoes:
       - categoria: onibus
         nome: Buser e viações parceiras

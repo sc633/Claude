@@ -4,7 +4,8 @@ Guia de viagens com três categorias, nesta ordem: avião, ônibus e trem. O des
 é o trem Belo Horizonte–Vitória. Os destinos ficam em [`viagens.yaml`](viagens.yaml).
 
 Opções com `leitor: buser` têm preço, saídas e duração lidos na página de rota da
-Buser a cada execução; se a leitura falhar, vale o preço do arquivo. As demais
+Buser a cada execução; se a leitura falhar, vale o preço do arquivo. Voos usam a média dos
+sites em `fontes_voo` e só atualizam se os três responderem. As demais
 usam o preço digitado, marcado como "A confirmar". Use `--sem-rede` para gerar o
 site só com o arquivo.
 

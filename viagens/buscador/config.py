@@ -1,12 +1,14 @@
 """Lê e confere o viagens.yaml."""
 from __future__ import annotations
 
+import re
 from datetime import date
 from pathlib import Path
 
 import yaml
 
 from .buser import PREFIXO as PREFIXO_BUSER
+from .voos import SITES as SITES_DE_VOO
 
 CATEGORIAS = ("aviao", "onibus", "trem")
 LEITORES = {"buser": PREFIXO_BUSER}
@@ -35,6 +37,28 @@ def _data(valor, onde: str) -> str:
         raise ErroConfig(f"{onde}: 'visto_em' precisa ser uma data (AAAA-MM-DD)") from erro
 
 
+def _comparacao(sites, ida_volta, onde: str) -> None:
+    def tem_precos(item, campos) -> bool:
+        return isinstance(item, dict) and all(type(item.get(c)) is int and item[c] > 0 for c in campos)
+
+    valido = (
+        tem_precos(ida_volta, ("menor", "normal_de", "normal_ate"))
+        and isinstance(sites, list) and sites
+        and all(tem_precos(s, ("ida", "ida_volta")) and s.get("nome")
+                and str(s.get("link")).startswith("https://") for s in sites)
+    )
+    if not valido:
+        raise ErroConfig(f"{onde}: 'comparacao' e 'ida_volta' andam juntos, com todos os preços e links")
+
+
+def _fontes_voo(fontes, onde: str) -> None:
+    valido = isinstance(fontes, dict) and all(
+        site in SITES_DE_VOO and str(url).startswith(SITES_DE_VOO[site][1]) for site, url in fontes.items()
+    )
+    if not valido:
+        raise ErroConfig(f"{onde}: 'fontes_voo' aceita {', '.join(SITES_DE_VOO)}, cada um com o link do próprio site")
+
+
 def _opcao(opcao, categorias: list[str], rota: str) -> dict:
     if not isinstance(opcao, dict):
         raise ErroConfig(f"{rota}: opção inválida")
@@ -53,7 +77,21 @@ def _opcao(opcao, categorias: list[str], rota: str) -> dict:
     leitor = opcao.get("leitor") or ""
     if leitor and (leitor not in LEITORES or not opcao["link"].startswith(LEITORES[leitor])):
         raise ErroConfig(f"{onde}: 'leitor' desconhecido ou que não combina com o link")
+    if "comparacao" in opcao or "ida_volta" in opcao:
+        _comparacao(opcao.get("comparacao"), opcao.get("ida_volta"), onde)
+    _fontes_voo(opcao.get("fontes_voo", {}), onde)
     return {**opcao, "leitor": leitor, "visto_em": _data(opcao.get("visto_em"), onde), "nota": opcao.get("nota") or ""}
+
+
+def _foto(foto, onde: str) -> dict | None:
+    if foto is None:
+        return None
+    if not isinstance(foto, dict):
+        raise ErroConfig(f"{onde}: 'foto' inválida")
+    _textos(foto, ("arquivo", "descricao", "autor", "licenca", "link"), f"{onde} / foto")
+    if not re.fullmatch(r"fotos/[a-z0-9-]+\.jpg", foto["arquivo"]) or not foto["link"].startswith("https://"):
+        raise ErroConfig(f"{onde}: 'foto' precisa de arquivo em fotos/ e link com https://")
+    return dict(foto)
 
 
 def _roteiro(itens, onde: str) -> list[dict]:
@@ -79,6 +117,7 @@ def _rota(rota, categorias: list[str]) -> dict:
         raise ErroConfig(f"{onde}: precisa de ao menos uma opção")
     return {
         **rota,
+        "foto": _foto(rota.get("foto"), onde),
         "paradas": _paradas(rota.get("paradas", []), onde),
         "roteiro": _roteiro(rota.get("roteiro", []), onde),
         "opcoes": [_opcao(o, categorias, onde) for o in rota["opcoes"]],

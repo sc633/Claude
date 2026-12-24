@@ -43,6 +43,11 @@ h3{font-size:20px;line-height:1.2;font-weight:600}
 .tempo i{display:block;height:10px;border-radius:5px;background:var(--mar)}.tempo div{background:var(--soft);border-radius:5px}
 .pe{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
 .pe a{background:var(--btn);color:#fff;text-decoration:none;font-weight:600;min-height:46px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center}
+figure{margin:0;grid-column:1/-1;position:relative}figure img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;background:var(--soft)}
+figcaption{font-size:13px;margin-top:4px}figcaption a{color:var(--mute)}
+.voos{grid-column:1/-1;background:var(--soft);border-radius:16px;padding:16px;display:grid;gap:10px;font-size:16px}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:8px 0;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mute)}td a{color:var(--mar);font-weight:600}
+@media(min-width:760px){li:has(figure){grid-template-columns:300px minmax(0,1fr) auto}li:has(figure) figure{grid-column:1;grid-row:1/9}li:has(figure) figure img{aspect-ratio:4/3}li:has(figure)>:is(.tempo,.saidas,.mapa,.pe,.voos,.nota){grid-column:2/-1!important}}
 .saidas{grid-column:1/-1;display:grid;gap:4px;font-size:16px}
 .mapa{display:flex;flex-wrap:wrap;gap:4px 18px;grid-column:1/-1}.mapa a{color:var(--mar);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
 .extra{background:var(--soft);border-radius:16px;padding:22px;margin-top:12px;display:grid;gap:22px}.extra h4{margin:0 0 4px;font-size:18px}
@@ -92,14 +97,20 @@ const CAT={
  trem:["Trem",icone('<rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 11h14M9.500 6h5M8.500 14h.01M15.500 14h.01M8.500 17 6 21M15.500 17l2.500 4M7.500 19h9"/>')]};
 let dados,opcoes,cat="todas",maior=1;
 
+function voos(o){
+ return `<div class="voos"><p><b>Ida e volta costuma custar de ${brl(o.ida_volta.normal_de)} a ${brl(o.ida_volta.normal_ate)}.</b> Menor achado: ${brl(o.ida_volta.menor)}, na média dos três sites.</p>
+<table><thead><tr><th>Site</th><th>Só ida</th><th>Ida e volta</th></tr></thead><tbody>${o.comparacao.map(f=>`<tr><td><a href="${link(f.link)}" target="_blank" rel="noopener">${esc(f.nome)}</a></td><td>${brl(f.ida)}</td><td>${brl(f.ida_volta)}</td></tr>`).join("")}</tbody></table>
+<p class="fonte">Menores preços que cada site mostrava em ${dia(o.visto_em)}, para qualquer data de viagem. Em feriado e férias sai mais caro.</p></div>`;
+}
 function opcao(o){
- return `<li><div><h3>${esc(o.destino)}</h3><p>${esc(o.porque)}</p><p class="trajeto">${esc(o.nome)}: ${esc(o.saida)} → ${esc(o.chegada)}</p></div>
-<div class="preco"><span>${o.preco_fixo?"tarifa":"a partir de"}</span><b>${brl(o.preco)}</b></div>
+ return `<li>${o.foto?`<figure><img src="${esc(o.foto.arquivo)}" alt="${esc(o.foto.descricao)}" loading="lazy"><figcaption><a href="${link(o.foto.link)}" target="_blank" rel="noopener">Foto: ${esc(o.foto.autor)}, ${esc(o.foto.licenca)}</a></figcaption></figure>`:""}<div><h3>${esc(o.destino)}</h3><p>${esc(o.porque)}</p><p class="trajeto">${esc(o.nome)}: ${esc(o.saida)} → ${esc(o.chegada)}</p></div>
+<div class="preco"><span>${o.comparacao?"média, só ida":o.preco_fixo?"tarifa":"a partir de"}</span><b>${brl(o.preco)}</b></div>
 <div class="tempo"><div><i style="width:${Math.max(3,o.duracao_min/maior*100)}%"></i></div>${tempo(o.duracao_min)}</div>
 <p class="nota" style="grid-column:1/-1">${esc(o.nota)}</p>
+${o.comparacao?voos(o):""}
 ${o.saidas?`<div class="saidas"><b>Saídas mais baratas</b>${o.saidas.map(s=>`<span>${dia(s.data).slice(0,5)}, ${esc(s.hora)}, ${esc(s.embarque)}: <b>${brl(s.preco)}</b></span>`).join("")}</div>`:""}
 <div class="mapa"><a href="${mapa(o,"restaurantes")}" target="_blank" rel="noopener">Restaurantes no mapa</a><a href="${mapa(o,"hospedagem")}" target="_blank" rel="noopener">Hospedagem no mapa</a></div>
-<div class="pe"><span class="fonte">${o.confirmado?"Conferido":"A confirmar"}. Fonte: ${esc(o.fonte)}, ${dia(o.visto_em)}</span><a href="${link(o.link)}" target="_blank" rel="noopener">Ver no site</a></div></li>`;
+<div class="pe"><span class="fonte">${o.comparacao?"Média de buscadores":o.confirmado?"Conferido":"A confirmar"}. Fonte: ${esc(o.fonte)}, ${dia(o.visto_em)}</span><a href="${link(o.link)}" target="_blank" rel="noopener">Ver no site</a></div></li>`;
 }
 const mapa=(o,q)=>`https://www.google.com/maps/search/${encodeURIComponent(q+" em "+o.destino+" "+o.uf)}`;
 function extra(r){
@@ -112,12 +123,12 @@ function desenhar(){
  $("abas").innerHTML=["todas",...dados.categorias].map(c=>`<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${CAT[c]?CAT[c][1]+CAT[c][0]:"Todas"}</button>`).join("");
  const html=dados.categorias.filter(c=>cat==="todas"||c===cat).map(c=>{
   const os=opcoes.filter(o=>o.categoria===c&&o.preco<=teto&&o.duracao_min<=limite).sort((a,b)=>a[ordem]-b[ordem]);
-  return os.length?`<section><h2>${CAT[c][1]}${CAT[c][0]}</h2><ul>${os.map(opcao).join("")}</ul>${dados.rotas.filter(r=>(r.paradas.length||r.roteiro.length)&&os.some(o=>o.rota===r.id)).map(extra).join("")}</section>`:"";
+  return os.length?`<section><h2>${CAT[c][1]}${CAT[c][0]}</h2><ul>${os.map((o,i,l)=>opcao(l.findIndex(x=>x.rota===o.rota)===i?o:{...o,foto:null})).join("")}</ul>${dados.rotas.filter(r=>(r.paradas.length||r.roteiro.length)&&os.some(o=>o.rota===r.id)).map(extra).join("")}</section>`:"";
  }).join("");
  $("lista").innerHTML=html||'<p class="vazio">Nenhuma viagem com esses filtros. Aumente o preço ou o tempo máximo para ver mais.</p>';
 }
 function iniciar(d){
- dados=d;opcoes=d.rotas.flatMap(r=>r.opcoes.map(o=>({...o,rota:r.id,destino:r.destino,uf:r.uf,porque:r.porque})));
+ dados=d;opcoes=d.rotas.flatMap(r=>r.opcoes.map(o=>({...o,rota:r.id,foto:r.foto,destino:r.destino,uf:r.uf,porque:r.porque})));
  const precos=opcoes.map(o=>o.preco),topo=d.rotas.find(r=>r.id===d.destaque),o=topo.opcoes.reduce((a,b)=>b.preco<a.preco?b:a);
  maior=Math.max(...opcoes.map(o=>o.duracao_min));
  $("resumo").textContent=`Próxima da lista: ${CAT[o.categoria][0].toLowerCase()} até ${topo.destino}, ${brl(o.preco)} e ${tempo(o.duracao_min)} de viagem.`;

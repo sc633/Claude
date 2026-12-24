@@ -104,3 +104,19 @@ def test_recusa_paradas_ou_roteiro_invalidos(campo, valor):
     dados["rotas"][0][campo] = valor
     with pytest.raises(ErroConfig, match="paradas|roteiro"):
         validar(dados)
+
+
+@pytest.mark.parametrize("foto", [
+    "x.jpg", {"arquivo": "fotos/a.jpg"},
+    {"arquivo": "../a.jpg", "descricao": "a", "autor": "b", "licenca": "c", "link": "https://exemplo.com"},
+])
+def test_recusa_foto_sem_credito_ou_fora_da_pasta(foto):
+    dados = copy.deepcopy(VALIDA)
+    dados["rotas"][0]["foto"] = foto
+    with pytest.raises(ErroConfig, match="foto"):
+        validar(dados)
+
+
+def test_todo_destino_tem_foto_no_site():
+    for rota in carregar(RAIZ / "viagens.yaml")["rotas"]:
+        assert (RAIZ / "site" / rota["foto"]["arquivo"]).stat().st_size > 20_000, rota["id"]

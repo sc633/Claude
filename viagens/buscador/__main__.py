@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from . import buser
+from . import buser, voos
 from .config import ErroConfig, carregar
 from .http import Cliente
 
@@ -30,7 +30,7 @@ def gerar(config: Path, saida: Path, cliente=None) -> dict:
     agora = datetime.now(FUSO)
     rotas = carregar(config)
     if cliente:
-        rotas = buser.atualizar(rotas, cliente, agora.date())
+        rotas = voos.atualizar(buser.atualizar(rotas, cliente, agora.date()), cliente, agora.date())
     dados = {"gerado_em": agora.isoformat(timespec="minutes"), **rotas}
     shutil.copytree(PASTA_SITE, saida, dirs_exist_ok=True)
     (saida / "viagens.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")

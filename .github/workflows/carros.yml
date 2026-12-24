@@ -223,6 +223,7 @@ jobs:
       - name: Gerar guia de viagens
         id: viagens
         continue-on-error: true
+        timeout-minutes: 6
         working-directory: viagens
         run: |
           pip install -r requirements-dev.txt
