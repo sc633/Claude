@@ -103,8 +103,9 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
 
 ## Pendências
 - OLX: entender por que só ~187 dos ~635 anúncios entravam (ver "olx: tipos" no log da próxima rodada da noite).
-- **Token da Meta** (só o dono pode gerar): serve para o Instagram das lojas de carros, que está sem
-   permissão, e depois para Instagram e Facebook das imobiliárias. Passos no Cofre (`carros/memoria`).
+- **Token da Meta** (só o dono pode gerar): ver o Cofre. Desde 24/12/2026 o aplicativo está bloqueado pela Meta.
+- OLX nos imóveis: recusada nas duas madrugadas (24 e 25/12); à tarde, com os carros, aceitou. Sugerido ao dono ler
+  só à tarde, alternando os dias. Aguarda resposta. Os anúncios dela saem até 30/12.
 Pergunta em aberto: tirar Canaã e Jardim Cambuí de "perto do centro"?
 - Avaliação por imóvel além do preço/m² (estado, documentação) não iniciada.
 - Cadastrar sites de imobiliárias de Sete Lagoas em `fontes.imobiliarias.urls`.

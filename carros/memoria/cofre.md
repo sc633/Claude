@@ -7,6 +7,11 @@
 - Os logs mascaram o token (`http._segredo_fora`).
 
 ## Instagram (Meta)
+- 24/12/2026 à tarde: o erro mudou para "API access blocked" (código 200, subcódigo 5258005): a Meta bloqueou o
+  aplicativo inteiro. Relatos de outros desenvolvedores: trava da conta de desenvolvedor, que sai ao confirmar a
+  conta em developers.facebook.com. Fazer isso ANTES de gerar outro token. O robô agora para no 1º erro geral.
+- Facebook: ler Página de terceiros pede "Page Public Content Access" (análise do app e verificação de empresa
+  pela Meta). O token do Instagram não basta.
 - Erro atual: "(#10) Application does not have permission for this action", em todas as contas.
 - ATENÇÃO: `instagram_manage_insights` foi suposição (não confirmada na documentação).
   `business_discovery` só funciona na API com Login do Facebook (graph.facebook.com), com a conta

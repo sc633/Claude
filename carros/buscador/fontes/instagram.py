@@ -160,6 +160,20 @@ def extrair(texto_json: str, loja: str) -> list[Anuncio]:
     return [a for a in (converter(p, loja) for p in posts) if a]
 
 
+# Códigos de erro da Meta que valem para o aplicativo inteiro, e não para uma conta.
+RECUSAS_GERAIS = {
+    "190": "token do Instagram vencido ou inválido, gere outro",
+    "10": "token do Instagram sem permissão",
+    "200": "aplicativo bloqueado pela Meta, confirme a conta em developers.facebook.com",
+    "4": "limite de pedidos da Meta atingido",
+}
+
+
+def _recusa_geral(erro: str) -> str:
+    achado = re.search(r'"code":(\d+)', erro.replace(" ", ""))
+    return RECUSAS_GERAIS.get(achado.group(1), "") if achado else ""
+
+
 def coletar_com_perfis(cliente, opcoes: dict, debug) -> tuple[list[Anuncio], dict[str, dict]]:
     """Anúncios dos posts e o perfil (bio, site) de cada conta, por @ da conta."""
     # Segredo colado no GitHub costuma vir com espaço ou quebra de linha no fim ("Malformed access token").
@@ -180,8 +194,9 @@ def coletar_com_perfis(cliente, opcoes: dict, debug) -> tuple[list[Anuncio], dic
             perfis[conta["instagram"]] = perfil(resposta)
             achados = extrair(resposta, conta["nome"])
         except Exception as erro:  # conta pessoal, inexistente ou sem permissão
-            if '"code":190' in str(erro).replace(" ", ""):  # token vencido ou inválido: vale para todas
-                raise RuntimeError(f"token do Instagram vencido ou inválido, gere outro: {erro}") from erro
+            motivo = _recusa_geral(str(erro))
+            if motivo:  # vale para todas as contas: insistir só piora o bloqueio da Meta
+                raise RuntimeError(f"{motivo}: {erro}") from erro
             log.warning("Instagram @%s ignorado: %s", conta["instagram"], erro)
             falhas.append(erro)
             continue

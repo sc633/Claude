@@ -224,3 +224,20 @@ def test_sem_km_nao_junta_pela_ficha():
 
     a = Anuncio(fonte="olx", id="1", titulo="Gol", preco=30000, url="u", marca="VW", modelo="Gol", ano=2012)
     assert len(juntar_repetidos([a, a.com(id="2")])) == 2
+
+
+@pytest.mark.parametrize("codigo, aviso", [(10, "sem permissão"), (200, "bloqueado pela Meta"), (190, "vencido"), (4, "limite")])
+def test_instagram_para_no_primeiro_erro_que_vale_para_todas_as_contas(monkeypatch, codigo, aviso):
+    monkeypatch.setenv("IG_TOKEN", "t")
+    monkeypatch.setenv("IG_USER_ID", "1")
+    pedidos = []
+
+    class Recusado:
+        def get(self, url, **_):
+            pedidos.append(url)
+            raise RuntimeError(f'HTTP 400 {{"error":{{"message":"x","code":{codigo}}}}}')
+
+    contas = [{"nome": n, "instagram": n} for n in "abc"]
+    with pytest.raises(RuntimeError, match=aviso):
+        instagram.coletar_com_perfis(Recusado(), {"contas": contas}, lambda *_: None)
+    assert len(pedidos) == 1

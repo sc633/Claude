@@ -35,6 +35,8 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 25/12/2026: branch `claude/backup-site-2026-12-25` (commit `9f13794`). Guardada antes de o Instagram parar no
+  primeiro erro geral.
 - 23/12/2026 (e): `claude/backup-site-2026-12-23e` (`3651116`), ANTES de juntar repetidos e do
   "mostrar mais". (f): `claude/backup-site-2026-12-23f` (`bf21746`), DEPOIS dessas melhorias.
 - 23/12/2026: branch `claude/backup-site-2026-12-23` (`4bc0244`), antes da análise do site.
