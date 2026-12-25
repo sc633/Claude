@@ -1,5 +1,11 @@
 # Diário (mais recente em cima)
 
+## 23/12/2026
+- Renault Carmo e Carmo Seminovos viraram uma loja só (6 carros). Backup `claude/backup-site-2026-12-23g`.
+- Repetidos entre fontes juntados (430 → 404), "mostrar mais" de 30 em 30, aviso do Instagram
+  só no rodapé, prévia no WhatsApp (og.png). Backup `claude/backup-site-2026-12-23e`.
+- Análise completa do site (Quadro, "Análise de 23/12"). Backup `claude/backup-site-2026-12-23`.
+
 ## 22/12/2026
 - Agente `especialista-carros` criado, com base em `especialista/` (fora de `carros/`, não republica
   o site). Stock Car: mais apelidos; falta o link do estoque.

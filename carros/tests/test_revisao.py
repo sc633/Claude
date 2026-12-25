@@ -201,3 +201,26 @@ def test_olx_bloqueada_numa_cidade_nao_tenta_as_outras():
     with pytest.raises(ErroHttp):
         olx.coletar(Barrado(), {"urls": ["https://olx/a", "https://olx/b"]}, lambda *_: None)
     assert len(urls) == 1
+
+
+def test_junta_carro_da_loja_repetido_na_olx_sem_nome_da_loja():
+    from buscador.filtros import juntar_repetidos
+    from buscador.modelos import Anuncio
+
+    webmotors = Anuncio(fonte="webmotors", id="w1", titulo="RENAULT SANDERO 1.0", preco=59900, url="w",
+                        marca="RENAULT", modelo="SANDERO", ano=2022, km=85000, vendedor="Point Car")
+    olx = Anuncio(fonte="olx", id="o1", titulo="Renault Sandero GT Line", preco=59900, url="o",
+                  marca="Renault", modelo="Sandero GT Line Flex", ano=2022, km=85000, foto="f.jpg")
+    outro_km = olx.com(id="o2", km=40000)
+    unicos = juntar_repetidos([olx, webmotors, outro_km])
+    assert sorted(a.id for a in unicos) == ["o2", "w1"]
+    escolhido = next(a for a in unicos if a.id == "w1")
+    assert escolhido.vendedor == "Point Car" and escolhido.foto == "f.jpg"
+
+
+def test_sem_km_nao_junta_pela_ficha():
+    from buscador.filtros import juntar_repetidos
+    from buscador.modelos import Anuncio
+
+    a = Anuncio(fonte="olx", id="1", titulo="Gol", preco=30000, url="u", marca="VW", modelo="Gol", ano=2012)
+    assert len(juntar_repetidos([a, a.com(id="2")])) == 2

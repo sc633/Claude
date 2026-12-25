@@ -4,7 +4,7 @@ Robô que procura o menor preço de cada item da lista de desejos de compra e
 publica um site com fotos, ofertas de várias lojas e histórico de preço.
 
 - **Site:** https://sc633.github.io/Claude/desejos/
-- **Atualização:** junto com carros e imóveis, 2x por dia (perto da meia-noite e do meio-dia),
+- **Atualização:** junto com carros e imóveis, 2x por dia (meia-noite e meio-dia de Brasília),
   pelo workflow `.github/workflows/carros.yml`.
 
 ## Como adicionar um desejo

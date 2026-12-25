@@ -17,6 +17,8 @@
   uma) e o job `manter-agenda`.
 
 ## Lições aprendidas
+- Regra do dono (23/12): cada aba (carros, imóveis, desejos) tem o seu chat e projeto. Esta sessão
+  só mexe em `carros/`. O fluxo `.github/workflows/carros.yml` é compartilhado: não mexer sem pedido.
 - OLX uma vez por dia por site (dono, 23/12): carros na rodada do dia, imóveis na da noite; publicação não a
   visita. O 403 numa cidade encerra todas. Opção `--pular FONTE` no programa.
 - OLX no GitHub Actions: 403 a partir da página 2 (run de 21/12). Os carros da OLX no site
@@ -33,6 +35,9 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 23/12/2026 (e): `claude/backup-site-2026-12-23e` (`3651116`), ANTES de juntar repetidos e do
+  "mostrar mais". (f): `claude/backup-site-2026-12-23f` (`bf21746`), DEPOIS dessas melhorias.
+- 23/12/2026: branch `claude/backup-site-2026-12-23` (`4bc0244`), antes da análise do site.
 - 23/12/2026 (d): branch `claude/backup-site-2026-12-23d` (commit `80bf89f`). Guardada antes dos novos
   horários, do revezamento da OLX e dos 7 dias de permanência (carros e imóveis).
 - 23/12/2026 (c): branch `claude/backup-site-2026-12-23c` (commit `c964c2f`), com as abas

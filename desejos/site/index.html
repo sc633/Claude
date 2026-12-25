@@ -56,6 +56,9 @@ main{padding-block:12px 70px}
 .preco b{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .preco s{font-size:13px;color:var(--mute)}
 .preco .ver{font-size:14px;font-weight:700;color:var(--azul)}
+.unid{font-size:12px;font-weight:700;color:var(--verde)}
+.melhor-op{background:var(--s2);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px}
+.melhor-op b{display:block;font-size:12px;color:var(--verde);margin-bottom:2px}
 .card.feito{opacity:.45}
 .nada{padding:60px 0;text-align:center;color:var(--mute)}
 dialog{border:0;padding:0;background:var(--s1);color:var(--ink);width:min(760px,100vw);max-width:100vw;max-height:92dvh;border-radius:22px;overscroll-behavior:contain}
@@ -105,8 +108,8 @@ footer p+p{margin-top:6px}
 <div class="wrap"><div class="resumo" id="resumo"></div><p class="att" id="att"></p></div>
 <main class="wrap" id="vitrine"><p class="nada">Carregando a vitrine…</p></main>
 <footer><div class="wrap" id="rodape">
- <p>O robô confere os preços às 7h41, 12h41 e 18h41 no Buscapé, que compara Magalu, Amazon, Americanas, KaBuM e outras lojas.</p>
- <p>Só aparecem lojas que vendem o mesmo produto do seu link: mesmo nome e mesmas quantidades.</p>
+ <p>O robô confere os preços à meia-noite e ao meio-dia no Buscapé (Magalu, Amazon, Americanas e outras) e na KaBuM, com no máximo 3 ofertas por loja.</p>
+ <p>Relógios e produtos de marca: só o mesmo modelo. Itens por custo-benefício, como as forminhas: opções parecidas, da mais barata por unidade.</p>
 </div></footer>
 
 <dialog id="ficha" aria-labelledby="ficha-nome"><button class="fechar" id="fechar" type="button" aria-label="Fechar">×</button><div class="ficha" id="ficha-corpo"></div></dialog>
@@ -129,6 +132,8 @@ const loja=d=>d.melhor?.loja||d.loja_link||"";
 const anterior=d=>d.variacao<0&&d.melhor?d.melhor.preco-d.variacao:null;
 const desconto=d=>{const a=anterior(d);return a?Math.round((1-d.melhor.preco/a)*100):0};
 const destino=d=>url(d.melhor?.link)||url(d.link);
+// Custo-benefício: "R$ 2,09 por picolé" quando o robô sabe quantas unidades a oferta traz.
+const porUnidade=(o,d)=>o?.preco_unidade?`${brl(o.preco_unidade)} por ${d.unidade_nome||"unidade"}`:"";
 // O Buscapé agrupa lojas ("3 lojas", "Várias lojas"): o texto não pode virar "no 3 lojas".
 const grupo=l=>/lojas$/i.test(l||"");
 const noLoja=l=>grupo(l)?`no Buscapé, entre ${l.toLowerCase()}`:`no ${l}`;
@@ -146,7 +151,8 @@ function card(d){
  return `<button class="card${d.comprado?" feito":""}" type="button" data-id="${esc(d.id)}">
   ${foto(d,selo(d))}
   <div class="info"><span class="loja">${esc(loja(d))}</span><span class="nome">${esc(d.nome)}</span>
-  <span class="preco">${m?`<b>${brl(m.preco)}</b>${a?`<s>${brl(a)}</s>`:""}`:`<span class="ver">Ver preço no ${esc(d.loja_link||"link")}</span>`}</span></div></button>`;
+  <span class="preco">${m?`<b>${brl(m.preco)}</b>${a?`<s>${brl(a)}</s>`:""}`:`<span class="ver">Ver preço no ${esc(d.loja_link||"link")}</span>`}</span>
+  ${porUnidade(m,d)?`<span class="unid">${esc(porUnidade(m,d))}</span>`:""}</div></button>`;
 }
 function visiveis(){
  const t=termo.trim().toLowerCase();
@@ -198,12 +204,13 @@ function abrir(id){
  $("ficha-corpo").innerHTML=`${foto(d)}<div>
   <span class="loja">${esc(loja(d))}</span>
   <h2 id="ficha-nome">${esc(d.nome)}</h2>
-  ${m?`<p class="grande">${brl(m.preco)}</p><p class="sub">${a?`Antes ${brl(a)}. `:""}Menor preço do mesmo produto, ${esc(noLoja(m.loja))}.</p>`:`<p class="sub" style="margin-top:12px">O preço deste produto fica no ${esc(d.loja_link||"seu link")}: o robô não consegue ler esse site.</p>`}
+  ${m?`<p class="grande">${brl(m.preco)}</p><p class="sub">${a?`Antes ${brl(a)}. `:""}${d.parecidos?`Melhor custo-benefício, ${esc(noLoja(m.loja))}${porUnidade(m,d)?`: ${esc(porUnidade(m,d))}`:""}.`:`Menor preço do mesmo produto, ${esc(noLoja(m.loja))}.`}</p>
+  ${d.parecidos&&m.fonte!=="link"?`<div class="melhor-op"><b>Melhor opção agora${m.unidades?`: ${esc(m.unidades)} ${esc(d.unidade_nome||"unidade")}s`:""}</b>${esc(m.nome)}</div>`:""}`:`<p class="sub" style="margin-top:12px">O preço deste produto fica no ${esc(d.loja_link||"seu link")}: o robô não consegue ler esse site.</p>`}
   ${etq?`<div class="etiquetas">${etq}</div>`:""}
   ${ir?`<a class="comprar" href="${esc(ir)}" target="_blank" rel="noopener">${m&&grupo(m.loja)?`Comparar as ${esc(m.loja.toLowerCase())}`:`Comprar no ${esc(m?.loja||d.loja_link||"site")}`}</a>`:""}
   ${d.nota?`<p class="sub">${esc(d.nota)}</p>`:""}
   ${opcoes(d)}
-  <div class="bloco"><h3>Outras lojas com o mesmo produto</h3>${outras.length?`<ul class="lojas">${outras.map(o=>`<li><a href="${esc(url(o.link))}" target="_blank" rel="noopener">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<i></i>"}<span><span class="n">${esc(o.nome)}</span><span class="l">${esc(o.loja)}</span></span><b>${brl(o.preco)}</b></a></li>`).join("")}</ul>`:`<p class="aviso">Nenhuma outra loja do Buscapé vende este mesmo produto${d.exclusivo?": ele é exclusivo do seu link":""}.</p>`}</div>
+  <div class="bloco"><h3>${d.parecidos?"Opções pelo custo-benefício":"Outras lojas com o mesmo produto"}</h3>${outras.length?`<ul class="lojas">${outras.map(o=>`<li><a href="${esc(url(o.link))}" target="_blank" rel="noopener">${url(o.foto)?`<img src="${esc(o.foto)}" alt="" loading="lazy">`:"<i></i>"}<span><span class="n">${esc(o.nome)}</span><span class="l">${esc(o.loja)}${porUnidade(o,d)?`, ${esc(porUnidade(o,d))}`:""}</span></span><b>${brl(o.preco)}</b></a></li>`).join("")}</ul>`:`<p class="aviso">Nenhuma outra loja do Buscapé vende este mesmo produto${d.exclusivo?": ele é exclusivo do seu link":""}.</p>`}</div>
   ${h.length>1?`<div class="bloco"><h3>Menor preço por dia</h3>${grafico(h)}<p class="sub">De ${esc(dia(h[0].data))} até hoje. O mais barato foi ${brl(d.menor_historico)}.</p></div>`:""}
   ${url(d.link)&&ir!==d.link?`<div class="bloco"><h3>Seu link</h3><div class="links"><a href="${esc(d.link)}" target="_blank" rel="noopener">Abrir no ${esc(d.loja_link||"site")}</a></div></div>`:""}
   <div class="bloco"><h3>Procurar você mesmo</h3><div class="links">${BUSCAS.map(([n,f])=>`<a href="${esc(f(d.busca||d.nome))}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}</div></div>

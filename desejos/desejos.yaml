@@ -1,4 +1,4 @@
-# Lista de desejos de compra. O robô procura o menor preço de cada item 3x por dia.
+# Lista de desejos de compra. O robô procura o menor preço de cada item 2x por dia (meia-noite e meio-dia).
 #
 # Campos de cada desejo:
 #   nome:        como aparece no site
@@ -12,21 +12,32 @@
 #   comprado: true quando já comprou (sai da busca e vai para "Já comprados")
 #   exclusivo: true quando o produto só existe no seu link; preco_link: o preço dele
 #   grupo: mesmo texto em opções de uma compra só (ex.: dois modelos de relógio)
+#   parecidos: true aceita variações do produto; conta/vezes/unidade_nome dizem como contar
+#   as unidades no nome (ex.: "4 cavidades" = 4 picolés), para ordenar pelo preço por unidade
 
-fontes: [buscape, zoom]   # o Zoom só é usado se o Buscapé falhar
-ofertas_por_desejo: 8
+# O Zoom só é usado se o Buscapé falhar. A KaBuM é lida sempre (eletrônicos).
+fontes: [buscape, zoom, kabum]
+ofertas_por_desejo: 10
 
 desejos:
   - nome: Kit 5 formas de silicone para picolé com 250 palitos e tampa
     categoria: Casa e cozinha
     link: https://www.mercadolivre.com.br/kit-5-formas-silicone-picole-com-250-palitos-madeira-e-tampa/up/MLBU5408270056
     busca: forma silicone picole palitos
-    precisa: [picole, silicone]
-    sem: [air fryer, airfryer, gelo]
+    mais_buscas: [forma de picole, forma picole cavidades]
+    precisa: [picole]
+    sem: [air fryer, airfryer, gelo, bolo, chocolate, resina]
     quantidade: 1
     prioridade: media
-    exclusivo: true      # só existe neste anúncio: as ofertas do Buscapé são só parecidas
+    exclusivo: true      # o kit exato só existe neste anúncio
     preco_link:          # preço no link (R$); em branco = ver no link
+    unidades_link:       # quantos picolés o kit faz por vez, para comparar
+    # 23/12/2026: o dono quer as forminhas parecidas de volta, pelo melhor custo-benefício
+    # (mais forminhas por menos dinheiro). Ordem: preço por picolé.
+    parecidos: true
+    conta: [cavidades, cavas, picoles, sorvetes, moldes]
+    vezes: [formas, forminhas, unidades, pecas]
+    unidade_nome: picolé
 
   - nome: Relógio Garmin Forerunner 55
     categoria: Esporte

@@ -56,22 +56,36 @@ def _mesmo_carro(anuncio: Anuncio) -> tuple | None:
     return vendedor, anuncio.ano, anuncio.preco
 
 
+def _mesma_ficha(anuncio: Anuncio) -> tuple | None:
+    """Mesma marca, modelo, ano, preço e km: o mesmo carro, mesmo sem o nome da loja (OLX)."""
+    modelo = normalizar(anuncio.modelo).split()
+    if not (anuncio.km and anuncio.ano and modelo):
+        return None
+    return "ficha", normalizar(anuncio.marca), modelo[0], anuncio.ano, anuncio.preco, anuncio.km
+
+
 def _ordem_fonte(anuncio: Anuncio) -> int:
     return PREFERENCIA_FONTE.index(anuncio.fonte) if anuncio.fonte in PREFERENCIA_FONTE else len(PREFERENCIA_FONTE)
 
 
 def juntar_repetidos(anuncios: Iterable[Anuncio]) -> list[Anuncio]:
-    escolhidos: dict = {}
+    escolhidos: dict[str, Anuncio] = {}
+    dono_da_chave: dict[tuple, str] = {}  # chave de semelhança -> anúncio escolhido
     for anuncio in sorted(anuncios, key=_ordem_fonte):
-        chave = _mesmo_carro(anuncio) or anuncio.chave
-        atual = escolhidos.get(chave)
-        if atual is None:
-            escolhidos[chave] = anuncio
-            continue
-        escolhidos[chave] = atual.com(  # completa o escolhido com o que só a outra fonte tinha
-            foto=atual.foto or anuncio.foto, km=atual.km or anuncio.km,
-            marca=atual.marca or anuncio.marca, modelo=atual.modelo or anuncio.modelo,
-        )
+        chaves = [c for c in (_mesmo_carro(anuncio), _mesma_ficha(anuncio)) if c]
+        alvo = next((dono_da_chave[c] for c in chaves if c in dono_da_chave), None)
+        if alvo is None:
+            escolhidos[anuncio.chave] = anuncio
+            alvo = anuncio.chave
+        else:
+            atual = escolhidos[alvo]
+            escolhidos[alvo] = atual.com(  # completa o escolhido com o que só a outra fonte tinha
+                foto=atual.foto or anuncio.foto, km=atual.km or anuncio.km,
+                marca=atual.marca or anuncio.marca, modelo=atual.modelo or anuncio.modelo,
+                vendedor=atual.vendedor or anuncio.vendedor,
+            )
+        for c in chaves:
+            dono_da_chave.setdefault(c, alvo)
     return list(escolhidos.values())
 
 

@@ -12,12 +12,15 @@ def ler(nome: str) -> str:
 
 
 class ClienteFalso:
-    def __init__(self, respostas):
+    def __init__(self, respostas, padrao=None):
         self.respostas = list(respostas)
         self.urls = []
+        self.padrao = padrao  # resposta quando as preparadas acabam (ex.: página vazia)
 
     def get(self, url, **_cabecalhos):
         self.urls.append(url)
+        if not self.respostas and self.padrao is not None:
+            return self.padrao
         resposta = self.respostas.pop(0)
         if isinstance(resposta, Exception):
             raise resposta

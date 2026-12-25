@@ -7,7 +7,11 @@
 - Os logs mascaram o token (`http._segredo_fora`).
 
 ## Instagram (Meta)
-- Erro atual: "(#10) Application does not have permission for this action".
+- Erro atual: "(#10) Application does not have permission for this action", em todas as contas.
+- ATENÇÃO: `instagram_manage_insights` foi suposição (não confirmada na documentação).
+  `business_discovery` só funciona na API com Login do Facebook (graph.facebook.com), com a conta
+  do dono Business/Criador ligada a uma Página. Conferir as permissões do token no Depurador de
+  Token da Meta antes de gerar outro.
 - Para consertar, o dono precisa:
   1. Gerar um token novo no Graph API Explorer, incluindo a permissão
      `instagram_manage_insights`.
