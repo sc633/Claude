@@ -18,13 +18,29 @@ jobs:
       - run: pip install -r requirements.txt
       - run: |
           python - <<'PY'
-          import re
-          from buscador.http import Cliente
-          c = Cliente(pausa_s=1); B = "https://www.alterosaimoveis.com.br/assets/js/"
-          print("## base", c.get(B + "base_url/base_url.js"))
-          t = c.get(B + "busca/busca.js")
-          print("## urls", re.findall(r"url:\s*([^\n,]+)", t))
-          print("## inicio", " ".join(t[:7500].split()))
-          for m in re.finditer(r"url:\s*base_url \+ '(?!bairroAjax|cidadeAjax|condominios|tipoAjax)[^']*'", t):
-              print("## POST", " ".join(t[max(0, m.start()-900):m.end()+4200].split())); 
+          import json, time
+          from collections import Counter
+          from curl_cffi import requests
+          B = "https://www.alterosaimoveis.com.br/"
+          def pede(pag, n=50):
+              d = {"finalidade": "venda", "codigounidade": "", "codigosimoveis": "", "codigocidade": 0, "codigoregiao": 0, "codigosbairros": 0,
+                   "endereco": 0, "numeroquartos": 0, "numerovagas": 0, "numerobanhos": 0, "numerosuite": 0, "numerovaranda": 0, "numeroelevador": 0,
+                   "valorde": 0, "valorate": 0, "areade": 0, "areaate": 0, "extras": 0, "destaque": 0, "opcaoimovel": 4, "retornomapa": "false",
+                   "numeropagina": pag, "numeroregistros": n, "ordenacao": "", "pagina": pag, "codigocondominio": "0", "codigoTipo][codigo": ""}
+              r = requests.post(B + "imoveis/ajax/", data={f"imovel[{k}]": v for k, v in d.items()}, impersonate="chrome", timeout=30,
+                                headers={"X-Requested-With": "XMLHttpRequest", "Referer": B})
+              print("## status", pag, r.status_code, r.headers.get("content-type"), len(r.text))
+              return r
+          r = pede(1)
+          try: d = r.json()
+          except Exception: print("## texto", r.text[:1500]); raise SystemExit
+          if isinstance(d, str): d = json.loads(d)
+          print("## chaves", {k: (v if not isinstance(v, (list, dict)) else len(v)) for k, v in d.items()})
+          L = list(d.get("lista") or [])
+          print("## item", json.dumps(L[0], ensure_ascii=False)[:6000] if L else "vazio")
+          for p in (2, 3):
+              time.sleep(1); e = pede(p).json(); L += e.get("lista") or []
+          print("## total", len(L), "unicos", len({x["codigo"] for x in L}))
+          for k in ("cidade", "tipo", "finalidade"): print("##", k, Counter(str(x.get(k)) for x in L).most_common(15))
+          for x in L[:8]: print("## ex", [x.get(k) for k in ("codigo", "titulo", "tipo", "bairro", "cidade", "valor", "numeroquartos", "areainterna", "arealote")])
           PY
