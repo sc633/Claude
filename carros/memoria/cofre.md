@@ -7,6 +7,10 @@
 - Os logs mascaram o token (`http._segredo_fora`).
 
 ## Instagram (Meta)
+- 26/12/2026: o erro MUDOU para "API access blocked" (código 200, subcódigo 5258005) no run
+  agendado de 26/12 09:04 UTC. Bloqueio do aplicativo pela Meta, não só permissão. Causas possíveis
+  (não confirmadas): app restrito/inativo, verificação anual de uso de dados pendente, ou conta
+  do administrador com restrição. Guia passo a passo dado ao dono em 26/12.
 - 24/12/2026 à tarde: o erro mudou para "API access blocked" (código 200, subcódigo 5258005): a Meta bloqueou o
   aplicativo inteiro. Relatos de outros desenvolvedores: trava da conta de desenvolvedor, que sai ao confirmar a
   conta em developers.facebook.com. Fazer isso ANTES de gerar outro token. O robô agora para no 1º erro geral.
