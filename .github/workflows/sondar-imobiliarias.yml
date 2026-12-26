@@ -1,0 +1,22 @@
+# TEMPORÁRIO: só no branch de trabalho. Não vai para o padrão.
+name: Sondar
+on:
+  push:
+    branches: [claude/magical-mendel-u847qb]
+    paths: [".github/workflows/sondar-imobiliarias.yml"]
+permissions:
+  contents: read
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: {run: {working-directory: imoveis}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: |
+          curl -sSL -m 20 -w '\n## robots %{http_code} %{url_effective}\n' https://www.alterosaimoveis.com.br/robots.txt | head -40 | sed 's/^/R /'
+          python -m ferramentas.sondar https://www.alterosaimoveis.com.br/
+          python -m ferramentas.sondar --bruto https://www.alterosaimoveis.com.br/
