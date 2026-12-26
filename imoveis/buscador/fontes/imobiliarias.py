@@ -2,7 +2,7 @@
 
 - jsonld (padrão): a página tem os imóveis em dados estruturados schema.org;
 - detalhes: a página só lista links; os dados ficam em JSON-LD na página de cada imóvel;
-- imobibrasil e imobzi: leitores próprios dessas plataformas (fontes/plataformas/).
+- imobibrasil, imobzi e imoview: leitores próprios dessas plataformas (fontes/plataformas/).
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from urllib.parse import urljoin, urlsplit
 
 from ..modelos import Imovel
 from ..texto import area_de, para_int, tipo_de
-from .plataformas import bairro_do_texto, imobibrasil, imobzi
+from .plataformas import bairro_do_texto, imobibrasil, imobzi, imoview
 
 NOME = "imobiliarias"
 log = logging.getLogger(__name__)
@@ -163,6 +163,7 @@ LEITORES = {
     "detalhes": _detalhes,
     "imobibrasil": imobibrasil.coletar,
     "imobzi": imobzi.coletar,
+    "imoview": imoview.coletar,
 }
 
 

@@ -68,3 +68,15 @@ def test_parar_em_encerra_sem_novas_tentativas():
     with pytest.raises(ErroHttp):
         Cliente(sessao=Sessao(), pausa_s=0).get("https://www.olx.com.br/x", parar_em=frozenset({403}))
     assert Sessao.chamadas == 1
+
+
+def test_post_envia_os_dados_e_tenta_de_novo():
+    class Sessao:
+        enviados = []
+
+        def post(self, url, data, **_):
+            Sessao.enviados.append(data)
+            return Resp(200, "ok") if len(Sessao.enviados) == 2 else Resp(503)
+
+    assert http.Cliente(Sessao(), pausa_s=0).post("https://x", {"a": 1}) == "ok"
+    assert Sessao.enviados == [{"a": 1}, {"a": 1}]

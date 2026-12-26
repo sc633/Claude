@@ -59,11 +59,18 @@ class Cliente:
 
     def get(self, url: str, parar_em: frozenset[int] = frozenset(), **cabecalhos) -> str:
         """`parar_em`: códigos que, para este site, encerram sem novas tentativas (ex.: 403 da OLX)."""
+        return self._pedir("get", url, parar_em, cabecalhos)
+
+    def post(self, url: str, dados: dict, **cabecalhos) -> str:
+        """Envia `dados` como formulário (busca de sites que montam a lista no navegador)."""
+        return self._pedir("post", url, frozenset(), cabecalhos, data=dados)
+
+    def _pedir(self, metodo: str, url: str, parar_em: frozenset[int], cabecalhos: dict, **corpo) -> str:
         ultimo_erro = None
         for tentativa in range(1, TENTATIVAS + 1):
             try:
-                resp = self._sessao.get(
-                    url, headers={**CABECALHOS, **cabecalhos}, timeout=TIMEOUT_S
+                resp = getattr(self._sessao, metodo)(
+                    url, headers={**CABECALHOS, **cabecalhos}, timeout=TIMEOUT_S, **corpo
                 )
                 if resp.status_code == 200:
                     self._pausar()
@@ -76,7 +83,7 @@ class Cliente:
                 raise
             except Exception as erro:  # rede, TLS, timeout
                 ultimo_erro = sem_segredos(f"{type(erro).__name__}: {erro}")
-            log.warning("GET %s falhou (%s), tentativa %d", sem_segredos(url), ultimo_erro, tentativa)
+            log.warning("%s %s falhou (%s), tentativa %d", metodo.upper(), sem_segredos(url), ultimo_erro, tentativa)
             self._pausar(fator=tentativa * 3)
         raise ErroHttp(f"{sem_segredos(url)}: {ultimo_erro}")
 

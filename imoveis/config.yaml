@@ -140,7 +140,7 @@ fontes:
       - https://www.chavesnamao.com.br/chacaras-a-venda/mg-sete-lagoas/
       - https://www.chavesnamao.com.br/fazendas-a-venda/mg-sete-lagoas/
   # Sites de imobiliárias de Sete Lagoas (cadastrados em 21/12/2026).
-  # "plataforma" diz como ler o site: imobibrasil, imobzi, detalhes ou jsonld (padrão).
+  # "plataforma" diz como ler o site: imobibrasil, imobzi, imoview, detalhes ou jsonld (padrão).
   # Para estudar um site novo: python -m ferramentas.sondar URL (na pasta imoveis/).
   # Fora: Exclusiva Imóveis e Portal 7 Imóveis bloqueiam robôs (não contornamos);
   # Wanderlei Mendes Imóveis não publica preço (sob consulta), nem na página do imóvel.
@@ -159,6 +159,10 @@ fontes:
       - url: https://www.mariajoseimoveis.com/imoveis/venda/sete-lagoas
         plataforma: imobzi
         vendedor: Maria José Imóveis
+      # Pedida pelo usuário em 26/12/2026.
+      - url: https://www.alterosaimoveis.com.br/
+        plataforma: imoview
+        vendedor: Alterosa Imóveis
       # Bemquerer: a listagem só tem links; os dados estão na página de cada imóvel.
       - url: https://www.bemquererimoveis.com.br/secao/venda/casa
         plataforma: detalhes
