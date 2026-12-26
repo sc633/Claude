@@ -14,7 +14,7 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (232 passando em 26/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (233 passando em 26/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
 - Preferências do usuário: aba Imóveis só com casa e apartamento (19/12/2026), terrenos em aba própria
@@ -61,6 +61,14 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
   `/imoveis/ajax/`, 20 por página; serve para outras imobiliárias com o mesmo sistema (fotos em cdn.imoview.com.br).
   "Residencial" lá é casa. Teste real: 220 lidos, 126 no filtro, só 4 já estavam no site. `http.py` ganhou `post`
   (só nos imóveis; os carros não usam).
+- Mais imobiliárias (26/12/2026), teste real (no filtro / já no site): Carlos 137/3, Aloysio 311/23, Breno Campolina
+  190/92 (as três `imoview`), Imperial 22/1, Casa Sete 9/0 (`imobibrasil`). Sites diferentes são lidos ao mesmo tempo
+  (`SITES_AO_MESMO_TEMPO`); páginas do mesmo site vão em fila, com pausa.
+- Sem leitor ainda: Del Rey (delreyimoveis.imb.br, lista por `retornar-imoveis-disponiveis`), Sonhare
+  (sonhareimoveis.com.br, passou a dar timeout no teste: ir com calma), Cláudia (WordPress, com preços digitados
+  errado), Immobile (Imoview antigo: `imoveis/ajax/` respondeu vazio), VS (imobiliariavs.com.br, robots permite),
+  Marcão e Maciel.
+- Contas de Instagram pedidas pelo usuário (22): `contas-instagram.yaml`, para quando houver token.
 - Chaves na Mão (22/12/2026): `fontes/chavesnamao.py`. O robots.txt proíbe "?" (paginação): o leitor
   segue só páginas por quartos/bairro e para no 1º 403/429. Área e vagas vêm do bloco do mapa
   (`listingPreview`). 1º teste: 234 lidos, 129 no filtro, 78 claramente novos e 38 talvez repetidos

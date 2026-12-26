@@ -9,7 +9,7 @@ from ...texto import area_de, para_int, tipo_de, titulo_montado
 from . import prefixo_id
 
 FONTE = "imobiliarias"
-PAGINAS_MAX = 30  # o site devolve 20 imóveis por página
+PAGINAS_MAX = 60  # o site devolve 20 imóveis por página; a Aloysio tem 30 páginas
 TIPOS_PELA_AREA_DO_LOTE = {"terreno", "rural"}
 # O mesmo pedido que a página faz ao abrir a busca de venda sem nenhum filtro.
 _PEDIDO = {

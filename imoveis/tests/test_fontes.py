@@ -179,3 +179,21 @@ def test_zap_marcador_desconhecido_nao_fica_na_url():
     item = {"listing": {"id": "8", "title": "", "pricingInfos": [{"price": "300000"}]}, "link": {"href": "/x/"},
             "medias": [{"url": "https://img.example/{description}/{novo}.jpg?a={action}"}]}
     assert grupozap.converter(item, "zap").foto == "https://img.example/imovel/foto.jpg?a=fit-in"
+
+
+def test_imobiliarias_le_sites_diferentes_ao_mesmo_tempo_e_o_mesmo_site_em_fila():
+    import threading
+
+    juntos, ordem = threading.Barrier(2, timeout=5), []
+
+    class Cliente:
+        def get(self, url, **_):
+            ordem.append(url)
+            if url.endswith("/1"):  # só passa se a.example e b.example forem lidos ao mesmo tempo
+                juntos.wait()
+            return ler("imobiliaria.html")
+
+    urls = ["https://a.example/1", "https://a.example/2", "https://b.example/1"]
+    achados = imobiliarias.coletar(Cliente(), {"urls": urls}, _nada)
+    assert [a.vendedor for a in achados] == ["a.example", "a.example", "b.example"]  # mantém a ordem do config
+    assert ordem.index("https://a.example/1") < ordem.index("https://a.example/2")

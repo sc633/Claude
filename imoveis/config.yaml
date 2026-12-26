@@ -163,6 +163,22 @@ fontes:
       - url: https://www.alterosaimoveis.com.br/
         plataforma: imoview
         vendedor: Alterosa Imóveis
+      # Cadastradas em 26/12/2026, a partir das contas de Instagram que o usuário mandou e da mesma busca.
+      - url: https://www.carlosimoveis7.com.br/
+        plataforma: imoview
+        vendedor: Carlos Imóveis
+      - url: https://www.aloysioimoveis.com.br/
+        plataforma: imoview
+        vendedor: Aloysio Imóveis
+      - url: https://www.brenocampolinaimoveis.com.br/
+        plataforma: imoview
+        vendedor: Breno Campolina Imóveis
+      - url: https://imperialimoveis7.com.br/imovel/venda/
+        plataforma: imobibrasil
+        vendedor: Imperial Imóveis
+      - url: https://www.casaseteimoveis.com/imovel/venda/
+        plataforma: imobibrasil
+        vendedor: Casa Sete Imóveis
       # Bemquerer: a listagem só tem links; os dados estão na página de cada imóvel.
       - url: https://www.bemquererimoveis.com.br/secao/venda/casa
         plataforma: detalhes

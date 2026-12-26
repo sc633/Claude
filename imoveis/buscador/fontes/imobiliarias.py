@@ -10,6 +10,7 @@ import hashlib
 import json
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urljoin, urlsplit
 
 from ..modelos import Imovel
@@ -20,6 +21,7 @@ NOME = "imobiliarias"
 log = logging.getLogger(__name__)
 CIDADE_PADRAO = "Sete Lagoas"
 MAX_DETALHES = 30  # páginas de imóvel abertas por listagem no modo "detalhes" (cada uma é uma requisição)
+SITES_AO_MESMO_TEMPO = 6
 _HREF = re.compile(r'href="([^"#]+)"', re.I)
 TIPOS_LD = {
     "house": "casa", "singlefamilyresidence": "casa",
@@ -167,26 +169,36 @@ LEITORES = {
 }
 
 
+def _ler_site(cliente, dados: dict, debug) -> tuple[list[Imovel], str]:
+    """Imóveis de um site e o erro dele, se houve: um site fora do ar não derruba os outros."""
+    url, plataforma = dados["url"], dados.get("plataforma", "jsonld")
+    try:
+        leitor = LEITORES.get(plataforma)
+        if not leitor:
+            raise ValueError(f"plataforma desconhecida {plataforma!r}; use {', '.join(LEITORES)}")
+        achados = leitor(cliente, dados, debug)
+    except Exception as erro:
+        log.warning("Site %s ignorado: %s", url, erro)
+        return [], str(erro)
+    log.info("Site %s (%s): %d imóveis", url, plataforma, len(achados))
+    if not achados:
+        log.warning("Site %s não trouxe nenhum imóvel: confira a URL ou a plataforma", url)
+    return achados, ""
+
+
 def coletar(cliente, opcoes: dict, debug) -> list[Imovel]:
-    resultado: list[Imovel] = []
-    entradas = opcoes.get("urls") or []
-    falhas = []
-    for entrada in entradas:
-        dados = entrada if isinstance(entrada, dict) else {"url": entrada}
-        url, plataforma = dados["url"], dados.get("plataforma", "jsonld")
-        try:
-            leitor = LEITORES.get(plataforma)
-            if not leitor:
-                raise ValueError(f"plataforma desconhecida {plataforma!r}; use {', '.join(LEITORES)}")
-            achados = leitor(cliente, dados, debug)
-        except Exception as erro:  # um site fora do ar não derruba os outros
-            log.warning("Site %s ignorado: %s", url, erro)
-            falhas.append(str(erro))
-            continue
-        log.info("Site %s (%s): %d imóveis", url, plataforma, len(achados))
-        if not achados:
-            log.warning("Site %s não trouxe nenhum imóvel: confira a URL ou a plataforma", url)
-        resultado.extend(achados)
+    """Lê sites diferentes ao mesmo tempo; as páginas de um mesmo site vão em fila, com a pausa de sempre."""
+    entradas = [e if isinstance(e, dict) else {"url": e} for e in opcoes.get("urls") or []]
+    por_site: dict[str, list[int]] = {}
+    for posicao, dados in enumerate(entradas):
+        por_site.setdefault(urlsplit(dados["url"]).netloc, []).append(posicao)
+
+    def ler_fila(posicoes: list[int]) -> list[tuple[int, tuple[list[Imovel], str]]]:
+        return [(p, _ler_site(cliente, entradas[p], debug)) for p in posicoes]
+
+    with ThreadPoolExecutor(SITES_AO_MESMO_TEMPO) as executor:
+        lidos = dict(par for fila in executor.map(ler_fila, por_site.values()) for par in fila)
+    falhas = [lidos[p][1] for p in range(len(entradas)) if lidos[p][1]]
     if entradas and len(falhas) == len(entradas):
         raise RuntimeError(f"nenhum site de imobiliária respondeu: {falhas[0]}")
-    return resultado
+    return [imovel for p in range(len(entradas)) for imovel in lidos[p][0]]
