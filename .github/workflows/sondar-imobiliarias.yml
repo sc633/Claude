@@ -50,11 +50,38 @@ jobs:
                   o.append(f"## links {u} {len(ls)} {ls[:14]}")
               except Exception as e: o.append(f"## SITE {u} ERRO {str(e)[:200]}")
               return "\n".join(o)
-          IMO = [f"https://www.{d}.com.br/" for d in ("carlosimoveis7", "aloysioimoveis", "brenocampolinaimoveis")]
-          S = ["https://www.sonhareimoveis.com.br/", "https://www.delreyimoveis.imb.br/venda/imovel/sete-lagoas", "https://www.claudiaimoveissetelagoas.com.br/imoveis/",
-               "https://imobiliariavs.com.br/", "https://imperialimoveis7.com.br/imovel/?cidade=Sete-Lagoas&finallidade=venda&tipo=casa", "https://www.macielcorretordeimoveis.com.br/",
-               "https://marcaoimoveis.com.br/", "https://www.immobilecorretora.com.br/", "https://www.almimoveis.com.br/", "https://www.casaseteimoveis.com/"]
-          with ThreadPoolExecutor(13) as e:
-              for x in [*[e.submit(imo, u) for u in IMO], *[e.submit(site, u) for u in S]]: print(x.result(), flush=True)
+          from buscador.fontes.plataformas import imobibrasil
+          def ib(u):
+              try:
+                  L = imobibrasil.coletar(Cliente(pausa_s=1), {"url": u}, lambda *_: None)
+                  P = [i for i in map(com_dados_plausiveis, L) if passa_filtros(i, cfg)]
+                  return f"## IMOBIBRASIL {u} lidos {len(L)} filtro {len(P)} {dict(Counter(i.tipo for i in P))} ja {sum(k(i.tipo,i.preco,i.area,i.quartos,i.bairro) in V for i in P)} ex {[(i.preco,i.area,i.titulo) for i in P[:3]]}"
+              except Exception as e: return f"## IMOBIBRASIL {u} ERRO {str(e)[:200]}"
+          def pg(u, ini, n, rx=None):
+              try:
+                  r = requests.get(u, impersonate="chrome", timeout=20); h = r.text
+                  a = h.find(ini) if ini else 0
+                  o = f"## PG {u} {r.status_code} {len(h)} achou {a} :: " + " ".join(h[max(0,a-200):a+n].split())
+                  if rx: o += "\n## RX " + u + " " + str(list(dict.fromkeys(re.findall(rx, h)))[:40])
+                  return o
+              except Exception as e: return f"## PG {u} ERRO {str(e)[:200]}"
+          def js(u):
+              h = requests.get(u, impersonate="chrome", timeout=20).text; o = []
+              for x in [urljoin(u, y) for y in re.findall(r'<script[^>]+src="([^"]+)"', h)]:
+                  if u.split("/")[2] not in x or re.search("jquery|bootstrap|slick|owl|lib/", x, re.I): continue
+                  t = requests.get(x, impersonate="chrome", timeout=20).text
+                  o.append(f"## JS {x} {len(t)} {list(dict.fromkeys(re.findall(r'url:[^,]{3,90},', t)))[:20]}")
+              return "\n".join(o)
+          T = [(imo, "https://www.sonhareimoveis.com.br/"), (imo, "https://www.immobilecorretora.com.br/"),
+               (ib, "https://imperialimoveis7.com.br/imovel/venda/"), (ib, "https://www.casaseteimoveis.com/imovel/venda/"),
+               (js, "https://www.sonhareimoveis.com.br/"), (js, "https://www.immobilecorretora.com.br/"), (js, "https://www.delreyimoveis.imb.br/venda/imovel/sete-lagoas"),
+               (pg, "https://www.delreyimoveis.imb.br/venda/imovel/sete-lagoas", "R$", 3500, r'href="([^"]*(?:pagina|page|detalhe|codigo)[^"]*)"'),
+               (pg, "https://www.claudiaimoveissetelagoas.com.br/imoveis/", "R$", 3500, r'href="([^"]*/(?:properties|property|page)/[^"]*)"'),
+               (pg, "https://imobiliariavs.com.br/robots.txt", "", 2500)]
+          with ThreadPoolExecutor(10) as e:
+              def seg(f, *a):
+                  try: return f(*a)
+                  except Exception as x: return f"## ERRO {a[0]} {x}"
+              for x in [e.submit(seg, *t) for t in T]: print(x.result(), flush=True)
           PY
           PYTHONPATH=. python /tmp/s.py
