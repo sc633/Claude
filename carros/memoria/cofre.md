@@ -7,6 +7,11 @@
 - Os logs mascaram o token (`http._segredo_fora`).
 
 ## Instagram (Meta)
+- 26/12/2026: app NOVO "Vitrine 7L" (ID 1170346408937609, tipo Empresa, modo desenvolvimento), Página
+  nova "Vitrine 7L" ligada ao Instagram @arquivosfinanceiro. App Empresa usa "Configurações" do
+  Login do Facebook para Empresas (não a lista de permissões do Explorer) e pede acesso avançado em
+  public_profile, que exige URL de política de privacidade: https://sc633.github.io/Claude/privacidade.html
+  (exclusão de dados: mesmo endereço com #exclusao). Plano B: usuário do sistema no business.facebook.com.
 - 26/12/2026: o erro MUDOU para "API access blocked" (código 200, subcódigo 5258005) no run
   agendado de 26/12 09:04 UTC. Bloqueio do aplicativo pela Meta, não só permissão. Causas possíveis
   (não confirmadas): app restrito/inativo, verificação anual de uso de dados pendente, ou conta

@@ -1,5 +1,9 @@
 # Diário (mais recente em cima)
 
+## 26/12/2026
+- Meta: app novo Vitrine 7L criado com o dono; página de privacidade no site para a Meta liberar
+  o acesso. Backup `claude/backup-site-2026-12-26b`.
+
 ## 23/12/2026
 - Renault Carmo e Carmo Seminovos viraram uma loja só (6 carros). Backup `claude/backup-site-2026-12-23g`.
 - Repetidos entre fontes juntados (430 → 404), "mostrar mais" de 30 em 30, aviso do Instagram

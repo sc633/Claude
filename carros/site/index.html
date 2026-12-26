@@ -561,7 +561,7 @@ function desenharAvisos() {
   const fontes = (dados.fontes || []).map((f) => f.ok
     ? `${esc(nome(f.fonte))} (${Number(f.no_filtro) || 0} ${f.no_filtro === 1 ? "carro" : "carros"})`
     : `${esc(nome(f.fonte))} (fora do ar)`);
-  $("rodape").innerHTML = `Fontes: ${fontes.join(", ") || "nenhuma"}.<br>Preço e disponibilidade são do momento da coleta. Confirme sempre com o vendedor.<br>A nota (1 a 5) e a opinião são automáticas: fama do modelo, idade, km e preço. Não substituem vistoria nem consulta de recall pelo chassi.<br><a href="imoveis/" style="color:inherit">Procurando casa ou apartamento? Veja o 7L Imóveis</a>`;
+  $("rodape").innerHTML = `Fontes: ${fontes.join(", ") || "nenhuma"}.<br>Preço e disponibilidade são do momento da coleta. Confirme sempre com o vendedor.<br>A nota (1 a 5) e a opinião são automáticas: fama do modelo, idade, km e preço. Não substituem vistoria nem consulta de recall pelo chassi.<br><a href="imoveis/" style="color:inherit">Procurando casa ou apartamento? Veja o 7L Imóveis</a> · <a href="privacidade.html" style="color:inherit">Privacidade</a>`;
 }
 
 function iniciar(json) {
