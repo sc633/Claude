@@ -14,7 +14,7 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (221 passando em 23/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (232 passando em 26/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
 - Preferências do usuário: aba Imóveis só com casa e apartamento (19/12/2026), terrenos em aba própria
@@ -57,6 +57,10 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
   imóvel (modo `detalhes`, até 30 por listagem). No 1º teste: 366 lidos, 210 no filtro.
   Exclusiva (timeout) e Portal 7 (401) bloqueiam robôs: fora. Wanderlei Mendes (ImobiBrasil)
   não publica preço nem na página do imóvel: fora.
+- Alterosa (26/12/2026, pedida pelo usuário): plataforma `imoview` (Universal Software), lista em JSON por POST em
+  `/imoveis/ajax/`, 20 por página; serve para outras imobiliárias com o mesmo sistema (fotos em cdn.imoview.com.br).
+  "Residencial" lá é casa. Teste real: 220 lidos, 126 no filtro, só 4 já estavam no site. `http.py` ganhou `post`
+  (só nos imóveis; os carros não usam).
 - Chaves na Mão (22/12/2026): `fontes/chavesnamao.py`. O robots.txt proíbe "?" (paginação): o leitor
   segue só páginas por quartos/bairro e para no 1º 403/429. Área e vagas vêm do bloco do mapa
   (`listingPreview`). 1º teste: 234 lidos, 129 no filtro, 78 claramente novos e 38 talvez repetidos
