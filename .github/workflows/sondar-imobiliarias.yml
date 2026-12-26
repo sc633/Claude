@@ -17,6 +17,18 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install -r requirements.txt
       - run: |
-          curl -sSL -m 20 -w '\n## robots %{http_code} %{url_effective}\n' https://www.alterosaimoveis.com.br/robots.txt | head -40 | sed 's/^/R /'
-          python -m ferramentas.sondar https://www.alterosaimoveis.com.br/
-          python -m ferramentas.sondar --bruto https://www.alterosaimoveis.com.br/
+          python - <<'PY'
+          import re
+          from urllib.parse import urljoin
+          from buscador.http import Cliente
+          c = Cliente(pausa_s=1); B = "https://www.alterosaimoveis.com.br/"
+          u = B + "venda/imoveis/sete-lagoas/todos-os-bairros/0-quartos/0-suite-ou-mais/0-vaga/0-banheiro-ou-mais/todos-os-condominios?valorminimo=0&valormaximo=0&pagina=1"
+          h = c.get(u)
+          print("## fim", " ".join(h.split())[-9000:][:9000])
+          js = [urljoin(B, x) for x in re.findall(r'<script[^>]+src="([^"]+)"', h)]
+          print("## js", js)
+          for j in js:
+              if "alterosa" not in j or re.search(r"jquery|bootstrap|slick|owl|mask", j, re.I): continue
+              t = c.get(j); print("## ARQ", j, len(t))
+              for m in list(re.finditer(r"(ajax|\$\.post|fetch\(|retornar|url:\s*)", t))[:14]: print("##  >", " ".join(t[max(0, m.start()-120):m.end()+260].split()))
+          PY
