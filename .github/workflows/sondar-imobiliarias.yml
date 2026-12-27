@@ -1,0 +1,37 @@
+# TEMPORÁRIO: só no branch de trabalho. Não vai para o padrão.
+name: Sondar
+on:
+  push:
+    branches: [claude/magical-mendel-u847qb]
+    paths: [".github/workflows/sondar-imobiliarias.yml"]
+permissions:
+  contents: read
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: |
+          cat > /tmp/s.py <<'PY'
+          import json, urllib.request, time
+          H={"User-Agent":"buscador-de-leiloes/1.0","Accept":"*/*"}
+          def g(u,t=60):
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=t); return r.status,r.read().decode("utf-8","replace")
+              except Exception as e: return getattr(e,"code",0),str(e)[:150]
+          B="https://pncp.gov.br/api/consulta/v1/contratacoes/"
+          for m in (1,13):
+              for ini,fim in (("20260101","20260630"),("20260701","20261227")):
+                  s,t=g(f"{B}publicacao?dataInicial={ini}&dataFinal={fim}&codigoModalidadeContratacao={m}&codigoMunicipioIbge=3167202&pagina=1&tamanhoPagina=50")
+                  print("##",m,ini,s,len(t))
+                  if s==200:
+                      d=json.loads(t); print("## total",d.get("totalRegistros"),d.get("totalPaginas"))
+                      for i,x in enumerate(d.get("data",[])):
+                          if i==0: print("## CHAVES",json.dumps(x,ensure_ascii=False)[:2500])
+                          print("## R",x.get("orgaoEntidade",{}).get("cnpj"),x.get("orgaoEntidade",{}).get("razaoSocial"),x.get("numeroCompra"),x.get("numeroControlePNCP"),x.get("dataAberturaProposta"),x.get("dataEncerramentoProposta"),x.get("situacaoCompraNome"),x.get("linkSistemaOrigem"),(x.get("objetoCompra") or "")[:250])
+                  else: print("##",t[:200])
+                  time.sleep(1)
+          for u in ("https://pncp.gov.br/api/search/?q=leil%C3%A3o%20terreno&tipos_documento=edital&municipios=3167202&pagina=1&tam_pagina=10&status=todos","https://transparencia.setelagoas.mg.gov.br/licitacoes","https://www.setelagoas.mg.gov.br/","https://setelagoas.com.br/noticias/cidades/277023-prefeitura-de-sete-lagoas-faz-leilao-de-terrenos-publicos-em-24-de-junho/"):
+              s,t=g(u,30); print("## U",u,s,len(t)," ".join(t[:300].split()))
+          PY
+          python3 /tmp/s.py
