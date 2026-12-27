@@ -130,7 +130,15 @@
   .fin-form input:not([type=checkbox]), .fin-form select { font-size: 16px; min-height: 46px; }
   .fin-novas { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 14px; cursor: pointer; }
   .fin-novas input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--verde); }
-  #finResultado { display: grid; gap: 12px; }
+  #finResultado, #amoResultado, #amoDetalhes { display: grid; gap: 12px; }
+  #amortizacao { scroll-margin-top: 140px; }
+  #amoDetalhes { margin: 12px 0; }
+  #amoDetalhes[hidden] { display: none; }
+  #amoDetalhes details { display: block; }
+  #amoDetalhes summary { font-weight: 700; cursor: pointer; min-height: 32px; }
+  #amoExplica ol { padding-left: 20px; margin: 10px 0; display: grid; gap: 8px; max-width: 72ch; }
+  .amo-rolar { overflow-x: auto; }
+  .amo-base { font-weight: 600; }
   .fin-linha { background: var(--cartao); border: 1px solid var(--risco); border-radius: var(--raio); padding: 14px; display: grid; gap: 8px; align-content: start; }
   .fin-linha header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .fin-linha h3 { font: 700 21px/1.1 var(--display); margin: 0; }
@@ -172,7 +180,7 @@
   .fin a { color: var(--verde); }
   .fin-fontes { font-size: 13px; }
   .simular { background: none; border: 0; padding: 6px 0; min-height: 36px; justify-self: start; color: var(--verde); font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; }
-  @media (min-width: 900px) { .fin-grade { grid-template-columns: 340px 1fr; } .fin-form { position: sticky; top: 130px; } #finResultado, .fin-faixas { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .fin-grade { grid-template-columns: 340px 1fr; } .fin-form { position: sticky; top: 130px; } #finResultado, #amoResultado, .fin-faixas { grid-template-columns: 1fr 1fr; } .amo-base { grid-column: 1 / -1; } }
 
   /* Estados */
   .esqueleto .foto, .esqueleto .linha-f { background: linear-gradient(90deg, var(--risco), var(--papel), var(--risco)); background-size: 200% 100%; animation: brilho 1.2s infinite linear; }
@@ -248,6 +256,7 @@
 <section class="fin so-fin" id="secFinanciamento" aria-label="Financiamento">
   <h2>Simule na Caixa</h2>
   <p>Preencha e compare as linhas da Caixa para comprar imóvel usado em Sete Lagoas. Seus dados ficam só neste aparelho.</p>
+  <p><button class="btn-sec" type="button" data-ir-amortizacao>Calcular amortização</button></p>
   <div class="fin-grade">
     <div class="fin-form">
       <div class="campos">
@@ -262,6 +271,29 @@
       <label class="fin-novas"><input type="checkbox" id="finNovas"><span>Usar as taxas aprovadas em 17/12/2026. São menores para renda de R$ 5 mil a R$ 11,6 mil, mas ainda não valem: dependem de regulamentação e são esperadas para 2027.</span></label>
     </div>
     <div id="finResultado" aria-live="polite"></div>
+  </div>
+
+  <div id="amortizacao">
+    <h2>Amortização: quanto economiza pagando a mais</h2>
+    <p>Amortizar é adiantar parte da dívida. Preencha com os números do contrato e compare as duas opções que o banco dá: acabar antes ou baixar a parcela.</p>
+    <div class="fin-grade">
+      <div class="fin-form">
+        <div class="campos">
+          <label>Quanto falta pagar (R$)<input type="text" id="amoSaldo" inputmode="numeric" autocomplete="off" enterkeyhint="done"></label>
+          <label>Meses que faltam<input type="text" id="amoPrazo" inputmode="numeric" autocomplete="off" enterkeyhint="done" maxlength="3"></label>
+          <label>Juros nominais ao ano (%)<input type="text" id="amoAnual" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="6"></label>
+          <label>Tipo de parcela<select id="amoSistema"><option value="sac">SAC (cai)</option><option value="price">Price (fixa)</option></select></label>
+          <label>Pagar a mais (R$)<input type="text" id="amoExtra" inputmode="numeric" autocomplete="off" enterkeyhint="done" placeholder="0"></label>
+          <label>Quando<select id="amoCada"><option value="1">Todo mês</option><option value="0">Uma vez, hoje</option><option value="12">Uma vez por ano</option><option value="24">A cada 2 anos (FGTS)</option></select></label>
+        </div>
+      </div>
+      <div id="amoResultado" aria-live="polite"></div>
+    </div>
+    <div id="amoDetalhes">
+      <details class="fin-faixa"><summary>Como a conta é feita, com os seus números</summary><div id="amoExplica"></div></details>
+      <details class="fin-faixa"><summary id="amoTabelaTitulo">Ano a ano</summary><div class="amo-rolar" id="amoTabela"></div></details>
+    </div>
+    <p class="nota">Estimativa sem TR, seguros e taxa de administração. No SAC, "reduzir o prazo" mantém a parte da dívida paga por mês. O banco pode refazer a conta de outro jeito, então peça a simulação antes de pagar.</p>
   </div>
 
   <h2>Cada faixa em detalhe</h2>
@@ -307,6 +339,7 @@
 <footer class="so-lista" id="rodape"></footer>
 
 <script src="financiamento-regras.js"></script>
+<script src="amortizacao-regras.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -623,5 +656,6 @@ document.addEventListener("click", (e) => {
 carregar();
 </script>
 <script src="financiamento.js"></script>
+<script src="amortizacao.js"></script>
 </body>
 </html>

@@ -209,3 +209,16 @@ def test_fonte_pulada_nao_e_visitada_e_mantem_os_anuncios_por_7_dias(tmp_path):
     assert "olx:6d" in chaves and "olx:8d" not in chaves
     olx = next(f for f in dados["fontes"] if f["fonte"] == "olx")
     assert olx["ok"] and olx["pulada"] and olx["no_filtro"] == 1
+
+
+def test_vizinhos_do_olinto_alvim_vem_depois_dele_e_antes_do_centro():
+    from buscador.config import carregar
+    from conftest import RAIZ
+
+    favoritos = carregar(RAIZ / "config.yaml").favoritos
+    nome = lambda bairro, tipo="casa": filtros.favorito_de(_imovel(bairro=bairro, tipo=tipo), favoritos)
+    assert [f.nome for f in favoritos][:3] == ["Olinto Alvim", "Perto do Olinto Alvim", "Casa perto do centro"]
+    assert nome("Olinto Alvin") == "Olinto Alvim"
+    assert {nome(b) for b in ("Emilia", "FÁTIMA", "Boa Vista", "São João", "Braz Filizola")} == {"Perto do Olinto Alvim"}
+    assert nome("Emília", "terreno") == nome("Emília", "apartamento") == "Perto do Olinto Alvim"
+    assert nome("Progresso") == "Casa perto do centro"

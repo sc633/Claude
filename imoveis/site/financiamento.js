@@ -50,9 +50,13 @@ function cartaoLinha(r, p, melhor) {
   const compra = r.compraMaxima > 0
     ? `<button class="btn-sec" type="button" data-ver-ate="${r.compraMaxima}">Ver imóveis até ${esc(curtoExato(r.compraMaxima))}</button>
        <p class="nota">É o máximo por esta linha com a sua renda e entrada${r.limite === "entrada" ? ". Aumentar a entrada sobe esse valor" : ""}.</p>` : "";
+  // A calculadora usa a taxa nominal: a efetiva do SBPE é convertida pela taxa do mês.
+  const nominal = (Fin.taxaMensal(r.taxa, linha.tipoTaxa) * 1200).toFixed(2);
+  const amortizar = classe === "nao" || !r.financiado ? ""
+    : `<button class="simular" type="button" data-amortizar="${Math.round(r.financiado)}|${nominal}|${p.prazo}|${p.sistema}">E se eu pagar a mais?</button>`;
   return `<article class="fin-linha ${classe}">
     <header><h3>${esc(linha.nome)} <small>${esc(linha.sub)}</small></h3><b>${pct(r.taxa)} <small>ao ano</small></b></header>
-    <p class="fin-situacao">${melhor ? "★ Menor taxa para você. " : ""}${esc(texto)}</p>${dados}${compra}
+    <p class="fin-situacao">${melhor ? "★ Menor taxa para você. " : ""}${esc(texto)}</p>${dados}${amortizar}${compra}
   </article>`;
 }
 
@@ -130,7 +134,9 @@ function desenharFontes() {
 }
 
 const ABAS = ["imoveis", "terrenos", "sitios", "financiamento"];
-const abaDoEndereco = () => (ABAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "imoveis");
+const enderecoAmortizacao = () => location.hash === "#amortizacao";
+const abriuNaAmortizacao = enderecoAmortizacao(); // lido por amortizacao.js, que carrega depois
+const abaDoEndereco = () => (enderecoAmortizacao() ? "financiamento" : ABAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "imoveis");
 
 function trocarAba(aba, rolar = true) {
   document.body.dataset.aba = aba;
@@ -177,5 +183,9 @@ document.addEventListener("click", (e) => {
     desenhar();
   }
 });
-window.addEventListener("hashchange", () => trocarAba(abaDoEndereco()));
+window.addEventListener("hashchange", () => {
+  const amortizacao = enderecoAmortizacao();
+  trocarAba(abaDoEndereco());
+  if (amortizacao) irParaAmortizacao();
+});
 iniciarFinanciamento();

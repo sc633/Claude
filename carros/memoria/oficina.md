@@ -35,6 +35,8 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 27/12/2026: branch `claude/backup-site-2026-12-27` (commit `aa8a13b`). Guardada antes da calculadora de amortização
+  e dos bairros vizinhos do Olinto Alvim (imóveis).
 - 26/12/2026: branch `claude/backup-site-2026-12-26d` (commit `08353cc`). Guardada antes de cadastrar mais 5
   imobiliárias. Antes de criar um backup, conferir com `git ls-remote` se o nome está livre.
 - 26/12/2026: branch `claude/backup-site-2026-12-26c` (commit `c24e370`). Guardada antes de cadastrar a Alterosa

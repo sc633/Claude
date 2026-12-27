@@ -40,6 +40,22 @@ favoritos:
   # Os portais escrevem "Olinto Alvin": as duas grafias contam.
   - nome: Olinto Alvim
     bairros: [Olinto Alvim, Olinto Alvin]
+  # Vizinhos do Olinto Alvim (pedido do usuário em 26/12/2026: "Emília, Fátima, Boa Vista e etc").
+  # Distância medida pelas ruas e CEPs a partir da Rua Adolar: entram os que ficam até onde vai o Fátima
+  # (1,2 km) e o Boa Vista (1,6 km). Em ordem de distância.
+  - nome: Perto do Olinto Alvim
+    bairros:
+      - Emília
+      - Braz Filizola
+      - Brejinho
+      - São João
+      - São Vicente
+      - São Pedro
+      - Santa Marcelina
+      - Montreal
+      - New York
+      - Fátima
+      - Boa Vista
   # Depois, bairros perto do centro (pedido do usuário em 21/12/2026).
   # "bairros" olha o bairro do anúncio; "Nossa Senhora do Carmo" também pega o "II".
   - nome: Casa perto do centro

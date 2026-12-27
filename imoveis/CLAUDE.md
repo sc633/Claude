@@ -14,7 +14,7 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (233 passando em 26/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (262 passando em 27/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
 - Preferências do usuário: aba Imóveis só com casa e apartamento (19/12/2026), terrenos em aba própria
@@ -69,6 +69,13 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
   errado), Immobile (Imoview antigo: `imoveis/ajax/` respondeu vazio), VS (imobiliariavs.com.br, robots permite),
   Marcão e Maciel.
 - Contas de Instagram pedidas pelo usuário (22): `contas-instagram.yaml`, para quando houver token.
+- Amortização (27/12/2026, pedido do usuário): seção da aba Financiamento (`#amortizacao`), contas em
+  `site/amortizacao-regras.js` e tela em `site/amortizacao.js`. Taxa nominal ÷ 12; a efetiva do SBPE é convertida
+  ao passar do simulador. A calculadora que ele mandou de exemplo (Investidor Sardinha) não abre daqui.
+- Favorito "Perto do Olinto Alvim" (27/12/2026, pedido do usuário): bairros até ~1,2 km da Rua Adolar, mais Boa Vista.
+  Medição: ruas do OpenStreetMap + bairro oficial de cada uma pelo ViaCEP. NÃO usar as coordenadas do Chaves na
+  Mão: ele localiza o Olinto Alvim na RUA Olinto Alvim (Boa Vista), a ~2 km do bairro. As distâncias de Canaã e
+  Jardim Cambuí abaixo vieram de lá e também são duvidosas.
 - Chaves na Mão (22/12/2026): `fontes/chavesnamao.py`. O robots.txt proíbe "?" (paginação): o leitor
   segue só páginas por quartos/bairro e para no 1º 403/429. Área e vagas vêm do bloco do mapa
   (`listingPreview`). 1º teste: 234 lidos, 129 no filtro, 78 claramente novos e 38 talvez repetidos
