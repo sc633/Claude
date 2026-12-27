@@ -1,0 +1,49 @@
+# TEMPORÁRIO: só no branch de trabalho. Não vai para o padrão.
+name: Sondar
+on:
+  push:
+    branches: [claude/magical-mendel-u847qb]
+    paths: [".github/workflows/sondar-imobiliarias.yml"]
+permissions:
+  contents: read
+jobs:
+  sondar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults: {run: {working-directory: imoveis}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: |
+          cat > /tmp/s.py <<'PY'
+          import json, math, re
+          from collections import defaultdict
+          from statistics import median
+          from concurrent.futures import ThreadPoolExecutor
+          from buscador.http import Cliente
+          from buscador.texto import normalizar
+          P = defaultdict(list)
+          B = "https://www.chavesnamao.com.br/"
+          def pag(u):
+              try: return Cliente(pausa_s=1).get(u, parar_em=frozenset({403, 429}))
+              except Exception as e: print("## erro", u, str(e)[:100]); return ""
+          us = [B + x for x in ("casas-a-venda/mg-sete-lagoas/", "apartamentos-a-venda/mg-sete-lagoas/", "terrenos-a-venda/mg-sete-lagoas/",
+                "imoveis-a-venda/mg-sete-lagoas/olinto-alvin/", "imoveis-a-venda/mg-sete-lagoas/emilia/", "imoveis-a-venda/mg-sete-lagoas/fatima/", "imoveis-a-venda/mg-sete-lagoas/boa-vista/", "imoveis-a-venda/mg-sete-lagoas/panorama/", "imoveis-a-venda/mg-sete-lagoas/sao-joao/")]
+          hs = [pag(u) for u in us]
+          for u, h in zip(us, hs):
+              m = re.search(r'"listingPreview":\{[^{}]*\}', h.replace('\\"', '"')); print("## amostra", u, len(h), (m.group(0)[:500] if m else "sem previa"))
+              i = h.find("rximos"); print("## proximos", u, " ".join(re.sub(r"<[^>]+>", " ", h[i-200:i+1500]).split())[:400] if i > 0 else "")
+              j = h.find("atitude"); print("## lat", h[max(0, j-300):j+120].replace("\n", " ") if j > 0 else "nada")
+          q = ["Olinto Alvim", "Rua Adolar Napoleão França", "Emília", "Fátima", "Boa Vista", "São João", "Panorama", "São Geraldo", "Progresso", "Canaã", "Nossa Senhora das Graças", "Centro", "Montreal", "Santa Luzia", "Vapabuçu", "Jardim Arizona", "Iporanga", "Esperança", "Nova Cidade", "Várzea", "São Pedro", "Jardim Europa", "Santo Antônio", "São Francisco de Assis", "Dona Dora", "Morro do Claro"]
+          import time, urllib.parse, urllib.request
+          for n in q:
+              u = "https://nominatim.openstreetmap.org/search?format=json&limit=2&countrycodes=br&q=" + urllib.parse.quote(n + ", Sete Lagoas, Minas Gerais")
+              try:
+                  d = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "sondagem-de-bairros/1.0"}), timeout=15))
+                  print("## OSM", n, [(x["lat"][:9], x["lon"][:9], x["type"], x["display_name"][:60]) for x in d])
+              except Exception as e: print("## OSM", n, "erro", e)
+              time.sleep(1.1)
+          PY
+          PYTHONPATH=. python /tmp/s.py
