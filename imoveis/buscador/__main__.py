@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import filtros, historico, referencia
+from . import empreendimentos, filtros, historico, leiloes, referencia
 from .config import Config, carregar
 from .fontes import FONTES
 from .http import Cliente
@@ -99,6 +99,7 @@ def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, deb
         dados = montar_dados(cfg, filtros.ordenar(lista, cfg), status, agora)
         cabem = Counter(i.fonte for i in map(filtros.com_dados_plausiveis, brutos) if filtros.passa_filtros(i, cfg))
         log.info("Lidos agora que passam no filtro, antes de juntar os repetidos: %s", dict(cabem))
+    dados = {**dados, "leiloes": leiloes.atualizar(cliente, anterior.get("leiloes"), agora), **empreendimentos.carregar()}
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "anuncios.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     shutil.copytree(PASTA_SITE, saida, dirs_exist_ok=True)

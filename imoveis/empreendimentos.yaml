@@ -1,0 +1,144 @@
+# Loteamentos e imóveis na planta em Sete Lagoas (abas "Loteamentos" e "Na planta").
+# Mantido à mão: os sites das empresas não têm um formato comum. Só entra o que uma fonte publicada diz;
+# o que ninguém informa fica escrito como "não informado", nunca deduzido.
+# `preco`: valor visto na fonte. `termos`: nome a procurar nos anúncios do site, para mostrar o preço de hoje.
+conferidos_em: "2026-12-27"
+
+loteamentos:
+  - nome: AYA Condomínio Resort
+    empresa: VPA Urbanismo e Colorado Empreendimentos
+    local: Morro do Claro
+    tipo: Condomínio fechado
+    tamanho: 360 a 1.200 m²
+    preco: cerca de R$ 350 mil em média
+    pagamento: Direto com a loteadora, com desconto à vista
+    situacao: Pré-lançamento em 12 e 13/12/2026, cerca de 240 lotes na 1ª etapa
+    termos: [aya]
+    fontes:
+      - [VPA Urbanismo, "https://vpaurbanismo.com.br/empreendimentos/aya-condominio-resort/"]
+      - [Diário do Comércio, "https://diariodocomercio.com.br/economia/sete-lagoas-condominio-resort/"]
+  - nome: Blue Garden
+    empresa: VPA Urbanismo e Colorado Empreendimentos
+    local: Progresso
+    tipo: Condomínio fechado
+    tamanho: a partir de 360 m²
+    preco: de R$ 330 mil a R$ 485 mil na revenda
+    pagamento: Condomínio de cerca de R$ 410 por mês
+    situacao: Pronto para construir. As empresas anunciaram uma nova etapa, a Signature
+    termos: [blue garden]
+    fontes:
+      - [VPA Urbanismo, "https://vpaurbanismo.com.br/blue-garden-signature/"]
+  - nome: Residencial Montserrat
+    empresa: Colorado Empreendimentos
+    local: Montserrat
+    tipo: Loteamento murado, com controle de acesso
+    tamanho: a partir de 360 m², 155 lotes
+    preco: de R$ 249 mil a R$ 280 mil
+    pagamento: Um anúncio cita entrada de R$ 53 mil e até 150 parcelas
+    situacao: Um anúncio diz que está pronto para construir. Confirme
+    termos: [montserrat]
+    fontes:
+      - [Pontello Imóveis, "https://www.pontelloimoveis.com.br/imovel/loteamento-residencial-montserrat-lotes-a-partir-de-r-26900000/1663"]
+      - [ON House, "https://onhouseimobiliaria.com.br/detalhes_imovel/25/Venda-Terreno--Em-loteamento-Montserrat-Sete-Lagoas-MG-IMOB57"]
+  - nome: Vitória da União Sete Lagoas II
+    empresa: Grupo Vitória da União (GVU)
+    local: perto da BR-040 e da MG-424
+    tipo: Bairro aberto
+    tamanho: a partir de 360 m²
+    preco: preço não informado
+    pagamento: Direto com a loteadora, em até 60 vezes sem juros
+    situacao: Lançamento mais novo do grupo na cidade
+    termos: [vitoria da uniao]
+    obs: Os anúncios somam as duas etapas do bairro.
+    fontes:
+      - [GVU, "https://www.empreendimentosgvu.com.br/vitoria-da-uniao-sete-lagoas-ii"]
+  - nome: Residencial Sete Lagoas
+    empresa: Grupo Vitória da União (GVU)
+    local: não informado
+    tipo: Loteamento
+    tamanho: a partir de 450 m²
+    preco: preço não informado
+    pagamento: Direto com a loteadora, em até 60 parcelas
+    situacao: Com asfalto, água e esgoto, segundo o grupo
+    fontes:
+      - [GVU, "https://gvu.com.br/lotes-a-venda/residencial-sete-lagoas/"]
+  - nome: Recanto dos Buritis
+    empresa: não informada nos anúncios
+    local: ao lado do Iporanga
+    tipo: Loteamento
+    tamanho: 360 a 600 m², 306 lotes
+    preco: a partir de R$ 170 mil
+    pagamento: Sinal de R$ 17 mil e 132 parcelas a partir de R$ 1.159, corrigidas por IPCA + 6% ao ano
+    situacao: Obras adiantadas em um anúncio, pré-lançamento em outro. Confirme se já vende
+    termos: [recanto dos buritis]
+    fontes:
+      - [Dizaty, "https://www.dizatyimobiliaria.com.br/imovel/venda/loteamento/sete-lagoas-mg/recanto-dos-buritis/lancamento---loteamento-recanto-dos-buritis-em-sete-lagoas-mg/841268"]
+      - [Ramon Garcias, "https://ramongarciasimoveis.com.br/imovel/lote-recanto-dos-buritis-sete-lagoas-mg-530"]
+  - nome: Parque das Nogueiras
+    empresa: não informada nos anúncios
+    local: Parque das Nogueiras
+    tipo: Condomínio fechado
+    tamanho: 360 a 830 m²
+    preco: de R$ 310 mil a R$ 520 mil
+    pagamento: Condomínio de R$ 430 a R$ 450 por mês
+    situacao: Quase todo vendido, segundo um corretor
+    termos: [parque das nogueiras]
+    fontes:
+      - [Aloysio Imóveis, "https://www.aloysioimoveis.com.br/imovel/lote-em-condominio-a-venda-parque-das-nogueiras-sete-lagoas-mg/2788"]
+  - nome: Outros da V8 Loteadora
+    empresa: V8 Loteadora
+    local: Sete Lagoas e outras cidades
+    tipo: Loteamentos
+    tamanho: não informado
+    preco: preço não informado
+    pagamento: não informado
+    situacao: O site lista Zita Chaves, Cidade Jardim, Vale das Pedras, Cidade Nova e Palmeiras. Pergunte quais ficam em Sete Lagoas
+    fontes:
+      - [V8 Loteadora, "https://v8loteadora.com.br/"]
+
+na_planta:
+  - nome: Residencial Macaúbas
+    tipo: Casas
+    empresa: não informada nos anúncios
+    local: Canaã, atrás da Bombril
+    tamanho: 2 quartos, 1 vaga e quintal, 131 casas em condomínio
+    preco: a partir de R$ 220 mil
+    pagamento: Sinal de R$ 2 mil e entrada em até 60 vezes, para os primeiros compradores
+    entrega: não informada
+    fontes:
+      - [Portal 7 Imóveis, "https://www.portal7imoveis.com.br/imovel/casa-de-condominio-2-quartos-canaa-sete-lagoas-1-vaga-code-270"]
+      - [Ramon Garcias, "https://ramongarciasimoveis.com.br/"]
+  - nome: GranVille Ibiza
+    tipo: Casas
+    empresa: GranCorp
+    local: Mata Grande
+    tamanho: 2 quartos
+    preco: preço não informado
+    pagamento: não informado
+    entrega: não informada, aparece como em construção
+    fontes:
+      - [Na Planta BH, "https://naplantabh.com.br/9-sete-lagoas"]
+  - nome: Moradas do Sol
+    tipo: Apartamentos
+    empresa: MRV
+    local: Vapabuçu, perto do Portal da Serra
+    tamanho: 2 quartos, 38 e 43 m²
+    preco: de R$ 231 mil a R$ 249 mil
+    pagamento: não informado
+    entrega: outubro de 2028
+    termos: [moradas do sol]
+    fontes:
+      - [Blow, "https://www.blow.com.br/empreendimentos/79350"]
+      - [Apto, "https://apto.vc/br/mg/sete-lagoas/vapabucu/moradas-do-sol"]
+  - nome: Village Lagoas
+    tipo: Apartamentos
+    empresa: não informada nos anúncios
+    local: Brasília ou Indústrias, conforme o anúncio
+    tamanho: 2 quartos com varanda, 45 m²
+    preco: de R$ 198 mil a R$ 235 mil
+    pagamento: Anunciado para o Minha Casa Minha Vida
+    entrega: últimas previstas para maio e agosto de 2026. Pode já estar pronto
+    termos: [village lagoas]
+    fontes:
+      - [Página de vendas, "https://www.tecnicasrhgodinho.com.br/village-lagoas"]
+      - [Pedro Marques Imóveis, "https://pedromarquesimoveis7.com.br/imovel/2633733/apartamento-venda-sete-lagoas-mg-brasilia"]

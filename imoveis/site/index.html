@@ -116,9 +116,13 @@
 
   /* Abas e financiamento */
   .abas { display: flex; gap: 4px; background: var(--mata-2); border-radius: 10px; padding: 4px; }
-  .aba { flex: 1 1 auto; padding: 0 6px; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: #c3d0c8; font-weight: 600; cursor: pointer; }
+  .abas { position: relative; overflow-x: auto; scrollbar-width: none; }
+  .abas::-webkit-scrollbar { display: none; }
+  .aba { flex: 1 0 auto; padding: 0 12px; min-height: 40px; border: 0; border-radius: 8px; background: transparent; color: #c3d0c8; font-weight: 600; cursor: pointer; }
   .aba[aria-selected="true"] { background: var(--mata-txt); color: var(--mata); }
   [data-aba="financiamento"] .so-lista, body:not([data-aba="financiamento"]) .so-fin,
+  :is([data-aba="loteamentos"], [data-aba="planta"], [data-aba="leilao"]) .so-lista,
+  body:not([data-aba="loteamentos"]) .so-lot, body:not([data-aba="planta"]) .so-planta, body:not([data-aba="leilao"]) .so-leilao, [data-aba="leilao"] .faixa-leilao,
   body:not([data-aba="imoveis"]) .so-casas, [data-aba="terrenos"] .com-quartos, [data-aba="imoveis"] .so-area { display: none !important; }
   .fin { max-width: 1200px; margin: 0 auto; padding: 16px 16px 40px; }
   .fin h2 { font: 700 26px/1.1 var(--display); margin: 28px 0 6px; }
@@ -179,6 +183,21 @@
   .fin ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
   .fin a { color: var(--verde); }
   .fin-fontes { font-size: 13px; }
+  .nov-lista { display: grid; gap: 14px; margin: 14px 0; }
+  .nov-preco { font: 800 24px/1.1 var(--display); }
+  .nov-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: auto !important; }
+  .nov-links a, .nov-hoje a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .nov-hoje { background: var(--verde-bg); color: var(--verde); border-radius: 10px; padding: 8px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; font-size: 14px; }
+  .nov-hoje a { color: inherit; }
+  .nov-anuncios li { padding: 6px 0; }
+  .nov-anuncios span { display: block; font-size: 14px; color: var(--cinza); }
+  .topo-in > *, .busca { min-width: 0; }
+  .faixa-leilao { width: 100%; border: 0; min-height: 48px; padding: 10px 16px; background: var(--placa-faixa); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .aba .ponto { display: inline-block; width: 9px; height: 9px; margin-left: 6px; border-radius: 50%; background: #ff9d85; vertical-align: middle; }
+  .aba .ponto[hidden] { display: none; }
+  .aba[aria-selected="true"] .ponto { background: var(--placa-faixa); }
+  .faixa-leilao u { margin-left: 6px; }
+  @media (min-width: 760px) { .nov-lista { grid-template-columns: 1fr 1fr; } }
   .simular { background: none; border: 0; padding: 6px 0; min-height: 36px; justify-self: start; color: var(--verde); font-weight: 600; font-size: 14px; text-decoration: underline; cursor: pointer; }
   @media (min-width: 900px) { .fin-grade { grid-template-columns: 340px 1fr; } .fin-form { position: sticky; top: 130px; } #finResultado, #amoResultado, .fin-faixas { grid-template-columns: 1fr 1fr; } .amo-base { grid-column: 1 / -1; } }
 
@@ -206,6 +225,9 @@
       <button class="aba" role="tab" type="button" data-ir="imoveis" aria-selected="true">Imóveis</button>
       <button class="aba" role="tab" type="button" data-ir="terrenos" aria-selected="false">Terrenos</button>
       <button class="aba" role="tab" type="button" data-ir="sitios" aria-selected="false">Sítios</button>
+      <button class="aba" role="tab" type="button" data-ir="loteamentos" aria-selected="false">Loteamentos</button>
+      <button class="aba" role="tab" type="button" data-ir="planta" aria-selected="false">Na planta</button>
+      <button class="aba" role="tab" type="button" data-ir="leilao" aria-selected="false">Leilão<span class="ponto" id="pontoLeilao" hidden><span class="sr">Há leilão marcado</span></span></button>
       <button class="aba" role="tab" type="button" data-ir="financiamento" aria-selected="false">Financiamento</button>
     </div>
     <div class="busca-linha so-lista">
@@ -221,6 +243,7 @@
     </div>
   </div>
 </header>
+<button class="faixa-leilao" id="faixaLeilao" type="button" data-ir="leilao" hidden><span id="faixaLeilaoTexto"></span><u>Ver</u></button>
 
 <section class="painel so-lista" id="painel" hidden>
   <div class="painel-in">
@@ -252,6 +275,53 @@
 </section>
 
 <nav class="chips-wrap so-lista" aria-label="Imóveis favoritos"><div class="chips" id="chips"></div></nav>
+
+<section class="fin so-lot" aria-label="Loteamentos">
+  <h2>Loteamentos em Sete Lagoas</h2>
+  <p>Quem está vendendo lote novo na cidade, quanto custa e como paga.</p>
+  <div class="nov-lista" id="lotLista"></div>
+  <h2>Antes de assinar</h2>
+  <ul>
+    <li>Peça o número do registro do loteamento no Cartório de Registro de Imóveis. Sem registro, a venda é proibida por lei.</li>
+    <li>Pergunte o índice que corrige as parcelas. IPCA + 6% ao ano faz a parcela subir todo ano.</li>
+    <li>Confira se água, esgoto, luz e asfalto já estão prontos e se o lote está liberado para construir.</li>
+  </ul>
+  <p class="nota"><span data-nov-conferido></span>O preço em verde vem dos anúncios lidos a cada atualização do site. Os outros são os divulgados na fonte e podem mudar.</p>
+</section>
+
+<section class="fin so-planta" aria-label="Na planta">
+  <h2>Casas e apartamentos na planta</h2>
+  <p>Lançamentos e obras em andamento em Sete Lagoas.</p>
+  <div class="nov-lista" id="plantaLista"></div>
+  <div id="plantaAnunciosBloco" hidden>
+    <h2>Anúncios que dizem estar na planta ou em obra</h2>
+    <ul class="nov-anuncios" id="plantaAnuncios"></ul>
+  </div>
+  <h2>Antes de assinar</h2>
+  <ul>
+    <li>Peça o número do registro da incorporação no cartório. Sem ele, não assine.</li>
+    <li>Pergunte quanto paga por mês durante a obra, somando a entrada e os juros de obra, que não abatem a dívida.</li>
+    <li>Veja a data de entrega no contrato. A lei aceita até 180 dias de atraso, se estiver escrito.</li>
+  </ul>
+  <p class="nota"><span data-nov-conferido></span>Preços e prazos são os divulgados na fonte e podem mudar.</p>
+</section>
+
+<section class="fin so-leilao" aria-label="Leilão da prefeitura">
+  <h2>Leilão de terrenos da prefeitura</h2>
+  <p>O site confere os editais de Sete Lagoas no portal oficial de licitações do governo, duas vezes por dia.</p>
+  <div class="nov-lista" id="leilaoAgora"></div>
+  <p class="nota" id="leilaoVigia"></p>
+  <div id="leilaoPassadosBloco" hidden>
+    <h2>Leilões anteriores</h2>
+    <div class="nov-lista" id="leilaoPassados"></div>
+  </div>
+  <h2>Antes de dar um lance</h2>
+  <ul>
+    <li>Leia o edital: ele diz o lance mínimo, a caução, a forma de pagamento e o prazo.</li>
+    <li>Visite o terreno e peça a matrícula atualizada no cartório.</li>
+    <li>O cadastro no site dos lances costuma levar alguns dias. Faça antes.</li>
+  </ul>
+</section>
 
 <section class="fin so-fin" id="secFinanciamento" aria-label="Financiamento">
   <h2>Simule na Caixa</h2>
@@ -340,6 +410,7 @@
 
 <script src="financiamento-regras.js"></script>
 <script src="amortizacao-regras.js"></script>
+<script src="novidades-regras.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -610,6 +681,7 @@ function iniciar(json) {
   $("atualizado").innerHTML = `Até ${esc(curto(json.busca?.preco_max || 0))}, ${novos} novos<br>Atualizado ${esc(quando)}`;
   desenharAvisos();
   desenhar();
+  desenharNovidades();
   if (document.body.dataset.aba === "financiamento") desenharFinanciamento();  // agora há imóveis para contar
 }
 
@@ -655,6 +727,7 @@ document.addEventListener("click", (e) => {
 
 carregar();
 </script>
+<script src="novidades.js"></script>
 <script src="financiamento.js"></script>
 <script src="amortizacao.js"></script>
 </body>

@@ -37,6 +37,8 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 27/12/2026 (c): branch `claude/backup-site-2026-12-27c` (commit `74c5d08`). Guardada antes das abas Leilão,
+  Loteamentos e Na planta (imóveis).
 - 27/12/2026 (b): branch `claude/backup-site-2026-12-27b` (commit `7096098`). Guardada antes de parar de visitar
   perfil de loja na OLX.
 - 27/12/2026: branch `claude/backup-site-2026-12-27` (commit `aa8a13b`). Guardada antes da calculadora de amortização

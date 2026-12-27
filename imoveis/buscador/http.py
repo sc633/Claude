@@ -72,7 +72,7 @@ class Cliente:
                 resp = getattr(self._sessao, metodo)(
                     url, headers={**CABECALHOS, **cabecalhos}, timeout=TIMEOUT_S, **corpo
                 )
-                if resp.status_code == 200:
+                if resp.status_code in (200, 204):  # 204: deu certo, mas não há nada para mostrar
                     self._pausar()
                     return resp.text
                 ultimo_erro = f"HTTP {resp.status_code}"

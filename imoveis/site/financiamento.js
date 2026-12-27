@@ -133,17 +133,19 @@ function desenharFontes() {
   $("finFontes").innerHTML = Fin.FONTES.map(([nome, url]) => `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(nome)}</a></li>`).join("");
 }
 
-const ABAS = ["imoveis", "terrenos", "sitios", "financiamento"];
+const ABAS = ["imoveis", "terrenos", "sitios", "loteamentos", "planta", "leilao", "financiamento"];
 const enderecoAmortizacao = () => location.hash === "#amortizacao";
 const abriuNaAmortizacao = enderecoAmortizacao(); // lido por amortizacao.js, que carrega depois
 const abaDoEndereco = () => (enderecoAmortizacao() ? "financiamento" : ABAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "imoveis");
 
 function trocarAba(aba, rolar = true) {
   document.body.dataset.aba = aba;
-  for (const b of document.querySelectorAll("[data-ir]")) b.setAttribute("aria-selected", String(b.dataset.ir === aba));
+  for (const b of document.querySelectorAll(".aba")) b.setAttribute("aria-selected", String(b.dataset.ir === aba));
+  const abas = document.querySelector(".abas"), ativa = abas.querySelector('[aria-selected="true"]');
+  abas.scrollLeft = ativa.offsetLeft - (abas.clientWidth - ativa.offsetWidth) / 2;  // no celular as abas rolam de lado
   history.replaceState(null, "", aba === "imoveis" ? location.pathname + location.search : "#" + aba);
   if (aba === "financiamento") desenharFinanciamento();
-  else if (aba !== abaLista) {  // de casas para terrenos: os filtros de uma não fazem sentido na outra
+  else if (LISTAS[aba] && aba !== abaLista) {  // de casas para terrenos: os filtros de uma não fazem sentido na outra
     abaLista = aba;
     if (dados.anuncios.length) limparFiltros();
   }
