@@ -17,6 +17,8 @@
   uma) e o job `manter-agenda`.
 
 ## Lições aprendidas
+- 27/12: o perfil da CAR7 na OLX era lido pela fonte "lojas" em TODA rodada (até 4 pedidos com 403), furando a
+  regra de uma visita por dia. `fontes/lojas.py` agora pula endereços da OLX.
 - Regra do dono (23/12): cada aba (carros, imóveis, desejos) tem o seu chat e projeto. Esta sessão
   só mexe em `carros/`. O fluxo `.github/workflows/carros.yml` é compartilhado: não mexer sem pedido.
 - OLX uma vez por dia por site (dono, 23/12): carros na rodada do dia, imóveis na da noite; publicação não a
@@ -35,6 +37,8 @@
   (o `type=number` lia "30.000" como 30). Digitar só redesenha após 350 ms (22/12/2026).
 
 ## Pontos de restauração (rollback)
+- 27/12/2026 (b): branch `claude/backup-site-2026-12-27b` (commit `7096098`). Guardada antes de parar de visitar
+  perfil de loja na OLX.
 - 27/12/2026: branch `claude/backup-site-2026-12-27` (commit `aa8a13b`). Guardada antes da calculadora de amortização
   e dos bairros vizinhos do Olinto Alvim (imóveis).
 - 26/12/2026: branch `claude/backup-site-2026-12-26d` (commit `08353cc`). Guardada antes de cadastrar mais 5

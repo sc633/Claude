@@ -14,7 +14,7 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (262 passando em 27/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (263 passando em 27/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
 - Preferências do usuário: aba Imóveis só com casa e apartamento (19/12/2026), terrenos em aba própria
@@ -121,10 +121,11 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
 - 660 imóveis no site: casa 343, lote 159, apartamento 158. Todas as fontes funcionaram.
 
 ## Pendências
-- OLX: entender por que só ~187 dos ~635 anúncios entravam (ver "olx: tipos" no log da próxima rodada da noite).
+- OLX: em 27/12/2026, 1.163 lidos (942 de Sete Lagoas) e 361 no site. Falta saber quanto é filtro e quanto é
+  repetido: ver "Lidos agora que passam no filtro" no log da próxima rodada da noite.
 - **Token da Meta** (só o dono pode gerar): ver o Cofre. Desde 24/12/2026 o aplicativo está bloqueado pela Meta.
-- OLX nos imóveis: recusada nas duas madrugadas (24 e 25/12); à tarde, com os carros, aceitou. Sugerido ao dono ler
-  só à tarde, alternando os dias. Aguarda resposta. Os anúncios dela saem até 30/12.
+- OLX nos imóveis: recusada em 24 e 25/12, aceita em 26 e 27/12. Causa provável de parte das recusas: o robô de
+  carros visitava um perfil de loja na OLX em toda rodada (corrigido em 27/12).
 Pergunta em aberto: tirar Canaã e Jardim Cambuí de "perto do centro"?
 - Avaliação por imóvel além do preço/m² (estado, documentação) não iniciada.
 - Cadastrar sites de imobiliárias de Sete Lagoas em `fontes.imobiliarias.urls`.

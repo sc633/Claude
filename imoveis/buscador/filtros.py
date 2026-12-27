@@ -119,7 +119,7 @@ def juntar_repetidos(imoveis: Iterable[Imovel]) -> list[Imovel]:
 
 
 # Área acima disso é erro de digitação no anúncio (ex.: "58900 m²" num apartamento).
-AREA_MAX = {"apartamento": 1000, "casa": 10000, "comercial": 50000, "terreno": 1_000_000}
+AREA_MAX = {"apartamento": 1000, "casa": 10000, "comercial": 50000, "terreno": 200_000}
 
 
 # Abaixo disso, num terreno é a medida da frente ("12"); num sítio, a área da casa.

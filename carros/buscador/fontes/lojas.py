@@ -123,10 +123,12 @@ def _estoque_autocerto(cliente, url: str, vendedor: str, cidade: str, debug) -> 
 
 def coletar(cliente, opcoes: dict, debug) -> list[Anuncio]:
     resultado: list[Anuncio] = []
-    entradas = opcoes.get("urls") or []
+    # Perfil de loja na OLX fica de fora: responde 403, nunca trouxe anúncio e gasta a tolerância da OLX,
+    # que só pode ser visitada uma vez por dia (fontes/olx.py já traz os anúncios dessas lojas).
+    entradas = [e for e in (e if isinstance(e, dict) else {"url": e} for e in opcoes.get("urls") or [])
+                if not urlsplit(e["url"]).netloc.endswith("olx.com.br")]
     falhas = []
-    for entrada in entradas:
-        dados = entrada if isinstance(entrada, dict) else {"url": entrada}
+    for dados in entradas:
         url = dados["url"]
         try:
             html = cliente.get(url)

@@ -97,6 +97,8 @@ def executar(cfg: Config, saida: Path, anterior_origem: str | None, cliente, deb
         mantidos = filtros.sem_os_ja_presentes(mantidos, mesclados)  # republicado com outro código
         lista = referencia.sem_favorito_duvidoso(mesclados + mantidos)
         dados = montar_dados(cfg, filtros.ordenar(lista, cfg), status, agora)
+        cabem = Counter(i.fonte for i in map(filtros.com_dados_plausiveis, brutos) if filtros.passa_filtros(i, cfg))
+        log.info("Lidos agora que passam no filtro, antes de juntar os repetidos: %s", dict(cabem))
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "anuncios.json").write_text(json.dumps(dados, ensure_ascii=False, indent=1), encoding="utf-8")
     shutil.copytree(PASTA_SITE, saida, dirs_exist_ok=True)

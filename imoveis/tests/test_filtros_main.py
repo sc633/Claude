@@ -222,3 +222,9 @@ def test_vizinhos_do_olinto_alvim_vem_depois_dele_e_antes_do_centro():
     assert {nome(b) for b in ("Emilia", "FÁTIMA", "Boa Vista", "São João", "Braz Filizola")} == {"Perto do Olinto Alvim"}
     assert nome("Emília", "terreno") == nome("Emília", "apartamento") == "Perto do Olinto Alvim"
     assert nome("Progresso") == "Casa perto do centro"
+
+
+def test_terreno_com_area_absurda_perde_a_area():
+    # "Terreno mil metros" anunciado na OLX com 1.000.000 m².
+    assert filtros.com_dados_plausiveis(_imovel(tipo="terreno", area=1_000_000)).area is None
+    assert filtros.com_dados_plausiveis(_imovel(tipo="terreno", area=20_000)).area == 20_000

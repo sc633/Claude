@@ -169,3 +169,18 @@ def test_token_com_quebra_de_linha_e_limpo(monkeypatch):
 
     instagram.coletar(Cliente(), {"contas": [{"nome": "x", "instagram": "x"}]}, None)
     assert urls[0].startswith("https://graph.facebook.com/v27.0/17841?") and urls[0].endswith("access_token=EAAtoken")
+
+
+def test_perfil_de_loja_na_olx_nao_e_visitado():
+    from buscador.fontes import lojas
+
+    class Cliente:
+        urls = []
+
+        def get(self, url, **_):
+            Cliente.urls.append(url)
+            return "<html></html>"
+
+    urls = [{"url": "https://www.olx.com.br/perfil/loja-x"}, {"url": "https://loja.example/"}]
+    assert lojas.coletar(Cliente(), {"urls": urls}, lambda *_: None) == []
+    assert Cliente.urls == ["https://loja.example/"]
