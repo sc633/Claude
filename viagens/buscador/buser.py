@@ -4,13 +4,18 @@ from __future__ import annotations
 import html
 import logging
 import re
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from .http import ErroHttp
 
 log = logging.getLogger(__name__)
-PREFIXO = "https://www.buser.com.br/onibus/belo-horizonte-mg/"
-SAIDAS_NO_SITE = 3
+BASE = "https://www.buser.com.br/onibus/"
+PREFIXO = f"{BASE}belo-horizonte-mg/"
+VIAGENS_NO_SITE = 3
+ANTECEDENCIA = timedelta(days=14)
+SEXTA = 4
+ESTADIA_MAXIMA = timedelta(days=15)
+BATE_E_VOLTA_MIN = 180  # até 3 h de estrada, voltar no mesmo dia é razoável
 
 _CARTAO = 'data-testid="grupo-card"'
 _CAMPOS = {
@@ -61,22 +66,66 @@ def ler(pagina: str, hoje: date) -> list[dict]:
     return sorted(unicas.values(), key=lambda s: (s["preco"], s["data"], s["hora"]))
 
 
+def link_volta(link: str) -> str:
+    return f"{BASE}{link.removeprefix(PREFIXO)}/belo-horizonte-mg"
+
+
+def _momento(saida: dict) -> datetime:
+    return datetime.fromisoformat(f"{saida['data']}T{saida['hora']}")
+
+
+def _combina(ida: dict, volta: dict) -> bool:
+    chegada = _momento(ida) + timedelta(minutes=ida["duracao_min"])
+    partida = _momento(volta)
+    if not chegada < partida <= chegada + ESTADIA_MAXIMA:
+        return False
+    return ida["duracao_min"] <= BATE_E_VOLTA_MIN or partida.date() > chegada.date()
+
+
+def viagens(idas: list[dict], voltas: list[dict]) -> list[dict]:
+    """Melhor volta possível para cada ida, da viagem mais barata para a mais cara."""
+    pares = []
+    for ida in idas:
+        possiveis = [v for v in voltas if _combina(ida, v)]
+        if possiveis:
+            volta = min(possiveis, key=lambda v: (v["preco"], v["data"], v["hora"]))
+            pares.append({"preco": round(ida["preco"] + volta["preco"], 2), "ida": ida, "volta": volta})
+    return sorted(pares, key=lambda p: (p["preco"], p["ida"]["data"], p["ida"]["hora"]))
+
+
+def fim_de_semana(hoje: date) -> tuple[date, date]:
+    """Sexta e domingo do primeiro fim de semana depois da antecedência mínima."""
+    base = hoje + ANTECEDENCIA
+    sexta = base + timedelta(days=(SEXTA - base.weekday()) % 7)
+    return sexta, sexta + timedelta(days=2)
+
+
+def _buscar(ida: str, volta: str, cliente, hoje: date) -> list[dict]:
+    idas, voltas = (ler(cliente.get(u, parar_em=frozenset({403})), hoje) for u in (ida, volta))
+    return viagens(idas, voltas)
+
+
 def _opcao(opcao: dict, cliente, hoje: date) -> dict:
     if opcao.get("leitor") != "buser":
         return opcao
+    ida, volta = opcao["link"], link_volta(opcao["link"])
     try:
-        saidas = ler(cliente.get(opcao["link"], parar_em=frozenset({403})), hoje)
+        pares = _buscar(ida, volta, cliente, hoje)
+        if not pares:  # rotas cheias mostram só o próximo dia: consulta um fim de semana
+            sexta, domingo = fim_de_semana(hoje)
+            ida, volta = f"{ida}?ida={sexta}", f"{volta}?ida={domingo}"
+            pares = _buscar(ida, volta, cliente, hoje)
     except ErroHttp as erro:
         log.warning("Buser falhou, fica o preço do arquivo: %s", erro)
         return opcao
-    if not saidas:
-        log.warning("Nenhuma saída em %s, fica o preço do arquivo", opcao["link"])
+    if not pares:
+        log.warning("Nenhuma ida e volta em %s, fica o preço do arquivo", opcao["link"])
         return opcao
-    log.info("%s: %d saídas, menor R$ %.2f", opcao["link"], len(saidas), saidas[0]["preco"])
+    log.info("%s: %d ida(s) e volta(s), menor R$ %.2f", ida, len(pares), pares[0]["preco"])
     return {
-        **opcao, "preco": saidas[0]["preco"], "duracao_min": saidas[0]["duracao_min"],
-        "fonte": "Buser", "visto_em": hoje.isoformat(), "confirmado": True,
-        "saidas": saidas[:SAIDAS_NO_SITE],
+        **opcao, "preco": pares[0]["preco"], "duracao_min": pares[0]["ida"]["duracao_min"],
+        "fonte": "Buser", "visto_em": hoje.isoformat(), "confirmado": True, "estimado": False,
+        "link": ida, "link_volta": volta, "viagens": pares[:VIAGENS_NO_SITE],
     }
 
 

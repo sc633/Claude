@@ -37,18 +37,18 @@ def _data(valor, onde: str) -> str:
         raise ErroConfig(f"{onde}: 'visto_em' precisa ser uma data (AAAA-MM-DD)") from erro
 
 
-def _comparacao(sites, ida_volta, onde: str) -> None:
+def _comparacao(sites, faixa, onde: str) -> None:
     def tem_precos(item, campos) -> bool:
         return isinstance(item, dict) and all(type(item.get(c)) is int and item[c] > 0 for c in campos)
 
     valido = (
-        tem_precos(ida_volta, ("menor", "normal_de", "normal_ate"))
+        tem_precos(faixa, ("de", "ate"))
         and isinstance(sites, list) and sites
-        and all(tem_precos(s, ("ida", "ida_volta")) and s.get("nome")
+        and all(tem_precos(s, ("menor", "normal_de", "normal_ate")) and s.get("nome")
                 and str(s.get("link")).startswith("https://") for s in sites)
     )
     if not valido:
-        raise ErroConfig(f"{onde}: 'comparacao' e 'ida_volta' andam juntos, com todos os preços e links")
+        raise ErroConfig(f"{onde}: 'comparacao' e 'faixa_normal' andam juntos, com todos os preços e links")
 
 
 def _fontes_voo(fontes, onde: str) -> None:
@@ -69,7 +69,8 @@ def _opcao(opcao, categorias: list[str], rota: str) -> dict:
     for campo in ("preco", "duracao_min"):
         if not _positivo(opcao.get(campo)):
             raise ErroConfig(f"{onde}: '{campo}' precisa ser um número maior que zero")
-    for campo in ("preco_fixo", "confirmado"):
+    opcao = {"estimado": False, **opcao}
+    for campo in ("preco_fixo", "confirmado", "estimado"):
         if not isinstance(opcao.get(campo), bool):
             raise ErroConfig(f"{onde}: '{campo}' precisa ser true ou false")
     if not str(opcao.get("link") or "").startswith("https://"):
@@ -77,8 +78,8 @@ def _opcao(opcao, categorias: list[str], rota: str) -> dict:
     leitor = opcao.get("leitor") or ""
     if leitor and (leitor not in LEITORES or not opcao["link"].startswith(LEITORES[leitor])):
         raise ErroConfig(f"{onde}: 'leitor' desconhecido ou que não combina com o link")
-    if "comparacao" in opcao or "ida_volta" in opcao:
-        _comparacao(opcao.get("comparacao"), opcao.get("ida_volta"), onde)
+    if "comparacao" in opcao or "faixa_normal" in opcao:
+        _comparacao(opcao.get("comparacao"), opcao.get("faixa_normal"), onde)
     _fontes_voo(opcao.get("fontes_voo", {}), onde)
     return {**opcao, "leitor": leitor, "visto_em": _data(opcao.get("visto_em"), onde), "nota": opcao.get("nota") or ""}
 

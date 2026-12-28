@@ -17,14 +17,13 @@ SITES = {
 }
 
 _R = r"R\$ ?(\d[\d.]*\d)"
-# Em cada site: menor só ida, menor ida e volta, faixa normal de ida e volta.
+# Em cada site: menor ida e volta e faixa normal de ida e volta.
 _PADROES = {
-    "kayak": (rf"só de ida mais barato {_R}", rf"Ida e volta mais barata {_R}",
+    "kayak": (rf"Ida e volta mais barata {_R}",
               rf"Ida e volta mais barata R\$ ?[\d.]+ Preços típicos: {_R} ?- ?{_R}"),
-    "momondo": (rf"a partir de {_R} Este é o preço do voo só de ida",
-                rf"preço mais baixo encontrado recentemente para esta rota foi {_R}",
+    "momondo": (rf"preço mais baixo encontrado recentemente para esta rota foi {_R}",
                 rf"preços típicos costumam variar de {_R} a {_R}"),
-    "mundi": (rf"Só ida a partir de {_R}", rf"Ida e volta a partir de {_R}",
+    "mundi": (rf"Ida e volta a partir de {_R}",
               rf"geralmente custam entre {_R} e {_R}"),
 }
 
@@ -40,10 +39,10 @@ def _valor(numero: str) -> int:
 
 def ler(site: str, pagina: str) -> dict | None:
     texto = _texto(pagina)
-    ida, volta, faixa = (re.search(p, texto) for p in _PADROES[site])
-    if not (ida and volta and faixa):
+    menor, faixa = (re.search(p, texto) for p in _PADROES[site])
+    if not (menor and faixa):
         return None
-    return {"nome": SITES[site][0], "ida": _valor(ida.group(1)), "ida_volta": _valor(volta.group(1)),
+    return {"nome": SITES[site][0], "menor": _valor(menor.group(1)),
             "normal_de": _valor(faixa.group(1)), "normal_ate": _valor(faixa.group(2))}
 
 
@@ -72,9 +71,8 @@ def _opcao(opcao: dict, cliente, hoje: date) -> dict:
         return opcao
     nomes = [x["nome"] for x in lidos]
     return {
-        **opcao, "preco": _media(lidos, "ida"), "comparacao": lidos,
-        "ida_volta": {"menor": _media(lidos, "ida_volta"), "normal_de": _media(lidos, "normal_de"),
-                      "normal_ate": _media(lidos, "normal_ate")},
+        **opcao, "preco": _media(lidos, "menor"), "comparacao": lidos,
+        "faixa_normal": {"de": _media(lidos, "normal_de"), "ate": _media(lidos, "normal_ate")},
         "fonte": f"média de {', '.join(nomes[:-1])} e {nomes[-1]}",
         "visto_em": hoje.isoformat(), "confirmado": False,
     }

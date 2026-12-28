@@ -7,8 +7,9 @@
 # Cada opção:
 #   categoria: aviao, onibus ou trem
 #   nome, saida, chegada, duracao_min, link (https), nota
-#   preco: menor preço conhecido por pessoa, só ida (R$)
+#   preco: menor preço conhecido por pessoa, ida e volta (R$)
 #   preco_fixo: true quando é tarifa de tabela; false quando é "a partir de"
+#   estimado: true quando só a ida foi vista e o preço é o dobro dela, dito também na fonte (opcional)
 #   fonte: de onde veio o preço; visto_em: dia em que foi visto
 #   leitor: buser faz o robô buscar o preço no link; se falhar, vale o preço daqui
 #   fontes_voo: páginas da rota no kayak, momondo e mundi; o preço vira a média das três
@@ -45,7 +46,7 @@ rotas:
         saida: Estação de Belo Horizonte, entre 7h e 7h30
         chegada: Estação Pedro Nolasco, em Cariacica, por volta de 20h30
         duracao_min: 780
-        preco: 87
+        preco: 174
         preco_fixo: true
         link: https://tremdepassageiros.vale.com/
         fonte: tabela da Vale citada na imprensa
@@ -57,7 +58,7 @@ rotas:
         saida: Estação de Belo Horizonte, entre 7h e 7h30
         chegada: Estação Pedro Nolasco, em Cariacica, por volta de 20h30
         duracao_min: 780
-        preco: 125
+        preco: 250
         preco_fixo: true
         link: https://tremdepassageiros.vale.com/
         fonte: tabela da Vale citada na imprensa
@@ -82,7 +83,7 @@ rotas:
         saida: Confins (CNF)
         chegada: Navegantes (NVT)
         duracao_min: 240
-        preco: 278
+        preco: 656
         preco_fixo: false
         link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT
         fontes_voo:
@@ -90,14 +91,14 @@ rotas:
           momondo: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/navegantes
           mundi: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT.ksp
         fonte: média de Kayak, Momondo e Mundi
-        visto_em: 2026-12-23
+        visto_em: 2026-12-27
         confirmado: false
         nota: Hoje não há voo direto. O tempo é aproximado, com 1 escala. Falta o transporte de Navegantes até Balneário.
-        ida_volta: {menor: 662, normal_de: 856, normal_ate: 1398}
+        faixa_normal: {de: 853, ate: 1394}
         comparacao:
-          - {nome: Kayak, ida: 278, ida_volta: 658, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT}
-          - {nome: Momondo, ida: 278, ida_volta: 664, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/navegantes}
-          - {nome: Mundi, ida: 278, ida_volta: 664, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT.ksp}
+          - {nome: Kayak, menor: 656, normal_de: 767, normal_ate: 1257, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT}
+          - {nome: Momondo, menor: 656, normal_de: 896, normal_ate: 1462, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/navegantes}
+          - {nome: Mundi, menor: 656, normal_de: 896, normal_ate: 1462, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Navegantes-NVT.ksp}
 
   - id: gramado
     origem: Belo Horizonte
@@ -116,7 +117,7 @@ rotas:
         saida: Confins (CNF)
         chegada: Porto Alegre (POA)
         duracao_min: 137
-        preco: 289
+        preco: 514
         preco_fixo: false
         link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA
         fontes_voo:
@@ -124,14 +125,14 @@ rotas:
           momondo: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-alegre
           mundi: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA.ksp
         fonte: média de Kayak, Momondo e Mundi
-        visto_em: 2026-12-23
+        visto_em: 2026-12-27
         confirmado: false
         nota: O tempo é do voo direto, mas o menor preço pode ter escala. Falta subir a serra de ônibus, transfer ou carro.
-        ida_volta: {menor: 520, normal_de: 693, normal_ate: 1161}
+        faixa_normal: {de: 691, ate: 1157}
         comparacao:
-          - {nome: Kayak, ida: 289, ida_volta: 516, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA}
-          - {nome: Momondo, ida: 289, ida_volta: 522, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-alegre}
-          - {nome: Mundi, ida: 289, ida_volta: 522, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA.ksp}
+          - {nome: Kayak, menor: 514, normal_de: 631, normal_ate: 1096, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA}
+          - {nome: Momondo, menor: 514, normal_de: 720, normal_ate: 1187, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-alegre}
+          - {nome: Mundi, menor: 514, normal_de: 721, normal_ate: 1187, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Alegre-Salgado-Filho-POA.ksp}
 
   - id: porto-seguro
     origem: Belo Horizonte
@@ -150,7 +151,7 @@ rotas:
         saida: Confins (CNF)
         chegada: Porto Seguro (BPS)
         duracao_min: 76
-        preco: 416
+        preco: 746
         preco_fixo: false
         link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS
         fontes_voo:
@@ -158,14 +159,14 @@ rotas:
           momondo: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-seguro
           mundi: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS.ksp
         fonte: média de Kayak, Momondo e Mundi
-        visto_em: 2026-12-23
+        visto_em: 2026-12-27
         confirmado: false
         nota: O tempo é do voo direto, mas o menor preço pode ter escala.
-        ida_volta: {menor: 779, normal_de: 988, normal_ate: 1699}
+        faixa_normal: {de: 984, ate: 1693}
         comparacao:
-          - {nome: Kayak, ida: 420, ida_volta: 777, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS}
-          - {nome: Momondo, ida: 420, ida_volta: 777, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-seguro}
-          - {nome: Mundi, ida: 408, ida_volta: 783, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS.ksp}
+          - {nome: Kayak, menor: 746, normal_de: 845, normal_ate: 1483, link: https://www.kayak.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS}
+          - {nome: Momondo, menor: 746, normal_de: 1054, normal_ate: 1798, link: https://www.momondo.com.br/passagem/aeroporto-internacional-tancredo-neves/porto-seguro}
+          - {nome: Mundi, menor: 746, normal_de: 1054, normal_ate: 1798, link: https://www.mundi.com.br/voos/Belo-Horizonte-Confins-CNF/Porto-Seguro-BPS.ksp}
 
   - id: inhotim
     origem: Belo Horizonte
@@ -184,13 +185,13 @@ rotas:
         saida: Expominas
         chegada: Inhotim
         duracao_min: 75
-        preco: 39.90
+        preco: 79.8
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/inhotim-brumadinho-mg
         leitor: buser
         fonte: Buser
-        visto_em: 2026-12-23
-        confirmado: false
+        visto_em: 2026-12-27
+        confirmado: true
         nota: O ingresso do Inhotim é à parte. Veja os dias em que o museu abre.
 
   - id: ouro-preto
@@ -210,13 +211,14 @@ rotas:
         saida: Belo Horizonte
         chegada: Ouro Preto
         duracao_min: 150
-        preco: 65.48
+        preco: 130.96
         preco_fixo: false
+        estimado: true
         link: https://deonibus.com/passagens-de-onibus/belo-horizonte-mg-todos-para-ouro-preto-mg-todos
-        fonte: DeÔnibus
+        fonte: DeÔnibus, dobro da ida
         visto_em: 2026-12-23
         confirmado: false
-        nota: O preço ainda tem taxa. Dá para ir e voltar no mesmo dia, mas dormir lá rende mais.
+        nota: O preço ainda tem taxa em cada trecho. Dá para ir e voltar no mesmo dia, mas dormir lá rende mais.
 
   - id: serra-do-cipo
     origem: Belo Horizonte
@@ -235,10 +237,11 @@ rotas:
         saida: Belo Horizonte
         chegada: Serra do Cipó
         duracao_min: 150
-        preco: 49.43
+        preco: 98.86
         preco_fixo: false
+        estimado: true
         link: https://www.buson.com.br/passagem-de-onibus/belo-horizonte-mg/serra-do-cipo-mg
-        fonte: Buson
+        fonte: Buson, dobro da ida
         visto_em: 2026-12-23
         confirmado: false
         nota: As cachoeiras ficam espalhadas. Veja como vai circular por lá.
@@ -260,10 +263,11 @@ rotas:
         saida: Belo Horizonte
         chegada: São João del-Rei
         duracao_min: 263
-        preco: 109
+        preco: 218
         preco_fixo: false
+        estimado: true
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/sao-joao-del-rei-mg
-        fonte: Buson e Omio
+        fonte: Buson e Omio, dobro da ida
         visto_em: 2026-12-23
         confirmado: false
         nota: De São João del-Rei a Tiradentes é um trecho curto, pago à parte. O botão abre a Buser, que pode ter outro preço.
@@ -285,13 +289,13 @@ rotas:
         saida: Belo Horizonte
         chegada: Capitólio
         duracao_min: 270
-        preco: 66.90
+        preco: 154.8
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/capitolio-mg
         leitor: buser
         fonte: Buser
-        visto_em: 2026-12-23
-        confirmado: false
+        visto_em: 2026-12-27
+        confirmado: true
         nota: O passeio de lancha é à parte.
 
   - id: diamantina
@@ -310,14 +314,14 @@ rotas:
         nome: Buser
         saida: Belo Horizonte
         chegada: Diamantina
-        duracao_min: 345
-        preco: 120.02
+        duracao_min: 310
+        preco: 104.8
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/diamantina-mg
         leitor: buser
-        fonte: Buson
-        visto_em: 2026-12-23
-        confirmado: false
+        fonte: Buser
+        visto_em: 2026-12-27
+        confirmado: true
         nota: Pelo tempo de estrada, vale um fim de semana inteiro.
 
   - id: rio
@@ -336,14 +340,14 @@ rotas:
         nome: Buser
         saida: Belo Horizonte
         chegada: Rio de Janeiro
-        duracao_min: 458
-        preco: 81
+        duracao_min: 460
+        preco: 347.8
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/rio-de-janeiro-rj
         leitor: buser
-        fonte: Omio
-        visto_em: 2026-12-23
-        confirmado: false
+        fonte: Buser
+        visto_em: 2026-12-27
+        confirmado: true
         nota: O preço muda por dia e por poltrona. O ponto de embarque em BH também varia.
 
   - id: sao-paulo
@@ -362,12 +366,12 @@ rotas:
         nome: Buser e viações parceiras
         saida: Belo Horizonte
         chegada: São Paulo
-        duracao_min: 540
-        preco: 105.22
+        duracao_min: 640
+        preco: 188.8
         preco_fixo: false
         link: https://www.buser.com.br/onibus/belo-horizonte-mg/sao-paulo-sp
         leitor: buser
-        fonte: DeÔnibus
-        visto_em: 2026-12-23
-        confirmado: false
+        fonte: Buser
+        visto_em: 2026-12-27
+        confirmado: true
         nota: O preço muda por dia e por poltrona. O ponto de embarque em BH também varia.

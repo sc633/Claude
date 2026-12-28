@@ -34,14 +34,14 @@ class ClienteFalso:
         return self.paginas[url]
 
 
-@pytest.mark.parametrize("site, pagina, ida, volta, faixa", [
-    ("kayak", KAYAK, 408, 783, (848, 1489)),
-    ("momondo", MOMONDO, 420, 777, (1058, 1804)),
-    ("mundi", MUNDI, 408, 783, (1058, 1804)),
+@pytest.mark.parametrize("site, pagina, menor, faixa", [
+    ("kayak", KAYAK, 783, (848, 1489)),
+    ("momondo", MOMONDO, 777, (1058, 1804)),
+    ("mundi", MUNDI, 783, (1058, 1804)),
 ])
-def test_le_precos_de_cada_site(site, pagina, ida, volta, faixa):
+def test_le_precos_de_cada_site(site, pagina, menor, faixa):
     lido = voos.ler(site, pagina)
-    assert (lido["ida"], lido["ida_volta"]) == (ida, volta)
+    assert lido["menor"] == menor
     assert (lido["normal_de"], lido["normal_ate"]) == faixa
 
 
@@ -52,8 +52,8 @@ def test_pagina_sem_os_precos_nao_e_lida():
 def test_media_das_tres_fontes_sem_alterar_a_entrada():
     original = copy.deepcopy(DADOS)
     novo = voos.atualizar(DADOS, ClienteFalso(PAGINAS), HOJE)["rotas"][0]["opcoes"]
-    assert novo[0]["preco"] == 412
-    assert novo[0]["ida_volta"] == {"menor": 781, "normal_de": 988, "normal_ate": 1699}
+    assert novo[0]["preco"] == 781
+    assert novo[0]["faixa_normal"] == {"de": 988, "ate": 1699}
     assert [f["nome"] for f in novo[0]["comparacao"]] == ["Kayak", "Momondo", "Mundi"]
     assert novo[0]["fonte"] == "média de Kayak, Momondo e Mundi"
     assert (novo[0]["confirmado"], novo[0]["visto_em"]) == (False, "2026-12-23")
@@ -72,18 +72,18 @@ def test_config_recusa_fonte_de_voo_invalida(fontes):
         validar(com_opcao(fontes_voo=fontes))
 
 
-SITE = {"nome": "Kayak", "ida": 1, "ida_volta": 2, "link": "https://exemplo.com"}
-FAIXA = {"menor": 1, "normal_de": 2, "normal_ate": 3}
+SITE = {"nome": "Kayak", "menor": 1, "normal_de": 2, "normal_ate": 3, "link": "https://exemplo.com"}
+FAIXA = {"de": 2, "ate": 3}
 
 
 @pytest.mark.parametrize("extra", [
-    {"comparacao": [SITE]}, {"ida_volta": FAIXA}, {"comparacao": [SITE], "ida_volta": None},
-    {"comparacao": [], "ida_volta": FAIXA}, {"comparacao": [{**SITE, "ida": None}], "ida_volta": FAIXA},
+    {"comparacao": [SITE]}, {"faixa_normal": FAIXA}, {"comparacao": [SITE], "faixa_normal": None},
+    {"comparacao": [], "faixa_normal": FAIXA}, {"comparacao": [{**SITE, "menor": None}], "faixa_normal": FAIXA},
 ])
 def test_config_recusa_comparacao_incompleta(extra):
-    with pytest.raises(ErroConfig, match="ida_volta"):
+    with pytest.raises(ErroConfig, match="faixa_normal"):
         validar(com_opcao(**extra))
 
 
 def test_config_aceita_comparacao_completa():
-    assert validar(com_opcao(comparacao=[SITE], ida_volta=FAIXA))
+    assert validar(com_opcao(comparacao=[SITE], faixa_normal=FAIXA))
