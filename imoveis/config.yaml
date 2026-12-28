@@ -163,6 +163,10 @@ fontes:
   imobiliarias:
     ativo: true
     urls:
+      # Pedida pelo usuário em 27/12/2026. Fica em primeiro porque é a mais demorada (uma página por imóvel).
+      - url: https://ramongarciasimoveis.com.br/
+        plataforma: loft
+        vendedor: Ramon Garcias Imóveis
       - url: https://www.lagoimoveismg.com.br/imovel/venda/
         plataforma: imobibrasil
         vendedor: Lago Imóveis

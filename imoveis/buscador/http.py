@@ -57,15 +57,17 @@ class Cliente:
         self._sessao = sessao or _sessao()
         self._pausa_s = pausa_s
 
-    def get(self, url: str, parar_em: frozenset[int] = frozenset(), **cabecalhos) -> str:
-        """`parar_em`: códigos que, para este site, encerram sem novas tentativas (ex.: 403 da OLX)."""
-        return self._pedir("get", url, parar_em, cabecalhos)
+    def get(self, url: str, parar_em: frozenset[int] = frozenset(), pausa_s: float | None = None, **cabecalhos) -> str:
+        """`parar_em`: códigos que, para este site, encerram sem novas tentativas (ex.: 403 da OLX).
+        `pausa_s`: espera depois de uma página lida, no lugar da comum."""
+        return self._pedir("get", url, parar_em, cabecalhos, pausa_s)
 
     def post(self, url: str, dados: dict, **cabecalhos) -> str:
         """Envia `dados` como formulário (busca de sites que montam a lista no navegador)."""
-        return self._pedir("post", url, frozenset(), cabecalhos, data=dados)
+        return self._pedir("post", url, frozenset(), cabecalhos, None, data=dados)
 
-    def _pedir(self, metodo: str, url: str, parar_em: frozenset[int], cabecalhos: dict, **corpo) -> str:
+    def _pedir(self, metodo: str, url: str, parar_em: frozenset[int], cabecalhos: dict,
+               pausa_s: float | None, **corpo) -> str:
         ultimo_erro = None
         for tentativa in range(1, TENTATIVAS + 1):
             try:
@@ -73,7 +75,7 @@ class Cliente:
                     url, headers={**CABECALHOS, **cabecalhos}, timeout=TIMEOUT_S, **corpo
                 )
                 if resp.status_code in (200, 204):  # 204: deu certo, mas não há nada para mostrar
-                    self._pausar()
+                    self._pausar(pausa_s=pausa_s)
                     return resp.text
                 ultimo_erro = f"HTTP {resp.status_code}"
                 if resp.status_code in ERROS_DEFINITIVOS or resp.status_code in parar_em:
@@ -87,6 +89,7 @@ class Cliente:
             self._pausar(fator=tentativa * 3)
         raise ErroHttp(f"{sem_segredos(url)}: {ultimo_erro}")
 
-    def _pausar(self, fator: float = 1.0) -> None:
-        if self._pausa_s > 0:
-            time.sleep(self._pausa_s * fator + random.uniform(0, 1))
+    def _pausar(self, fator: float = 1.0, pausa_s: float | None = None) -> None:
+        pausa = self._pausa_s if pausa_s is None else min(pausa_s, self._pausa_s)
+        if pausa > 0:
+            time.sleep(pausa * fator + random.uniform(0, min(1.0, pausa)))

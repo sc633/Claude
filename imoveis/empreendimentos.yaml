@@ -101,13 +101,14 @@ na_planta:
     tipo: Casas
     empresa: não informada nos anúncios
     local: Canaã, atrás da Bombril
-    tamanho: 2 quartos, 1 vaga e quintal, 131 casas em condomínio
+    tamanho: 2 quartos, casa de 45 m² em terreno de 90 a 145 m², 131 casas em condomínio
     preco: a partir de R$ 220 mil
-    pagamento: Sinal de R$ 2 mil e entrada em até 60 vezes, para os primeiros compradores
-    entrega: não informada
+    pagamento: Entrada a partir de R$ 2 mil, parcelada em até 60 vezes. Aceita financiamento
+    entrega: junho de 2029
+    termos: [macaubas]
     fontes:
       - [Portal 7 Imóveis, "https://www.portal7imoveis.com.br/imovel/casa-de-condominio-2-quartos-canaa-sete-lagoas-1-vaga-code-270"]
-      - [Ramon Garcias, "https://ramongarciasimoveis.com.br/"]
+      - [Ramon Garcias, "https://ramongarciasimoveis.com.br/imovel/casa-residencial-macaubas-sete-lagoas-mg-2-quartos-761"]
   - nome: GranVille Ibiza
     tipo: Casas
     empresa: GranCorp

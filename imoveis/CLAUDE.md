@@ -14,7 +14,7 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
 - `.github/workflows/carros.yml` (raiz) roda os imóveis depois dos carros, com
   `continue-on-error`; se falhar, republica a página anterior. Artefato `debug-imoveis`
   guarda as páginas brutas para ajustar os leitores.
-- Testes: `python -m pytest -q` em `imoveis/` (270 passando em 27/12/2026; os de financiamento usam o Node).
+- Testes: `python -m pytest -q` em `imoveis/` (277 passando em 27/12/2026; os de financiamento usam o Node).
 
 ## Regras e decisões
 - Preferências do usuário: aba Imóveis só com casa e apartamento (19/12/2026), terrenos em aba própria
@@ -69,6 +69,9 @@ e região, atualizado 2x/dia, meia-noite e meio-dia, junto com o site de carros 
   errado), Immobile (Imoview antigo: `imoveis/ajax/` respondeu vazio), VS (imobiliariavs.com.br, robots permite),
   Marcão e Maciel.
 - Contas de Instagram pedidas pelo usuário (22): `contas-instagram.yaml`, para quando houver token.
+- Ramon Garcias (27/12/2026, pedida pelo usuário): `plataformas/loft.py`, plataforma Loft/Vista. O robots.txt pede para
+  não usar a busca: a lista vem do mapa do site e abre uma página por imóvel (347 em Sete Lagoas, ~1,8 s cada, uns
+  10 min, em paralelo com as outras). O site está liberado na rede do ambiente.
 - Aba Leilão (27/12/2026, pedido do usuário): `buscador/leiloes.py` lê o PNCP (API aberta, município 3167202,
   leilão eletrônico e presencial) em toda rodada e guarda só terreno/imóvel. Se o portal falhar, ficam os anteriores
   e a tela diz quando foi a última conferência. "Marcado" é calculado na tela, pela hora da sessão em Brasília; com
